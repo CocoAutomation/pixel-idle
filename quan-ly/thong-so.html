@@ -1146,10 +1146,12 @@ const GROUPS = [
         ],
       },
       {
-        kind: 'set', title: 'Chơi hai người', note: 'Hai máy phải dùng cùng một file game. Sau khi lưu, gửi lại index.html cho bạn chơi cùng.',
+        kind: 'set', title: 'Chơi hai người', note: 'Hai máy phải cùng một bản game: sau khi đổi, cả hai tải lại trang. Hai máy không nối thẳng được thì đi vòng qua máy chủ của game.',
         items: [
           P('CROWD.foe', 'Nhân máu quái với'), P('CROWD.boss', 'Nhân máu Boss với'), P('RESCUE.wait', 'Nằm chờ cứu tối đa', { unit: 'giây' }),
           P('RESCUE.time', 'Đứng cạnh bao lâu thì cứu được', { unit: 'giây' }), P('RESCUE.near', 'Khoảng cách cứu'),
+          P('JOIN.direct', 'Chờ nối thẳng tối đa', { unit: 'giây', min: 2, max: 15, note: 'Quá lâu thì tự đi vòng qua máy chủ' }),
+          P('JOIN.every', 'Đi vòng: gửi tin mỗi', { unit: 'giây', min: 0.08, max: 0.5, note: 'Nhỏ hơn thì mượt hơn nhưng tốn hạn mức máy chủ' }), P('JOIN.lag', 'Đi vòng: hình người bạn trễ', { unit: 'mili giây', min: 150, max: 800 }),
         ],
       },
     ],
@@ -2337,7 +2339,7 @@ const HOME = [
   [/^(HERO|FIGHT|ARMOR_WEAR|WEAPON_STYLE|MAX_LEVEL|XP_CURVE|newSave|~(Hero|Player|xpNeed|collectItem))/, 'hero'], [/^(ITEMS|BAG_SIZE|STACK|MOUNTS|PET_GIFT|~Pet)/, 'items'], [/^(RECIPES|PLUS_|REPAIR_|~plusCost)/, 'craft'],
   [/^(ROAD|TOWN_PATH|PLENTY|TERRACES|RIVERS|SCENIC|CAMPFIRE)\b/, 'land'], [/^(TITLE|KEEP|CLOUD|ADVENTURE|MUSIC)\b/, 'title'], [/^(FOES|SIGHT|ALERT|ELITE|GOLEM|FUEL_|ESTONE_|FOE_|BOSS_|GEM_DROPS|~(growth|Golem|Foe))/, 'foes'], [/^(NODE_TYPES|NODE_HP|TOOL_POWER|~NODE_)/, 'nodes'], [/^(BUILDINGS|SHIFT|TOP_LEVEL|DECOR|CLEARING|MANY|~(costOf|BUILDINGS))/, 'town'],
   [/^(HOME|FURNITURE|WALLPAPERS|FLOORS|DYES|newHome)\b/, 'home'], [/^(CROPS|PLOT|SEED_BACK|HURRY|~plot)/, 'farm'], [/^(SKILL|CRIT|RAGE_|~(Skill|SKILLS|CRIT))/, 'skills'], [/^(WAIT_FOR|STALLS|~(Market|WANT_TIME))/, 'market'],
-  [/^(SUMMON|SHOP|TICKET_)/, 'shop'], [/^(CHAPTERS|HUB|QUESTS|QUEST_GIFT|TASK_GIFT|CLEAR_GIFT|BEACON|~(expr:CHAPTERS|checkQuests|clearGift|World|QUESTS))/, 'story'], [/^(DAY_LENGTH|GROW_TIME|CROWD|RESCUE)/, 'world'], [/^(ACCOUNT|RENAME|ASK|MENU)\b/, 'account'], [/^(VFX|FX_TONES|FALLS|FALL_HUE|WARP|PORTAL_TONES)\b/, 'vfx'], [/^(BOOK_|WEAPON_WAYS)/, 'book'],
+  [/^(SUMMON|SHOP|TICKET_)/, 'shop'], [/^(CHAPTERS|HUB|QUESTS|QUEST_GIFT|TASK_GIFT|CLEAR_GIFT|BEACON|~(expr:CHAPTERS|checkQuests|clearGift|World|QUESTS))/, 'story'], [/^(DAY_LENGTH|GROW_TIME|CROWD|RESCUE|JOIN)/, 'world'], [/^(ACCOUNT|RENAME|ASK|MENU)\b/, 'account'], [/^(VFX|FX_TONES|FALLS|FALL_HUE|WARP|PORTAL_TONES)\b/, 'vfx'], [/^(BOOK_|WEAPON_WAYS)/, 'book'],
 ];
 const homeOf = (path) => HOME.find(([re]) => re.test(path))?.[1] || 'code';
 
