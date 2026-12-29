@@ -3126,7 +3126,7 @@ button.leaf:hover {
     max-height: 76px;
     object-fit: contain;
   }
-  .entry {
+  .wiki .entry {
     min-height: 80px;
   }
 }
@@ -5548,11 +5548,11 @@ const BUYERS = [
 /* ----- Tài khoản, đổi tên, hỏi lại ----- */
 
 /** Tài khoản lưu ngay trong trình duyệt của máy. user, pass: độ dài ngắn nhất và dài nhất; rounds: số vòng băm mật khẩu; reveal: 1 là cho xem lại mã khôi phục bằng mật khẩu. */
-const ACCOUNT = { max: 8, user: [3, 16], pass: [6, 40], rounds: 150000, tries: 5, wait: 30, reveal: 1 }; // sai quá tries lần thì chờ wait giây
+const ACCOUNT = { max: 8, user: [3, 16], pass: [8, 40], rounds: 150000, tries: 5, wait: 30, reveal: 1 }; // sai quá tries lần thì chờ wait giây
 /** Đổi tên nhân vật: free lần đầu không mất tiền, sau đó mỗi lần tốn cost vàng. */
 const RENAME = { free: 1, cost: 200, max: 16 };
 /** Tựa game hiện ở menu chính và trên thẻ trình duyệt. */
-const TITLE = { top: 'SEALBOUND', low: 'PIXEL IDLE', tag: 'Phiêu lưu và xây thành phố', version: '0.6.1' };
+const TITLE = { top: 'SEALBOUND', low: 'PIXEL IDLE', tag: 'Phiêu lưu và xây thành phố', version: '0.6.2' };
 /** Lưu tiến trình. every: tự lưu sau bấy nhiêu giây; safe: vào lại giữa chuyến phiêu lưu thì mấy giây đầu không trúng đòn; duo: nhớ phòng chơi chung gần nhất trong bấy nhiêu ngày; hope: khách chờ chủ phòng mở lại tối đa bấy nhiêu phút. */
 const KEEP = { every: 8, safe: 3, duo: 30, hope: 10 };
 /** Máy chủ tài khoản. url, key: địa chỉ và khóa công khai, để trống thì tài khoản chỉ nằm trên từng máy; every: số giây giữa hai lần gửi tiến trình lên; wait: chờ máy chủ trả lời tối đa bấy nhiêu giây. */
@@ -22328,6 +22328,7 @@ const Account = {
     const bad =
       this.badUser(user) ||
       this.badPass(pass) ||
+      (pass.toLowerCase() === user.toLowerCase() ? 'Mật khẩu không được giống tên đăng nhập.' : '') ||
       (pass !== again ? 'Hai lần nhập mật khẩu không giống nhau.' : '') ||
       (this.find(user) ? 'Tên đăng nhập này đã có trên máy.' : '') ||
       (this.list.length >= ACCOUNT.max ? `Mỗi máy giữ tối đa ${ACCOUNT.max} tài khoản.` : '');
@@ -22411,14 +22412,11 @@ const Account = {
         if (!acc) return 'Không tới được máy chủ, hãy kiểm tra mạng rồi thử lại.';
       }
       if (r && !r.bad) return this.admit(r, pass, remember, mark);
-      if (r?.why === 'missing' && acc) return (await this.check(acc, pass)) || this.lift(acc, pass, remember);
       if (r && (!acc || acc.cloud)) return r.bad;
+      if (r) return (await this.check(acc, pass)) || this.lift(acc, pass, remember);
     } else if (!acc) return 'Máy này chưa có tài khoản đó. Hãy tạo mới, hoặc nhập file sao lưu.';
     const bad = (await this.check(acc, pass)) || (await this.into(acc.id, remember));
-    if (!bad && Cloud.on) {
-      if (acc.cloud) Cloud.set(Cloud.token(acc.id) ? 'offline' : 'login');
-      else UI.toast('Tên này đã có người khác dùng trên máy chủ, tiến trình của bạn chỉ nằm trên máy này', 'red');
-    }
+    if (!bad && Cloud.on && acc.cloud) Cloud.set(Cloud.token(acc.id) ? 'offline' : 'login');
     return bad;
   },
   /** Máy chủ đã nhận đăng nhập: ghi tài khoản vào máy này rồi chọn tiến trình mới hơn. */
@@ -22454,7 +22452,7 @@ const Account = {
     return '';
   },
   /** Đưa một tài khoản đang chỉ nằm trên máy này lên máy chủ, kèm tiến trình của nó. */
-  async lift(acc, pass, remember) {
+  async raise(acc, pass, remember) {
     const code = acc.seal ? await this.unseal(acc.seal, pass) : this.newCode(),
       seal = acc.seal || (await this.seal(code, pass)),
       save = this.saved(acc.id),
@@ -22472,9 +22470,16 @@ const Account = {
     } catch {
       r = { bad: 'Không tới được máy chủ, hãy kiểm tra mạng rồi thử lại.' };
     }
-    if (r.bad) return r.bad;
-    const bad = await this.into(acc.id, remember);
-    if (bad) return bad;
+    if (r.bad) {
+      UI.toast(
+        {
+          taken: 'Tên này đã có người khác dùng trên máy chủ, tiến trình của bạn chỉ nằm trên máy này',
+          weak: 'Mật khẩu này chưa đủ an toàn. Hãy đổi mật khẩu để tài khoản lên được máy chủ',
+        }[r.why] || r.bad,
+        'red',
+      );
+      return;
+    }
     this.patch(acc.id, {
       cloud: 1,
       mark: acc.id,
@@ -22487,7 +22492,12 @@ const Account = {
     Cloud.keepToken(acc.id, r.token, remember);
     Cloud.good();
     UI.toast('Tài khoản đã lên máy chủ, giờ đăng nhập được ở mọi máy', 'gold');
-    return '';
+  },
+  /** Vào tài khoản chỉ có trên máy này rồi đưa nó lên máy chủ; không đưa lên được thì vẫn chơi tiếp trên máy này. */
+  async lift(acc, pass, remember) {
+    const bad = await this.into(acc.id, remember);
+    if (!bad) await this.raise(this.me, pass, remember);
+    return bad;
   },
   /** Rời tài khoản, quay về làm khách. Không chọn "nhớ đăng nhập" thì dọn luôn bản sao trên máy này, miễn là máy chủ đã giữ đủ. */
   async logout() {
@@ -22533,6 +22543,15 @@ const Account = {
       if (no) return no;
     }
     this.patch(me.id, next);
+    if (Cloud.on && !me.cloud) {
+      let stay = false;
+      try {
+        stay = localStorage.getItem(SAVE_KEY + '-now') === me.id;
+      } catch {
+        /* trình duyệt chặn lưu trữ */
+      }
+      await this.raise(this.me, pass, stay);
+    }
     return '';
   },
   /** Nhờ máy chủ sửa tài khoản đang đăng nhập. Trả về câu báo lỗi, rỗng là xong. */
@@ -32601,7 +32620,11 @@ Object.assign(UI, {
         el('p', {}, `Tiến trình đang chơi (${heroName()}, cấp ${S.lv}) sẽ được giữ trong tài khoản này.`),
       rows: [
         ['user', 'Tên đăng nhập', { maxlength: ACCOUNT.user[1], autocomplete: 'username' }],
-        ['pass', 'Mật khẩu', { type: 'password', maxlength: ACCOUNT.pass[1], autocomplete: 'new-password' }],
+        [
+          'pass',
+          `Mật khẩu, từ ${ACCOUNT.pass[0]} ký tự`,
+          { type: 'password', maxlength: ACCOUNT.pass[1], autocomplete: 'new-password' },
+        ],
         ['again', 'Nhập lại mật khẩu', { type: 'password', maxlength: ACCOUNT.pass[1], autocomplete: 'new-password' }],
         ...(guest && !playing
           ? [['carry', `Mang tiến trình đang chơi (${heroName()}, cấp ${S.lv}) vào tài khoản`, { type: 'checkbox' }]]
@@ -32676,7 +32699,11 @@ Object.assign(UI, {
       rows: [
         ['user', 'Tên đăng nhập', { value: user, maxlength: ACCOUNT.user[1] }],
         ['code', 'Mã khôi phục', { maxlength: 12, autocapitalize: 'characters' }],
-        ['pass', 'Mật khẩu mới', { type: 'password', maxlength: ACCOUNT.pass[1], autocomplete: 'new-password' }],
+        [
+          'pass',
+          `Mật khẩu mới, từ ${ACCOUNT.pass[0]} ký tự`,
+          { type: 'password', maxlength: ACCOUNT.pass[1], autocomplete: 'new-password' },
+        ],
         [
           'again',
           'Nhập lại mật khẩu mới',
@@ -32770,7 +32797,11 @@ Object.assign(UI, {
           'Mật khẩu hiện tại',
           { type: 'password', maxlength: ACCOUNT.pass[1], autocomplete: 'current-password' },
         ],
-        ['pass', 'Mật khẩu mới', { type: 'password', maxlength: ACCOUNT.pass[1], autocomplete: 'new-password' }],
+        [
+          'pass',
+          `Mật khẩu mới, từ ${ACCOUNT.pass[0]} ký tự`,
+          { type: 'password', maxlength: ACCOUNT.pass[1], autocomplete: 'new-password' },
+        ],
         [
           'again',
           'Nhập lại mật khẩu mới',
