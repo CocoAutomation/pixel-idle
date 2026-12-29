@@ -730,10 +730,16 @@ button.chip {
   image-rendering: pixelated;
   background: var(--ink);
 }
-body:not([data-mode='city'], [data-mode='placing']) .city-only {
+body:not([data-mode='city'], [data-mode='home'], [data-mode='placing'], [data-mode='clearing']) .city-only {
   display: none !important;
 }
-body[data-mode='placing'] :is(#skills, #menu, #quest, #hotbar) {
+.inside #zooms {
+  display: none !important;
+}
+.touch #place kbd {
+  display: none;
+}
+body:is([data-mode='placing'], [data-mode='clearing']) :is(#skills, #menu, #quest, #hotbar) {
   display: none;
 }
 #hotbar > * {
@@ -956,8 +962,11 @@ body:not(.touch) :is(#slot-eat, #slot-attack) {
   gap: 16px;
   align-items: center;
 }
-body[data-mode='placing'] #place {
+body:is([data-mode='placing'], [data-mode='clearing']) #place {
   display: flex;
+}
+body[data-mode='clearing'] #place-ok {
+  display: none;
 }
 #toasts {
   position: fixed;
@@ -1066,6 +1075,7 @@ body.paneled #levelup {
   background: rgb(240 217 168 / 0.8);
   border: 4px solid var(--ink);
 }
+.touch[data-mode='home'] #stick,
 .touch[data-mode='city']:not(.sowing) #stick,
 .touch[data-mode='level'] #stick {
   display: block;
@@ -1327,10 +1337,49 @@ body.paneled #levelup {
   padding: 8px 12px;
 }
 .panel.build,
+.panel.home,
 .panel.craft {
   width: min(840px, 100%);
 }
-.build .cards {
+.home .tabs {
+  flex-wrap: wrap;
+}
+.home .tab {
+  padding: 4px 8px 6px;
+  font-size: 18px;
+  min-height: 38px;
+}
+.home .tab img {
+  height: 24px;
+  width: auto;
+  max-width: 34px;
+  object-fit: contain;
+}
+.home .pic {
+  background: #b98a68;
+}
+.home > header {
+  display: flex;
+  align-items: end;
+  gap: 14px;
+  padding-right: 54px;
+}
+.home > header h2 {
+  padding: 0;
+}
+.home > header .purse {
+  margin-left: auto;
+}
+.home .card.on {
+  outline: 3px solid #54ab4c;
+  opacity: 1;
+  filter: none;
+}
+.home .card .now {
+  color: #2c7a50;
+}
+.build .cards,
+.home .cards {
   max-height: min(560px, 60vh);
   overflow: auto;
 }
@@ -2797,6 +2846,26 @@ input[type='range']::-moz-range-thumb {
   color: var(--leaf-2);
   font-size: 23px;
 }
+.dyes {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.dye {
+  width: 44px;
+  height: 40px;
+  border: 0;
+  background: var(--dye);
+  box-shadow:
+    inset 0 0 0 3px var(--wood-3),
+    inset 0 -9px 0 var(--dark);
+}
+.dye[aria-pressed='true'] {
+  box-shadow:
+    inset 0 0 0 3px #fff,
+    inset 0 -9px 0 var(--dark),
+    0 0 0 3px var(--wood-3);
+}
 .tabs {
   display: flex;
   gap: 6px;
@@ -3188,7 +3257,7 @@ button.leaf:hover {
   [data-mode] #tools {
     grid-template-columns: repeat(4, 62px);
   }
-  [data-mode='city'] #btn-pause {
+  :is([data-mode='city'], [data-mode='home']) #btn-pause {
     grid-column: auto;
   }
   [data-mode='level'] #btn-pause {
@@ -4689,7 +4758,7 @@ body[data-panel='bag'] #hotbar button {
   <div id="mid">
     <div id="hint" hidden></div>
     <button id="prompt" hidden><kbd>E</kbd><span></span></button>
-    <div id="place"><button class="btn red" id="place-no">Hủy</button><button class="btn main" id="place-ok">Đặt ở đây</button></div>
+    <div id="place"><button class="btn red" id="place-no">Hủy</button><button class="btn" id="place-flip" hidden>Lật <kbd>F</kbd></button><button class="btn main" id="place-ok">Đặt ở đây</button></div>
   </div>
   <div id="tray" class="box" hidden></div>
   <div id="exp"><div id="exp-fill"></div><span id="exp-text"></span></div>
@@ -4827,11 +4896,11 @@ function makeCanvas(w, h, opts) {
  * kind quyết định cách dùng:
  *   material nguyên liệu (99 mỗi ô)      food   ăn để hồi máu và thể lực
  *   use      mồi câu, cây giống, nhiên liệu
- *   tool     cầm trên tay để khai thác (rìu, cuốc, xẻng, cần câu), KHÔNG gây sát thương
- *   weapon   kiếm, đao, cung: thứ duy nhất gây sát thương cho quái
+ *   tool     cầm trên tay để khai thác (rìu, cuốc, xẻng, cần câu); hit là lực đánh quái, khi đánh chỉ được tính FIGHT.tool (một nửa)
+ *   weapon   kiếm, đao, cung: dmg là sát thương
  *   armor, helmet, ring, boots            mặc vào ô trang bị
  *   pet      thú cưng, dắt theo bên cạnh; con nào có trong MOUNTS thì cưỡi được
- * dur là độ bền (số lần dùng). shape và tier chỉ dùng để vẽ biểu tượng.
+ * dur là độ bền: dụng cụ, vũ khí mòn theo số lần dùng; mũ, áo, giày mòn theo sức nặng của đòn phải chịu (xem ARMOR_WEAR). shape và tier chỉ dùng để vẽ biểu tượng.
  */
 const ITEMS = {
   twig: { name: 'Cành củi', kind: 'material', price: 1, text: 'Nhặt trên mặt đất khi phiêu lưu, hoặc lấy từ bụi cây.' },
@@ -4916,7 +4985,7 @@ const ITEMS = {
     name: 'Nhiên liệu bí mật',
     kind: 'use',
     price: 10,
-    text: 'Tu sửa dụng cụ và vũ khí còn dưới 75% độ bền: chọn món đó trong Balo rồi bấm Tu sửa.',
+    text: 'Tu sửa dụng cụ, vũ khí, mũ, áo, giày còn dưới 75% độ bền: chọn món đó trong Balo rồi bấm Tu sửa.',
   },
 
   axe_wood: {
@@ -4924,6 +4993,7 @@ const ITEMS = {
     kind: 'tool',
     tool: 'axe',
     level: 1,
+    hit: 5,
     dur: 100,
     shape: 'axe',
     tier: 'wood',
@@ -4935,6 +5005,7 @@ const ITEMS = {
     kind: 'tool',
     tool: 'axe',
     level: 2,
+    hit: 21,
     dur: 240,
     shape: 'axe',
     tier: 'iron',
@@ -4946,6 +5017,7 @@ const ITEMS = {
     kind: 'tool',
     tool: 'axe',
     level: 3,
+    hit: 30,
     dur: 320,
     shape: 'axe',
     tier: 'gold',
@@ -4957,6 +5029,7 @@ const ITEMS = {
     kind: 'tool',
     tool: 'axe',
     level: 4,
+    hit: 42,
     dur: 600,
     shape: 'axe',
     tier: 'diamond',
@@ -4968,6 +5041,7 @@ const ITEMS = {
     kind: 'tool',
     tool: 'pick',
     level: 1,
+    hit: 5,
     dur: 100,
     shape: 'pick',
     tier: 'wood',
@@ -4979,6 +5053,7 @@ const ITEMS = {
     kind: 'tool',
     tool: 'pick',
     level: 2,
+    hit: 21,
     dur: 240,
     shape: 'pick',
     tier: 'iron',
@@ -4990,6 +5065,7 @@ const ITEMS = {
     kind: 'tool',
     tool: 'pick',
     level: 3,
+    hit: 30,
     dur: 320,
     shape: 'pick',
     tier: 'gold',
@@ -5001,6 +5077,7 @@ const ITEMS = {
     kind: 'tool',
     tool: 'pick',
     level: 4,
+    hit: 42,
     dur: 600,
     shape: 'pick',
     tier: 'diamond',
@@ -5012,6 +5089,7 @@ const ITEMS = {
     kind: 'tool',
     tool: 'shovel',
     level: 1,
+    hit: 4,
     dur: 100,
     shape: 'shovel',
     tier: 'wood',
@@ -5023,6 +5101,7 @@ const ITEMS = {
     kind: 'tool',
     tool: 'shovel',
     level: 2,
+    hit: 18,
     dur: 240,
     shape: 'shovel',
     tier: 'iron',
@@ -5034,6 +5113,7 @@ const ITEMS = {
     kind: 'tool',
     tool: 'shovel',
     level: 3,
+    hit: 26,
     dur: 320,
     shape: 'shovel',
     tier: 'gold',
@@ -5045,6 +5125,7 @@ const ITEMS = {
     kind: 'tool',
     tool: 'shovel',
     level: 4,
+    hit: 36,
     dur: 600,
     shape: 'shovel',
     tier: 'diamond',
@@ -5221,6 +5302,7 @@ const ITEMS = {
     name: 'Mũ da',
     kind: 'helmet',
     def: 2,
+    dur: 100,
     shape: 'helmet',
     tier: 'leather',
     price: 10,
@@ -5230,6 +5312,7 @@ const ITEMS = {
     name: 'Mũ đồng',
     kind: 'helmet',
     def: 4,
+    dur: 160,
     shape: 'helmet',
     tier: 'copper',
     price: 25,
@@ -5239,6 +5322,7 @@ const ITEMS = {
     name: 'Mũ sắt',
     kind: 'helmet',
     def: 7,
+    dur: 240,
     shape: 'helmet',
     tier: 'iron',
     price: 45,
@@ -5248,6 +5332,7 @@ const ITEMS = {
     name: 'Mũ vàng',
     kind: 'helmet',
     def: 10,
+    dur: 320,
     shape: 'helmet',
     tier: 'gold',
     price: 80,
@@ -5257,6 +5342,7 @@ const ITEMS = {
     name: 'Mũ kim cương',
     kind: 'helmet',
     def: 14,
+    dur: 520,
     shape: 'helmet',
     tier: 'diamond',
     price: 150,
@@ -5266,6 +5352,7 @@ const ITEMS = {
     name: 'Áo da',
     kind: 'armor',
     def: 5,
+    dur: 150,
     shape: 'armor',
     tier: 'leather',
     price: 15,
@@ -5275,6 +5362,7 @@ const ITEMS = {
     name: 'Giáp đồng',
     kind: 'armor',
     def: 9,
+    dur: 240,
     shape: 'armor',
     tier: 'copper',
     price: 40,
@@ -5284,6 +5372,7 @@ const ITEMS = {
     name: 'Giáp sắt',
     kind: 'armor',
     def: 15,
+    dur: 360,
     shape: 'armor',
     tier: 'iron',
     price: 70,
@@ -5293,6 +5382,7 @@ const ITEMS = {
     name: 'Giáp vàng',
     kind: 'armor',
     def: 21,
+    dur: 480,
     shape: 'armor',
     tier: 'gold',
     price: 130,
@@ -5302,6 +5392,7 @@ const ITEMS = {
     name: 'Giáp kim cương',
     kind: 'armor',
     def: 29,
+    dur: 800,
     shape: 'armor',
     tier: 'diamond',
     price: 240,
@@ -5312,6 +5403,7 @@ const ITEMS = {
     kind: 'boots',
     def: 1,
     speed: 0.06,
+    dur: 50,
     shape: 'boots',
     tier: 'grass',
     price: 4,
@@ -5322,6 +5414,7 @@ const ITEMS = {
     kind: 'boots',
     def: 2,
     speed: 0.1,
+    dur: 90,
     shape: 'boots',
     tier: 'leather',
     price: 12,
@@ -5332,6 +5425,7 @@ const ITEMS = {
     kind: 'boots',
     def: 4,
     speed: 0.13,
+    dur: 190,
     shape: 'boots',
     tier: 'iron',
     price: 40,
@@ -5342,6 +5436,7 @@ const ITEMS = {
     kind: 'boots',
     def: 6,
     speed: 0.16,
+    dur: 260,
     shape: 'boots',
     tier: 'gold',
     price: 75,
@@ -5352,6 +5447,7 @@ const ITEMS = {
     kind: 'boots',
     def: 9,
     speed: 0.2,
+    dur: 420,
     shape: 'boots',
     tier: 'diamond',
     price: 140,
@@ -5390,9 +5486,22 @@ for (const id in ITEMS) ITEMS[id].id = id;
 const NODE_HP = 120,
   TOOL_POWER = [12, 15, 20, 30, 60];
 
+/**
+ * Đánh quái khi không có vũ khí. fist: tay không gây bấy nhiêu phần sức mạnh; tool: rìu, cuốc, xẻng chỉ gây bấy nhiêu phần (0.5 là giảm 50%);
+ * wear: mỗi nhát trúng quái dụng cụ mòn đi bao nhiêu; auto 1: ở 8 ô bên dưới có vũ khí thì luôn tự rút vũ khí, 0: đang cầm dụng cụ thì đánh bằng dụng cụ.
+ */
+const FIGHT = { fist: 0.6, tool: 0.5, wear: 1, auto: 1 };
+
+/**
+ * Mũ, áo, giày mòn khi trúng đòn: đòn mất bao nhiêu phần trăm máu tối đa (tính trước khi giáp đỡ) thì cả bộ mòn bấy nhiêu lần rate,
+ * chia cho từng món theo tỉ lệ helmet, armor, boots; least là mức mòn ít nhất của mỗi món.
+ */
+const ARMOR_WEAR = { rate: 0.4, helmet: 0.3, armor: 0.5, boots: 0.2, least: 1 };
+const ARMOR_KINDS = ['helmet', 'armor', 'boots'];
+
 /** Tu sửa: chỉ khi độ bền dưới 75%, số nhiên liệu tuỳ chất liệu. */
 const REPAIR_BELOW = 0.75;
-const REPAIR_FUEL = { wood: 1, stone: 1, copper: 1, iron: 1, gold: 2, diamond: 3 };
+const REPAIR_FUEL = { grass: 1, leather: 1, wood: 1, stone: 1, copper: 1, iron: 1, gold: 2, diamond: 3 };
 
 /** Cường hóa theo ô trang bị nên vẫn giữ nguyên khi đổi món khác hoặc khi vũ khí hỏng. Mỗi bậc thêm 8% chỉ số, luôn thành công. */
 const PLUS_MAX = 10,
@@ -5648,7 +5757,7 @@ const ACCOUNT = { max: 8, user: [3, 16], pass: [8, 40], rounds: 150000, tries: 5
 /** Đổi tên nhân vật: free lần đầu không mất tiền, sau đó mỗi lần tốn cost vàng. */
 const RENAME = { free: 1, cost: 200, max: 16 };
 /** Tựa game hiện ở menu chính và trên thẻ trình duyệt. */
-const TITLE = { top: 'SEALBOUND', low: 'PIXEL IDLE', tag: 'Phiêu lưu và xây thành phố', version: '0.6.5' };
+const TITLE = { top: 'SEALBOUND', low: 'PIXEL IDLE', tag: 'Phiêu lưu và xây thành phố', version: '0.7' };
 /** Lưu tiến trình. every: tự lưu sau bấy nhiêu giây; safe: vào lại giữa chuyến phiêu lưu thì mấy giây đầu không trúng đòn; duo: nhớ phòng chơi chung gần nhất trong bấy nhiêu ngày; hope: khách chờ chủ phòng mở lại tối đa bấy nhiêu phút. */
 const KEEP = { every: 8, safe: 3, duo: 30, hope: 10 };
 /** Máy chủ tài khoản. url, key: địa chỉ và khóa công khai, để trống thì tài khoản chỉ nằm trên từng máy; every: số giây giữa hai lần gửi tiến trình lên; wait: chờ máy chủ trả lời tối đa bấy nhiêu giây. */
@@ -5677,6 +5786,7 @@ const ASK = {
   summon: 1,
   hurry: 1,
   rename: 1, // học kỹ năng, triệu hồi, trả gem cho cây chín ngay, đổi tên
+  clear: 1, // dọn cây, đá, mảnh rừng ở thị trấn
 };
 
 /* ===== 1D. RUỘNG ĐỒNG VÀ KỸ NĂNG ===== */
@@ -5957,7 +6067,7 @@ const SKILLS = {
     per: 0.1,
     max: 5,
     after: ['gather'],
-    text: (v) => `${v}% cơ hội không mòn dụng cụ và vũ khí`,
+    text: (v) => `${v}% cơ hội không mòn dụng cụ, vũ khí, giáp`,
     feat: ['stone', [50, 180, 400, 800, 1400]],
   },
   green: {
@@ -6032,6 +6142,486 @@ const SKILL_ROW = [
 const CRIT = 1.8,
   RAGE_BELOW = 0.4,
   PHOENIX_WAIT = 10 * 60 * 1000;
+
+/* ===== 1D. BÊN TRONG TÒA THỊ CHÍNH ===== */
+
+/**
+ * rooms: các phòng, mở dần theo cấp tòa thị chính (lv); x, y, w, h là phần sàn tính bằng ô, bức tường sau cao 4 ô nằm ngay phía trên.
+ * night: trời tối thì trong nhà tối bằng bao nhiêu phần ngoài trời; most: bày tối đa bao nhiêu món; xp: kinh nghiệm mỗi món mua mới.
+ */
+const HOME = {
+  rooms: [
+    { name: 'Phòng khách', lv: 1, x: 30, y: 16, w: 16, h: 9 },
+    { name: 'Phòng ngủ', lv: 3, x: 16, y: 17, w: 12, h: 8 },
+    { name: 'Phòng bếp', lv: 5, x: 48, y: 17, w: 12, h: 8 },
+    { name: 'Thư phòng', lv: 8, x: 62, y: 17, w: 11, h: 8 },
+    { name: 'Phòng trưng bày', lv: 10, x: 3, y: 17, w: 11, h: 8 },
+  ],
+  night: 0.75,
+  most: 160,
+  xp: 3,
+};
+const HOME_W = 76,
+  HOME_H = 40,
+  HOME_DOOR = 37,
+  HOME_PASS = 21; // cỡ bản đồ trong nhà (ô); cửa ra vào rộng 2 ô, bắt đầu từ cột này; lối thông giữa các phòng cao 2 ô, bắt đầu từ hàng này
+
+/** Màu nhuộm vải của ghế, giường, thảm: [sáng, chính, tối, tối nhất]. */
+const DYES = {
+  purple: { name: 'Tím', tones: ['#e6b8ff', '#b887e8', '#8a5cc4', '#5e3a94'] },
+  gold: { name: 'Vàng', tones: ['#fff0a0', '#ffc83c', '#e0962a', '#a8641e'] },
+  red: { name: 'Đỏ', tones: ['#ffa8a0', '#e85a5a', '#b8384a', '#7a2338'] },
+  green: { name: 'Xanh lá', tones: ['#c4f0a0', '#7cc85c', '#4c9850', '#2c6844'] },
+  blue: { name: 'Xanh dương', tones: ['#b0e4ff', '#6cb4ec', '#4684c8', '#2c5494'] },
+  pink: { name: 'Hồng', tones: ['#ffdce8', '#ff9cc0', '#e06a98', '#a0406e'] },
+};
+
+/**
+ * Đồ nội thất. tab: mục trong bảng Trang trí; w, h: số ô chiếm trên sàn (hoặc trên tường nếu on là 'wall'); on: 'wall' treo tường, 'rug' trải sàn đi lên được;
+ * small: món nhỏ đặt được lên mặt bàn; top: mặt bàn cao bao nhiêu pixel; dye: đổi màu vải được; light: [độ cao, bán kính sáng], bật tắt được; lv: cấp tòa thị chính cần có.
+ */
+const FURNITURE = {
+  sofa: {
+    name: 'Ghế sofa dài',
+    tab: 'live',
+    w: 3,
+    h: 1,
+    cost: { gold: 160 },
+    dye: true,
+    text: 'Êm ái, đủ chỗ cho ba người.',
+  },
+  sofaSide: {
+    name: 'Sofa quay ngang',
+    tab: 'live',
+    w: 2,
+    h: 2,
+    cost: { gold: 150 },
+    dye: true,
+    text: 'Đặt cạnh bàn trà, lật được sang trái hoặc phải.',
+  },
+  armchair: { name: 'Ghế bành', tab: 'live', w: 2, h: 1, cost: { gold: 90 }, dye: true, text: 'Kèm hai chiếc gối ôm.' },
+  tea: {
+    name: 'Bàn trà',
+    tab: 'live',
+    w: 3,
+    h: 2,
+    top: 13,
+    cost: { gold: 110 },
+    text: 'Gỗ nâu đỏ, để đồ nhỏ lên được.',
+  },
+  round: { name: 'Bàn tròn', tab: 'live', w: 2, h: 1, top: 15, cost: { gold: 60 }, text: 'Bàn nhỏ một chân.' },
+  fireplace: {
+    name: 'Lò sưởi đá',
+    tab: 'live',
+    w: 4,
+    h: 1,
+    cost: { gold: 480 },
+    light: [14, 78],
+    fire: true,
+    text: 'Ngọn lửa bập bùng, chạm vào để nhóm hoặc tắt.',
+  },
+  cabinet: {
+    name: 'Tủ ly',
+    tab: 'live',
+    w: 3,
+    h: 1,
+    top: 30,
+    cost: { gold: 140 },
+    text: 'Hai cánh cửa kính bày bát đĩa.',
+  },
+  shelf: { name: 'Kệ sách', tab: 'live', w: 2, h: 1, cost: { gold: 120 }, text: 'Chất đầy sách cũ.' },
+  clock: {
+    name: 'Đồng hồ quả lắc',
+    tab: 'live',
+    w: 1,
+    h: 1,
+    cost: { gold: 200 },
+    frames: 4,
+    text: 'Chạm vào để xem giờ trong game.',
+  },
+  lamp: {
+    name: 'Đèn cây',
+    tab: 'live',
+    w: 1,
+    h: 1,
+    cost: { gold: 80 },
+    dye: true,
+    light: [32, 52],
+    text: 'Ánh sáng dịu, bật tắt được.',
+  },
+  piano: {
+    name: 'Đàn dương cầm',
+    tab: 'live',
+    w: 3,
+    h: 1,
+    cost: { gems: 60 },
+    lv: 3,
+    text: 'Chạm vào để đàn một câu nhạc.',
+  },
+  bed: { name: 'Giường đơn', tab: 'bed', w: 2, h: 3, cost: { gold: 130 }, dye: true, text: 'Chăn bông ấm.' },
+  bedBig: {
+    name: 'Giường đôi',
+    tab: 'bed',
+    w: 3,
+    h: 3,
+    cost: { gold: 320 },
+    dye: true,
+    lv: 3,
+    text: 'Đầu giường chạm hoa văn.',
+  },
+  wardrobe: { name: 'Tủ quần áo', tab: 'bed', w: 3, h: 1, cost: { gold: 180 }, text: 'Hai cánh chạm hình thoi.' },
+  desk: {
+    name: 'Bàn viết',
+    tab: 'bed',
+    w: 3,
+    h: 1,
+    top: 20,
+    cost: { gold: 150 },
+    text: 'Có ngăn kéo và kệ nhỏ phía sau.',
+  },
+  stool: { name: 'Ghế đẩu', tab: 'bed', w: 1, h: 1, cost: { gold: 20 }, text: 'Ghế gỗ ba chân.' },
+  night: {
+    name: 'Tủ đầu giường',
+    tab: 'bed',
+    w: 1,
+    h: 1,
+    top: 15,
+    cost: { gold: 45 },
+    text: 'Vừa đủ để một ngọn nến.',
+  },
+  vanity: {
+    name: 'Bàn trang điểm',
+    tab: 'bed',
+    w: 2,
+    h: 1,
+    cost: { gold: 170 },
+    dye: true,
+    text: 'Gương bầu dục viền vàng.',
+  },
+  trunk: { name: 'Rương gỗ', tab: 'bed', w: 2, h: 1, top: 15, cost: { gold: 70 }, text: 'Đai sắt, khóa đồng.' },
+  stove: {
+    name: 'Bếp lò',
+    tab: 'eat',
+    w: 2,
+    h: 1,
+    cost: { gold: 190 },
+    light: [8, 40],
+    frames: 4,
+    text: 'Nồi súp sôi lục bục, bật tắt được.',
+  },
+  sink: { name: 'Bồn rửa', tab: 'eat', w: 2, h: 1, cost: { gold: 130 }, text: 'Mặt đá, vòi đồng.' },
+  counter: { name: 'Kệ bếp', tab: 'eat', w: 2, h: 1, top: 20, cost: { gold: 80 }, text: 'Nối nhau thành dãy bếp dài.' },
+  dining: {
+    name: 'Bàn ăn',
+    tab: 'eat',
+    w: 3,
+    h: 2,
+    top: 15,
+    cost: { gold: 160 },
+    dye: true,
+    text: 'Phủ khăn trải bàn, đổi màu được.',
+  },
+  chair: { name: 'Ghế tựa', tab: 'eat', w: 1, h: 1, cost: { gold: 35 }, dye: true, text: 'Đệm ngồi đổi màu được.' },
+  barrel: { name: 'Thùng gỗ', tab: 'eat', w: 1, h: 1, top: 18, cost: { gold: 30 }, text: 'Ủ nước quả.' },
+  sacks: { name: 'Bao lúa', tab: 'eat', w: 2, h: 1, cost: { gold: 40 }, text: 'Thành quả từ mảnh ruộng của bạn.' },
+  palm: { name: 'Cây lá lớn', tab: 'deco', w: 1, h: 1, cost: { gold: 60 }, text: 'Trồng trong chậu sứ xanh.' },
+  violet: { name: 'Hoa oải hương', tab: 'deco', w: 1, h: 1, cost: { gold: 45 }, text: 'Chậu tím, hoa tím.' },
+  sun: { name: 'Chậu hướng dương', tab: 'deco', w: 1, h: 1, cost: { gold: 45 }, text: 'Lúc nào cũng tươi.' },
+  vase: { name: 'Lọ hoa nhỏ', tab: 'deco', w: 1, h: 1, small: true, cost: { gold: 25 }, text: 'Đặt được lên bàn, tủ.' },
+  candle: {
+    name: 'Chân nến',
+    tab: 'deco',
+    w: 1,
+    h: 1,
+    small: true,
+    cost: { gold: 30 },
+    light: [12, 34],
+    frames: 2,
+    text: 'Đặt được lên bàn, tủ. Bật tắt được.',
+  },
+  books: {
+    name: 'Chồng sách',
+    tab: 'deco',
+    w: 1,
+    h: 1,
+    small: true,
+    cost: { gold: 20 },
+    text: 'Đặt được lên bàn, tủ.',
+  },
+  cake: {
+    name: 'Bánh kem',
+    tab: 'deco',
+    w: 1,
+    h: 1,
+    small: true,
+    cost: { gold: 35 },
+    text: 'Đặt được lên bàn. Chỉ để ngắm.',
+  },
+  globe: {
+    name: 'Quả địa cầu',
+    tab: 'deco',
+    w: 1,
+    h: 1,
+    small: true,
+    cost: { gold: 90 },
+    text: 'Cả Đại Lục nằm trong tay.',
+  },
+  coins: {
+    name: 'Đống vàng',
+    tab: 'deco',
+    w: 2,
+    h: 1,
+    cost: { gold: 500 },
+    text: 'Tiền thật đấy, nhưng không tiêu được nữa.',
+  },
+  armor: { name: 'Giáp trưng bày', tab: 'deco', w: 1, h: 1, cost: { gold: 260 }, lv: 3, text: 'Bộ giáp sắt đứng gác.' },
+  tank: {
+    name: 'Bể cá',
+    tab: 'deco',
+    w: 2,
+    h: 1,
+    cost: { gems: 40 },
+    light: [20, 36],
+    frames: 4,
+    text: 'Cá vàng bơi lượn, phát sáng ban đêm.',
+  },
+  slime: {
+    name: 'Tượng Slime vàng',
+    tab: 'deco',
+    w: 1,
+    h: 1,
+    cost: { gems: 50 },
+    lv: 5,
+    text: 'Kỷ niệm những ngày đầu phiêu lưu.',
+  },
+  cat: {
+    name: 'Mèo xanh',
+    tab: 'deco',
+    w: 1,
+    h: 1,
+    cost: { gems: 45 },
+    frames: 4,
+    text: 'Nằm trên bao tải, chạm vào để vuốt ve.',
+  },
+  rug: {
+    name: 'Thảm lớn',
+    tab: 'rug',
+    w: 6,
+    h: 4,
+    on: 'rug',
+    cost: { gold: 150 },
+    dye: true,
+    text: 'Hoa văn hình thoi, viền tua.',
+  },
+  rugMid: {
+    name: 'Thảm vừa',
+    tab: 'rug',
+    w: 4,
+    h: 3,
+    on: 'rug',
+    cost: { gold: 80 },
+    dye: true,
+    text: 'Vừa một bộ bàn trà.',
+  },
+  rugRound: {
+    name: 'Thảm tròn',
+    tab: 'rug',
+    w: 3,
+    h: 3,
+    on: 'rug',
+    cost: { gold: 70 },
+    dye: true,
+    text: 'Hợp với bàn tròn.',
+  },
+  runner: {
+    name: 'Thảm lối đi',
+    tab: 'rug',
+    w: 2,
+    h: 4,
+    on: 'rug',
+    cost: { gold: 75 },
+    dye: true,
+    text: 'Trải từ cửa vào trong.',
+  },
+  bear: {
+    name: 'Thảm da gấu',
+    tab: 'rug',
+    w: 4,
+    h: 3,
+    on: 'rug',
+    cost: { gems: 40 },
+    lv: 3,
+    text: 'Chiến lợi phẩm của thợ săn.',
+  },
+  window: {
+    name: 'Cửa sổ vòm',
+    tab: 'wall',
+    w: 3,
+    h: 2,
+    on: 'wall',
+    cost: { gold: 90 },
+    frames: 2,
+    text: 'Ngoài trời sáng hay tối, nhìn qua cửa là biết.',
+  },
+  windowSmall: {
+    name: 'Cửa sổ có rèm',
+    tab: 'wall',
+    w: 2,
+    h: 2,
+    on: 'wall',
+    cost: { gold: 70 },
+    dye: true,
+    frames: 2,
+    text: 'Rèm đổi màu được.',
+  },
+  painting: {
+    name: 'Tranh phong cảnh',
+    tab: 'wall',
+    w: 2,
+    h: 1,
+    on: 'wall',
+    cost: { gold: 60 },
+    text: 'Đồi xanh và thác nước.',
+  },
+  portrait: {
+    name: 'Chân dung của bạn',
+    tab: 'wall',
+    w: 1,
+    h: 2,
+    on: 'wall',
+    cost: { gold: 100 },
+    text: 'Vẽ đúng bộ đồ bạn đang mặc.',
+  },
+  deer: {
+    name: 'Đầu hươu',
+    tab: 'wall',
+    w: 2,
+    h: 2,
+    on: 'wall',
+    cost: { gold: 120 },
+    text: 'Treo trên lò sưởi là hợp nhất.',
+  },
+  rack: {
+    name: 'Giá treo kiếm',
+    tab: 'wall',
+    w: 2,
+    h: 1,
+    on: 'wall',
+    cost: { gold: 110 },
+    text: 'Hai thanh kiếm bắt chéo.',
+  },
+  sconce: {
+    name: 'Đèn tường',
+    tab: 'wall',
+    w: 1,
+    h: 1,
+    on: 'wall',
+    cost: { gold: 50 },
+    light: [-6, 46],
+    frames: 2,
+    text: 'Bật tắt được.',
+  },
+  banner: {
+    name: 'Cờ hiệu',
+    tab: 'wall',
+    w: 1,
+    h: 2,
+    on: 'wall',
+    cost: { gold: 45 },
+    dye: true,
+    text: 'Huy hiệu của thị trấn.',
+  },
+  map: {
+    name: 'Bản đồ Đại Lục',
+    tab: 'wall',
+    w: 2,
+    h: 1,
+    on: 'wall',
+    cost: { gold: 80 },
+    text: 'Đánh dấu những nơi đã đi qua.',
+  },
+  plate: {
+    name: 'Kệ treo',
+    tab: 'wall',
+    w: 2,
+    h: 1,
+    on: 'wall',
+    cost: { gold: 55 },
+    text: 'Bày lọ thuốc và chậu cây nhỏ.',
+  },
+};
+const HOME_TABS = {
+  live: ['Phòng khách', 'home:sofa'],
+  bed: ['Phòng ngủ', 'home:night'],
+  eat: ['Bếp', 'home:barrel'],
+  deco: ['Nhỏ xinh', 'home:violet'],
+  rug: ['Thảm', 'home:rugRound'],
+  wall: ['Treo tường', 'home:painting'],
+  look: ['Tường, sàn', 'hammer'],
+};
+
+/** Giấy dán tường. tones: [nền, họa tiết, đường kẻ]; pattern: kiểu họa tiết. Mua một lần, dùng cho mọi phòng. */
+const WALLPAPERS = {
+  plank: { name: 'Ván gỗ', cost: {}, tones: ['#8a5444', '#7a463c', '#6a3a36'], pattern: 'plank' },
+  violet: { name: 'Thoi tím', cost: { gold: 120 }, tones: ['#7d4aa6', '#b184e0', '#6a3a94'], pattern: 'gem' },
+  mint: { name: 'Sọc bạc hà', cost: { gold: 120 }, tones: ['#a8dcc0', '#8acaac', '#d8f4e0'], pattern: 'stripe' },
+  sky: { name: 'Trời sao', cost: { gold: 180 }, tones: ['#2f4680', '#ffe58a', '#26386c'], pattern: 'star' },
+  rose: { name: 'Hoa hồng', cost: { gold: 180 }, tones: ['#f6d6d0', '#e07a94', '#eabfbc'], pattern: 'rose' },
+  royal: { name: 'Hoàng gia', cost: { gems: 30 }, tones: ['#a83848', '#ffc83c', '#922c40'], pattern: 'crown' },
+  castle: { name: 'Đá lâu đài', cost: { gems: 30 }, tones: ['#8f9aa3', '#a9b3b8', '#6d7888'], pattern: 'brick' },
+};
+/** Sàn nhà. tones: [chính, tối, khe, sáng]. */
+const FLOORS = {
+  walnut: { name: 'Gỗ óc chó', cost: {}, tones: ['#6b4038', '#5e3632', '#46282a', '#7a4c40'], pattern: 'plank' },
+  oak: {
+    name: 'Gỗ sồi sáng',
+    cost: { gold: 120 },
+    tones: ['#d8a066', '#ca9058', '#a87044', '#e8b87c'],
+    pattern: 'plank',
+  },
+  herring: {
+    name: 'Gỗ xương cá',
+    cost: { gold: 200 },
+    tones: ['#b87a4a', '#a4683e', '#7e4c30', '#cc9058'],
+    pattern: 'herring',
+  },
+  checker: {
+    name: 'Gạch ca rô',
+    cost: { gold: 200 },
+    tones: ['#f0ead8', '#5a6a80', '#c0b8a8', '#ffffff'],
+    pattern: 'checker',
+  },
+  slate: {
+    name: 'Đá phiến',
+    cost: { gold: 160 },
+    tones: ['#8a94a0', '#7c8692', '#5e6876', '#a0aab4'],
+    pattern: 'tile',
+  },
+  mat: { name: 'Chiếu cói', cost: { gold: 150 }, tones: ['#c8cc88', '#bcc07c', '#5c7a50', '#d8dca0'], pattern: 'mat' },
+  marble: {
+    name: 'Cẩm thạch vàng',
+    cost: { gems: 40 },
+    tones: ['#faf4ea', '#efe6d6', '#d9a23c', '#ffffff'],
+    pattern: 'tile',
+  },
+};
+
+/** Nhà mới: vài món có sẵn. put: món đã bày {id, x, y, f: lật, c: màu, off: đã tắt}; bag: món cất trong kho; own: giấy dán tường và sàn đã mua; wall, floor: kiểu của từng phòng. */
+const newHome = () => ({
+  put: [
+    { id: 'window', x: 32, y: 13 },
+    { id: 'window', x: 41, y: 13 },
+    { id: 'bed', x: 43, y: 17, c: 'purple' },
+    { id: 'night', x: 42, y: 16 },
+    { id: 'round', x: 33, y: 19 },
+    { id: 'stool', x: 35, y: 19 },
+    { id: 'violet', x: 30, y: 16 },
+  ],
+  bag: {},
+  own: [],
+  wall: [],
+  floor: [],
+});
 
 /* ===== 2. ÂM THANH 8-BIT (WEB AUDIO API) ===== */
 
@@ -10368,6 +10958,7 @@ const SPRITE_STEPS = [
   },
   () => buildBuildings(),
   () => buildTownArt(),
+  () => buildHomeArt(),
   () => {
     SPR.hero = chibiSet(HERO_LOOK);
     SPR.villagers = VILLAGER_LOOKS.map(chibiSet);
@@ -12501,6 +13092,1411 @@ function drawTownOutside(list, { g, cx, cy }, time, level) {
   ]);
 }
 
+/* ===== 3K. ĐỒ NỘI THẤT, TƯỜNG VÀ SÀN TRONG NHÀ ===== */
+
+const OAK = ['#f0a860', '#d07c40', '#a85a30', '#7a3c26'],
+  WALNUT = ['#a86a52', '#84493c', '#643430', '#452226'],
+  BRICK = ['#a08a88', '#7a6468', '#5c4a54', '#40323e'],
+  STEEL = ['#f0f4f8', '#b8c4d0', '#8492a6', '#566078'],
+  BRASS = ['#fff0a0', '#ffc83c', '#d08a2a', '#8a5420'];
+/** Tấm gỗ: mép trên sáng, mép dưới và bên phải tối. */
+const slab = (p, x, y, w, h, c) =>
+  p
+    .rect(x, y, w, h, c[1])
+    .rect(x, y, w, 1, c[0])
+    .rect(x, y + h - 1, w, 1, c[2])
+    .rect(x + w - 1, y, 1, h, c[2]);
+/** Cánh tủ có khung lõm và núm đồng. */
+const panel = (p, x, y, w, h, c, knob = 0) => {
+  slab(p, x, y, w, h, c);
+  p.rect(x + 2, y + 2, w - 4, h - 4, c[2])
+    .rect(x + 3, y + 3, w - 6, h - 6, c[1])
+    .rect(x + 3, y + h - 4, w - 6, 1, c[0]);
+  if (knob) p.rect(knob > 0 ? x + w - 2 : x, y + (h >> 1), 2, 2, BRASS[1]);
+  return p;
+};
+const legs = (p, x, w, B, h, c) =>
+  p
+    .rect(x, B - h, 3, h, c[2])
+    .rect(x, B - h, 1, h, c[1])
+    .rect(x + w - 3, B - h, 3, h, c[2])
+    .rect(x + w - 3, B - h, 1, h, c[1]);
+/** Đệm phồng: góc bo, trên sáng dưới tối. */
+const cushion = (p, x, y, w, h, c) =>
+  p
+    .rect(x + 1, y, w - 2, h, c[1])
+    .rect(x, y + 1, w, h - 2, c[1])
+    .rect(x + 1, y, w - 2, 1, c[0])
+    .rect(x, y + 1, 1, h - 3, c[0])
+    .rect(x + 1, y + h - 2, w - 2, 1, c[2])
+    .rect(x + w - 1, y + 2, 1, h - 3, c[2])
+    .rect(x + 1, y + h - 1, w - 2, 1, c[3]);
+const leaves = (p, list, c) => list.forEach(([x, y, r], i) => p.blob(x, y, r, r * 0.85, c, 0.35, i));
+const FERN = ['#8ee87c', '#3fb868', '#23885c', '#16604c'];
+const pot = (p, cx, B, w, h, c) => {
+  p.rect(cx - (w >> 1), B - h, w, 3, c[1]).rect(cx - (w >> 1), B - h, w, 1, c[0]);
+  for (let i = 0; i < h - 3; i++) {
+    const k = Math.round(w / 2 - 1 - (i / h) * 2.5);
+    p.rect(cx - k, B - h + 3 + i, k * 2, 1, i ? c[1] : c[2])
+      .rect(cx + k - 2, B - h + 3 + i, 2, 1, c[2])
+      .rect(cx - k, B - h + 3 + i, 1, 1, c[0]);
+  }
+};
+/** Khung cửa sổ: trời ngoài kia theo ngày hoặc đêm. */
+const skyPane = (p, x, y, w, h, night) => {
+  p.rect(x, y, w, h, night ? '#2a3a78' : '#a8e4f8')
+    .rect(x, y, w, Math.ceil(h * 0.4), night ? '#1f2a5c' : '#7cc8f0')
+    .rect(x, y + h - 4, w, 4, night ? '#1e4a4c' : '#7ccc5c')
+    .rect(x, y + h - 4, w, 1, night ? '#2c6458' : '#b0e87c');
+  if (night)
+    p.dot(x + 3, y + 3, '#ffffff')
+      .dot(x + w - 5, y + 5, '#ffe58a')
+      .dot(x + (w >> 1), y + 2, '#c8d4ff');
+  else p.rect(x + 3, y + 4, 6, 2, '#ffffff').rect(x + w - 9, y + 7, 5, 1, '#ffffff');
+};
+
+/** Cách vẽ từng món: (hình, mép dưới, khung hình, màu nhuộm, bật đèn). Số đầu là chiều cao hình. Chiều ngang bằng số ô x 16 cộng 4. */
+const HOME_ART = {
+  sofa: [
+    30,
+    (p, B, f, c) => {
+      p.rect(4, B - 3, 3, 3, OAK[2]).rect(45, B - 3, 3, 3, OAK[2]);
+      cushion(p, 4, B - 27, 22, 16, c);
+      cushion(p, 26, B - 27, 22, 16, c);
+      cushion(p, 6, B - 13, 20, 7, c);
+      cushion(p, 26, B - 13, 20, 7, c);
+      p.rect(5, B - 7, 42, 4, c[2]).rect(5, B - 4, 42, 1, c[3]);
+      cushion(p, 0, B - 19, 8, 17, c);
+      cushion(p, 44, B - 19, 8, 17, c);
+      cushion(p, 9, B - 20, 9, 8, [c[0], c[0], c[1], c[2]]);
+    },
+  ],
+  sofaSide: [
+    44,
+    (p, B, f, c) => {
+      p.rect(4, B - 3, 3, 3, OAK[2]).rect(28, B - 3, 3, 3, OAK[2]);
+      cushion(p, 20, B - 42, 13, 36, c);
+      p.rect(23, B - 39, 2, 26, c[0]);
+      cushion(p, 3, B - 32, 20, 13, c);
+      cushion(p, 3, B - 21, 20, 14, c);
+      cushion(p, 2, B - 40, 24, 11, c);
+      cushion(p, 2, B - 14, 27, 12, c);
+      p.rect(4, B - 6, 23, 1, c[3]);
+      cushion(p, 13, B - 30, 10, 10, [c[0], c[0], c[1], c[2]]);
+    },
+  ],
+  armchair: [
+    30,
+    (p, B, f, c) => {
+      p.rect(5, B - 3, 3, 3, OAK[2]).rect(28, B - 3, 3, 3, OAK[2]);
+      cushion(p, 5, B - 28, 26, 19, c);
+      cushion(p, 8, B - 13, 20, 7, c);
+      p.rect(6, B - 7, 24, 4, c[2]).rect(6, B - 4, 24, 1, c[3]);
+      cushion(p, 1, B - 19, 8, 17, c);
+      cushion(p, 27, B - 19, 8, 17, c);
+      cushion(p, 10, B - 21, 8, 8, ['#ffd0a0', '#f08a4a', '#c8602c', '#8a3c20']);
+      cushion(p, 17, B - 20, 8, 7, ['#ffc0d8', '#f06a98', '#c04478', '#802a54']);
+    },
+  ],
+  tea: [
+    34,
+    (p, B) => {
+      const c = ['#d47a5c', '#a84a3c', '#7e302e', '#541e24'];
+      legs(p, 3, 46, B, 14, c);
+      p.rect(2, B - 12, 48, 6, c[2])
+        .rect(2, B - 7, 48, 1, c[3])
+        .rect(3, B - 32, 46, 20, c[1])
+        .rect(1, B - 30, 50, 17, c[1])
+        .rect(3, B - 32, 46, 1, c[0])
+        .rect(1, B - 14, 50, 2, c[0])
+        .rect(6, B - 28, 40, 12, c[2])
+        .rect(7, B - 27, 38, 10, c[1]);
+      for (let i = 0; i < 5; i++)
+        p.line(26 - 5 + i, B - 22 - i * 0.7, 26 + 5 - i, B - 22 - i * 0.7, c[2]).line(
+          26 - 5 + i,
+          B - 22 + i * 0.7,
+          26 + 5 - i,
+          B - 22 + i * 0.7,
+          c[2],
+        );
+    },
+  ],
+  round: [
+    22,
+    (p, B) => {
+      p.rect(15, B - 12, 6, 10, OAK[2])
+        .rect(15, B - 12, 2, 10, OAK[1])
+        .rect(9, B - 3, 18, 3, OAK[2])
+        .rect(9, B - 3, 18, 1, OAK[1]);
+      p.blob(18, B - 14, 16.5, 6.5, [OAK[2], OAK[3]], 0)
+        .blob(18, B - 16, 16.5, 6, [OAK[0], OAK[1], OAK[1], OAK[1]], 0.1, 4)
+        .rect(8, B - 18, 9, 1, OAK[0]);
+    },
+  ],
+  fireplace: [
+    82,
+    (p, B, f, c, on) => {
+      const s = BRICK;
+      p.rect(12, B - 80, 44, 36, s[1])
+        .rect(12, B - 80, 3, 36, s[0])
+        .rect(53, B - 80, 3, 36, s[2])
+        .rect(10, B - 80, 48, 4, s[2])
+        .rect(10, B - 80, 48, 1, s[0])
+        .rect(19, B - 72, 30, 24, s[2])
+        .rect(20, B - 71, 28, 22, WALNUT[2])
+        .rect(20, B - 71, 28, 1, WALNUT[3]);
+      p.rect(31, B - 63, 6, 9, OAK[1])
+        .rect(31, B - 63, 2, 9, OAK[0])
+        .rect(30, B - 65, 8, 4, OAK[1])
+        .rect(28, B - 66, 3, 2, OAK[2])
+        .rect(37, B - 66, 3, 2, OAK[2])
+        .rect(32, B - 55, 4, 2, '#3a2030')
+        .dot(31, B - 62, INK)
+        .dot(36, B - 62, INK);
+      for (const q of [-1, 1])
+        p.line(34 + q * 3, B - 66, 34 + q * 9, B - 69, '#f0dcb0')
+          .line(34 + q * 6, B - 67, 34 + q * 6, B - 70, '#f0dcb0')
+          .line(34 + q * 9, B - 69, 34 + q * 10, B - 71, '#f0dcb0');
+      p.rect(2, B - 45, 64, 6, s[1])
+        .rect(2, B - 45, 64, 2, s[0])
+        .rect(2, B - 40, 64, 1, s[3])
+        .rect(6, B - 39, 56, 37, s[1]);
+      for (let j = 0; j < 6; j++)
+        for (let i = 0; i < 6; i++) {
+          const x = 6 + i * 10 + (j % 2 ? 5 : 0);
+          if (x < 62)
+            p.rect(x, B - 39 + j * 6, Math.min(9, 62 - x), 5, (i * 3 + j) % 4 ? s[1] : s[2]).rect(
+              x,
+              B - 39 + j * 6,
+              Math.min(9, 62 - x),
+              1,
+              s[0],
+            );
+        }
+      p.blob(34, B - 20, 18, 14, [s[3], s[3]], 0)
+        .rect(16, B - 20, 36, 16, s[3])
+        .blob(34, B - 19, 15.5, 11.5, ['#2a1a28', '#2a1a28'], 0)
+        .rect(19, B - 19, 31, 15, '#2a1a28');
+      if (on) p.rect(22, B - 8, 25, 4, '#8a3420').rect(26, B - 7, 17, 2, '#ff9a3c');
+      p.rect(24, B - 7, 20, 3, WALNUT[2])
+        .rect(27, B - 9, 14, 2, WALNUT[1])
+        .rect(2, B - 4, 64, 4, s[2])
+        .rect(2, B - 4, 64, 1, s[0]);
+    },
+  ],
+  cabinet: [
+    48,
+    (p, B) => {
+      const c = WALNUT;
+      legs(p, 4, 44, B, 5, c);
+      slab(p, 3, B - 42, 46, 38, c);
+      p.rect(1, B - 46, 50, 5, c[1])
+        .rect(1, B - 46, 50, 1, c[0])
+        .rect(1, B - 42, 50, 1, c[3])
+        .rect(6, B - 37, 40, 17, c[3]);
+      for (const x of [7, 27]) {
+        p.rect(x, B - 36, 18, 15, '#4a3a4c')
+          .rect(x, B - 29, 18, 1, c[1])
+          .rect(x + 2, B - 34, 4, 5, '#f4ead8')
+          .rect(x + 8, B - 33, 3, 4, '#8fd0e8')
+          .rect(x + 13, B - 34, 3, 5, '#f0a0b4')
+          .rect(x + 3, B - 26, 5, 4, '#f4ead8')
+          .rect(x + 11, B - 27, 4, 5, '#ffd880')
+          .line(x + 1, B - 24, x + 6, B - 35, 'rgba(255,255,255,.35)');
+      }
+      p.rect(24, B - 30, 4, 4, BRASS[1]).rect(25, B - 30, 1, 4, BRASS[0]);
+      panel(p, 6, B - 18, 19, 12, c, 1);
+      panel(p, 27, B - 18, 19, 12, c, -1);
+    },
+  ],
+  shelf: [
+    54,
+    (p, B) => {
+      const c = OAK,
+        hue = ['#e85a5a', '#4684c8', '#7cc85c', '#ffc83c', '#8a5cc4', '#f0ead8', '#e0962a', '#3fb8b0'];
+      slab(p, 2, B - 52, 32, 52, c);
+      p.rect(0, B - 53, 36, 3, c[1]).rect(0, B - 53, 36, 1, c[0]);
+      for (let j = 0; j < 4; j++) {
+        const y = B - 48 + j * 12;
+        p.rect(5, y, 26, 9, c[3]).rect(5, y + 9, 26, 1, c[0]);
+        for (let i = 0, x = 6; x < 30; i++) {
+          const w = 2 + ((i * 7 + j * 5) % 3 ? 0 : 1),
+            h = 6 + ((i * 5 + j * 3) % 3);
+          if (x + w > 30) break;
+          if ((i + j * 3) % 7 !== 6)
+            p.rect(x, y + 9 - h, w, h, hue[(i * 3 + j * 5) % 8]).rect(x, y + 10 - h, w, 1, '#ffffff66');
+          x += w + ((i + j) % 4 ? 0 : 1);
+        }
+      }
+    },
+  ],
+  clock: [
+    58,
+    (p, B, f) => {
+      const c = OAK,
+        sway = [-1, 0, 1, 0][f];
+      p.rect(2, B - 7, 16, 7, c[1])
+        .rect(2, B - 7, 16, 1, c[0])
+        .rect(2, B - 1, 16, 1, c[3]);
+      slab(p, 4, B - 37, 12, 30, c);
+      p.rect(6, B - 34, 8, 24, '#3a2030')
+        .line(10, B - 34, 10 + sway, B - 18, BRASS[1])
+        .rect(8 + sway, B - 19, 4, 4, BRASS[1])
+        .rect(8 + sway, B - 19, 2, 2, BRASS[0]);
+      slab(p, 2, B - 53, 16, 17, c);
+      p.blob(10, B - 45, 6.5, 6.5, ['#fff8e4', '#f0e2c0'], 0.1)
+        .rect(10, B - 49, 1, 5, INK)
+        .rect(10, B - 45, 4, 1, INK)
+        .rect(4, B - 56, 12, 3, c[1])
+        .rect(7, B - 57, 6, 2, c[0]);
+    },
+  ],
+  lamp: [
+    46,
+    (p, B, f, c, on) => {
+      p.rect(9, B - 30, 2, 28, BRASS[1])
+        .rect(9, B - 30, 1, 28, BRASS[0])
+        .rect(5, B - 3, 10, 3, BRASS[2])
+        .rect(5, B - 3, 10, 1, BRASS[0]);
+      for (let i = 0; i < 13; i++) {
+        const k = Math.round(4 + i * 0.35);
+        p.rect(10 - k, B - 43 + i, k * 2, 1, on ? (i < 2 ? '#ffffff' : c[0]) : c[1]).rect(
+          10 + k - 3,
+          B - 43 + i,
+          3,
+          1,
+          on ? c[1] : c[2],
+        );
+      }
+      p.rect(2, B - 30, 16, 1, c[2]);
+    },
+  ],
+  piano: [
+    46,
+    (p, B) => {
+      const c = ['#5e5470', '#3c3450', '#2a243c', '#1a1628'];
+      legs(p, 4, 44, B, 14, c);
+      slab(p, 3, B - 42, 46, 26, c);
+      p.rect(1, B - 44, 50, 3, c[1])
+        .rect(1, B - 44, 50, 1, c[0])
+        .rect(18, B - 38, 16, 10, '#fff8e4')
+        .rect(20, B - 36, 5, 1, INK)
+        .rect(20, B - 33, 5, 1, INK)
+        .rect(27, B - 36, 5, 1, INK)
+        .rect(27, B - 33, 5, 1, INK)
+        .rect(26, B - 38, 1, 10, '#c8b898')
+        .rect(1, B - 21, 50, 9, c[1])
+        .rect(1, B - 13, 50, 2, c[3])
+        .rect(4, B - 20, 44, 6, '#fffdf4');
+      for (let i = 0; i < 14; i++) p.rect(6 + i * 3, B - 20, 1, 6, '#c8c0b4');
+      for (let i = 0; i < 14; i++) if (i % 7 !== 2 && i % 7 !== 6) p.rect(5 + i * 3, B - 20, 2, 3, INK);
+      p.rect(22, B - 5, 3, 2, BRASS[1])
+        .rect(27, B - 5, 3, 2, BRASS[1])
+        .rect(6, B - 40, 4, 2, BRASS[1])
+        .rect(42, B - 40, 4, 2, BRASS[1]);
+    },
+  ],
+  bed: [
+    58,
+    (p, B, f, c) => {
+      const w = OAK;
+      slab(p, 2, B - 55, 32, 22, w);
+      p.rect(5, B - 52, 26, 4, w[2])
+        .rect(1, B - 57, 4, 24, w[1])
+        .rect(1, B - 57, 1, 24, w[0])
+        .rect(31, B - 57, 4, 24, w[1])
+        .rect(1, B - 57, 4, 2, w[0])
+        .rect(31, B - 57, 4, 2, w[0]);
+      p.rect(3, B - 43, 30, 36, '#f4ecdc').rect(3, B - 43, 30, 1, '#ffffff');
+      cushion(p, 7, B - 45, 22, 10, ['#ffffff', '#fff6e8', '#e0d4c4', '#b8a898']);
+      p.rect(2, B - 33, 32, 27, c[1])
+        .rect(2, B - 33, 32, 4, c[0])
+        .rect(2, B - 29, 32, 1, c[2])
+        .rect(31, B - 28, 3, 22, c[2]);
+      for (let j = 0; j < 3; j++)
+        for (let i = 0; i < 4; i++) p.rect(6 + i * 7 + (j % 2) * 3, B - 25 + j * 6, 2, 2, c[0]);
+      slab(p, 1, B - 11, 34, 9, w);
+      p.rect(5, B - 8, 26, 3, w[2])
+        .rect(1, B - 13, 4, 13, w[1])
+        .rect(1, B - 13, 4, 1, w[0])
+        .rect(31, B - 13, 4, 13, w[1])
+        .rect(31, B - 13, 4, 1, w[0]);
+    },
+  ],
+  bedBig: [
+    62,
+    (p, B, f, c) => {
+      const w = WALNUT;
+      slab(p, 2, B - 57, 48, 25, w);
+      p.blob(26, B - 55, 14, 5, [w[0], w[1]], 0.1)
+        .rect(6, B - 53, 40, 6, w[2])
+        .rect(24, B - 57, 4, 4, BRASS[1])
+        .rect(0, B - 58, 5, 26, w[1])
+        .rect(0, B - 58, 1, 26, w[0])
+        .rect(47, B - 58, 5, 26, w[1])
+        .rect(0, B - 60, 5, 3, BRASS[1])
+        .rect(47, B - 60, 5, 3, BRASS[1]);
+      p.rect(3, B - 45, 46, 38, '#f4ecdc');
+      for (const x of [5, 27]) cushion(p, x, B - 47, 20, 11, ['#ffffff', '#fff6e8', '#e0d4c4', '#b8a898']);
+      p.rect(2, B - 34, 48, 28, c[1])
+        .rect(2, B - 34, 48, 5, c[0])
+        .rect(2, B - 29, 48, 1, c[2])
+        .rect(47, B - 28, 3, 22, c[2]);
+      for (let j = 0; j < 3; j++)
+        for (let i = 0; i < 6; i++) {
+          const x = 6 + i * 8 + (j % 2) * 4,
+            y = B - 25 + j * 6;
+          if (x < 45) p.rect(x, y, 1, 3, c[0]).rect(x - 1, y + 1, 3, 1, c[0]);
+        }
+      slab(p, 0, B - 12, 52, 10, w);
+      p.rect(5, B - 9, 42, 4, w[2])
+        .rect(23, B - 9, 6, 4, BRASS[2])
+        .rect(0, B - 14, 5, 14, w[1])
+        .rect(0, B - 14, 5, 1, w[0])
+        .rect(47, B - 14, 5, 14, w[1])
+        .rect(47, B - 14, 5, 1, w[0]);
+    },
+  ],
+  wardrobe: [
+    62,
+    (p, B) => {
+      const c = OAK;
+      legs(p, 4, 44, B, 5, c);
+      slab(p, 3, B - 52, 46, 48, c);
+      p.rect(1, B - 58, 50, 7, c[1])
+        .rect(1, B - 58, 50, 1, c[0])
+        .rect(1, B - 52, 50, 1, c[3])
+        .rect(18, B - 60, 16, 3, c[1])
+        .rect(18, B - 60, 16, 1, c[0]);
+      for (const [x, k] of [
+        [6, 1],
+        [27, -1],
+      ]) {
+        panel(p, x, B - 49, 19, 34, c, k);
+        for (let i = 0; i < 5; i++)
+          p.rect(x + 9 - i, B - 38 + i * 1.5, i * 2 + 1, 1, c[3]).rect(x + 9 - i, B - 25 - i * 1.5, i * 2 + 1, 1, c[3]);
+        p.rect(x + 9, B - 33, 1, 3, c[0]);
+      }
+      panel(p, 6, B - 13, 19, 7, c);
+      panel(p, 27, B - 13, 19, 7, c);
+      p.rect(14, B - 10, 3, 1, BRASS[1]).rect(35, B - 10, 3, 1, BRASS[1]);
+    },
+  ],
+  desk: [
+    44,
+    (p, B) => {
+      const c = WALNUT;
+      p.rect(3, B - 20, 12, 19, c[1])
+        .rect(37, B - 20, 12, 19, c[1])
+        .rect(15, B - 16, 22, 12, c[3]);
+      for (const x of [3, 37]) {
+        panel(p, x, B - 18, 12, 8, c);
+        panel(p, x, B - 9, 12, 8, c);
+        p.rect(x + 5, B - 15, 2, 1, BRASS[1]).rect(x + 5, B - 6, 2, 1, BRASS[1]);
+      }
+      slab(p, 4, B - 39, 44, 17, c);
+      p.rect(6, B - 36, 12, 12, c[3])
+        .rect(20, B - 36, 12, 5, c[3])
+        .rect(20, B - 29, 12, 5, c[3])
+        .rect(34, B - 36, 12, 12, c[3])
+        .rect(8, B - 31, 2, 7, '#e85a5a')
+        .rect(10, B - 32, 2, 8, '#4684c8')
+        .rect(12, B - 30, 3, 6, '#ffc83c')
+        .rect(36, B - 28, 8, 4, '#f4ead8')
+        .rect(22, B - 26, 7, 2, '#f4ead8')
+        .rect(20, B - 42, 12, 3, c[1])
+        .rect(20, B - 42, 12, 1, c[0]);
+      p.rect(1, B - 23, 50, 5, c[1])
+        .rect(1, B - 23, 50, 1, c[0])
+        .rect(1, B - 19, 50, 1, c[3])
+        .rect(21, B - 23, 9, 3, '#fff8e4')
+        .rect(33, B - 25, 1, 3, '#ffffff')
+        .rect(32, B - 22, 3, 2, INK);
+    },
+  ],
+  stool: [
+    18,
+    (p, B) => {
+      p.rect(4, B - 10, 3, 10, OAK[2])
+        .rect(13, B - 10, 3, 10, OAK[2])
+        .rect(9, B - 9, 2, 8, OAK[3])
+        .rect(5, B - 5, 10, 1, OAK[2])
+        .blob(10, B - 11, 7.5, 3.5, [OAK[2], OAK[2]], 0)
+        .blob(10, B - 12, 7.5, 3.2, [OAK[0], OAK[1]], 0.1);
+    },
+  ],
+  night: [
+    22,
+    (p, B) => {
+      legs(p, 3, 14, B, 5, OAK);
+      slab(p, 2, B - 16, 16, 13, OAK);
+      panel(p, 3, B - 13, 14, 5, OAK);
+      panel(p, 3, B - 8, 14, 5, OAK);
+      p.rect(9, B - 11, 2, 1, BRASS[1])
+        .rect(9, B - 6, 2, 1, BRASS[1])
+        .rect(1, B - 18, 18, 4, OAK[1])
+        .rect(1, B - 18, 18, 1, OAK[0])
+        .rect(1, B - 15, 18, 1, OAK[3]);
+    },
+  ],
+  vanity: [
+    48,
+    (p, B, f, c) => {
+      const w = OAK;
+      p.blob(18, B - 34, 11, 12.5, [BRASS[1], BRASS[2]], 0)
+        .blob(18, B - 34, 9, 10.5, ['#e8fbff', '#b8e4f0', '#90c8dc'], 0)
+        .line(13, B - 33, 18, B - 40, '#ffffff')
+        .line(14, B - 30, 21, B - 39, '#ffffff')
+        .rect(16, B - 48, 4, 3, BRASS[0]);
+      legs(p, 3, 30, B, 12, w);
+      p.rect(3, B - 18, 30, 7, w[1]);
+      panel(p, 4, B - 18, 13, 7, w);
+      panel(p, 19, B - 18, 13, 7, w);
+      p.rect(1, B - 21, 34, 4, w[1])
+        .rect(1, B - 21, 34, 1, w[0])
+        .rect(1, B - 18, 34, 1, w[3])
+        .rect(4, B - 27, 3, 6, c[1])
+        .rect(4, B - 27, 1, 6, c[0])
+        .rect(4, B - 29, 2, 2, BRASS[1])
+        .rect(29, B - 25, 4, 4, c[2])
+        .rect(29, B - 25, 4, 1, c[0])
+        .rect(10, B - 7, 16, 7, c[1])
+        .rect(10, B - 7, 16, 2, c[0])
+        .rect(10, B - 1, 16, 1, c[3]);
+    },
+  ],
+  trunk: [
+    24,
+    (p, B) => {
+      const c = OAK;
+      slab(p, 2, B - 12, 32, 12, c);
+      p.blob(18, B - 13, 16, 8, [c[0], c[1], c[1]], 0.1)
+        .rect(2, B - 13, 32, 3, c[1])
+        .rect(2, B - 11, 32, 1, c[3]);
+      for (const x of [6, 27]) p.rect(x, B - 20, 3, 20, STEEL[2]).rect(x, B - 20, 1, 20, STEEL[1]);
+      p.rect(15, B - 14, 6, 6, BRASS[1])
+        .rect(15, B - 14, 6, 1, BRASS[0])
+        .rect(17, B - 12, 2, 2, INK);
+    },
+  ],
+  stove: [
+    46,
+    (p, B, f, c, on) => {
+      const s = ['#7a7488', '#54506a', '#3c3850', '#282438'];
+      p.rect(27, B - 44, 6, 20, s[1])
+        .rect(27, B - 44, 2, 20, s[0])
+        .rect(26, B - 45, 8, 2, s[0]);
+      slab(p, 2, B - 21, 32, 20, s);
+      p.rect(1, B - 24, 34, 4, s[1])
+        .rect(1, B - 24, 34, 1, s[0])
+        .rect(5, B - 16, 14, 11, s[3]);
+      if (on)
+        p.rect(6, B - 15, 12, 9, '#c8441e')
+          .rect(8 + (f % 2), B - 12, 8, 6, '#ff9a3c')
+          .rect(9 + (f % 3), B - 10, 5, 4, '#ffe58a');
+      for (let i = 0; i < 3; i++) p.rect(8 + i * 4, B - 16, 1, 11, s[2]);
+      p.rect(22, B - 16, 10, 5, s[2])
+        .rect(24, B - 14, 2, 2, BRASS[1])
+        .rect(28, B - 14, 2, 2, BRASS[1])
+        .rect(5, B - 1, 26, 1, s[3]);
+      p.rect(6, B - 32, 15, 8, STEEL[1])
+        .rect(6, B - 32, 3, 8, STEEL[0])
+        .rect(18, B - 32, 3, 8, STEEL[2])
+        .rect(4, B - 30, 2, 2, STEEL[2])
+        .rect(21, B - 30, 2, 2, STEEL[2])
+        .rect(5, B - 34, 17, 3, STEEL[1])
+        .rect(5, B - 34, 17, 1, STEEL[0])
+        .rect(12, B - 36, 3, 2, INK);
+      if (on)
+        for (let i = 0; i < 3; i++) p.rect(9 + i * 4 + ((f + i) % 2), B - 38 - ((f + i) % 4) * 1.5, 2, 2, '#ffffffc0');
+    },
+  ],
+  sink: [
+    34,
+    (p, B) => {
+      panel(p, 2, B - 17, 16, 17, OAK, 1);
+      panel(p, 18, B - 17, 16, 17, OAK, -1);
+      p.rect(1, B - 22, 34, 6, STEEL[1])
+        .rect(1, B - 22, 34, 1, STEEL[0])
+        .rect(1, B - 17, 34, 1, STEEL[2])
+        .rect(8, B - 21, 19, 4, STEEL[3])
+        .rect(9, B - 20, 17, 2, '#6cc8e8')
+        .rect(11, B - 20, 5, 1, '#d8f8ff')
+        .rect(16, B - 31, 3, 9, BRASS[1])
+        .rect(16, B - 31, 1, 9, BRASS[0])
+        .rect(16, B - 32, 8, 3, BRASS[1])
+        .rect(16, B - 32, 8, 1, BRASS[0])
+        .rect(22, B - 29, 2, 2, BRASS[2])
+        .rect(29, B - 27, 4, 5, '#f4ead8')
+        .rect(29, B - 27, 4, 1, '#ffffff');
+    },
+  ],
+  counter: [
+    26,
+    (p, B) => {
+      panel(p, 2, B - 17, 16, 17, OAK, 1);
+      panel(p, 18, B - 17, 16, 17, OAK, -1);
+      p.rect(1, B - 22, 34, 6, '#e8e0d4')
+        .rect(1, B - 22, 34, 1, '#ffffff')
+        .rect(1, B - 17, 34, 1, '#a89c94');
+    },
+  ],
+  dining: [
+    38,
+    (p, B, f, c) => {
+      legs(p, 4, 44, B, 12, OAK);
+      p.rect(3, B - 34, 46, 20, c[0])
+        .rect(1, B - 32, 50, 17, c[0])
+        .rect(1, B - 15, 50, 6, c[1]);
+      for (let i = 0; i < 10; i++) p.rect(1 + i * 5, B - 10, 3, 2, c[1]).rect(4 + i * 5, B - 15, 1, 6, c[2]);
+      p.rect(5, B - 30, 42, 1, c[1])
+        .rect(5, B - 18, 42, 1, c[1])
+        .rect(5, B - 30, 1, 13, c[1])
+        .rect(46, B - 30, 1, 13, c[1])
+        .rect(3, B - 34, 46, 1, '#ffffff');
+    },
+  ],
+  chair: [
+    30,
+    (p, B, f, c) => {
+      const w = OAK;
+      legs(p, 4, 12, B, 9, w);
+      p.rect(3, B - 27, 3, 20, w[1])
+        .rect(3, B - 27, 1, 20, w[0])
+        .rect(14, B - 27, 3, 20, w[1])
+        .rect(3, B - 28, 14, 4, w[1])
+        .rect(3, B - 28, 14, 1, w[0])
+        .rect(6, B - 21, 8, 2, w[2])
+        .rect(8, B - 24, 1, 12, w[2])
+        .rect(11, B - 24, 1, 12, w[2]);
+      cushion(p, 3, B - 14, 14, 7, c);
+    },
+  ],
+  barrel: [
+    26,
+    (p, B) => {
+      for (let i = 0; i < 20; i++) {
+        const k = Math.round(6.4 + Math.sin(((i + 0.5) / 20) * Math.PI) * 1.8);
+        p.rect(10 - k, B - 20 + i, k * 2, 1, OAK[1])
+          .rect(10 - k, B - 20 + i, 2, 1, OAK[0])
+          .rect(10 + k - 3, B - 20 + i, 3, 1, OAK[2]);
+        if (i === 4 || i === 14)
+          p.rect(10 - k, B - 20 + i, k * 2, 2, STEEL[2]).rect(10 - k, B - 20 + i, 3, 2, STEEL[1]);
+      }
+      p.blob(10, B - 20, 7, 3, [OAK[2], OAK[2]], 0).blob(10, B - 20, 5.5, 2, [OAK[1], OAK[1]], 0);
+    },
+  ],
+  sacks: [
+    24,
+    (p, B) => {
+      const s = ['#f4e0b0', '#dcc088', '#b89860', '#8a6c44'];
+      p.blob(10, B - 8, 9, 8, s, 0.25, 2)
+        .blob(26, B - 8, 8.5, 8, s, 0.25, 5)
+        .blob(18, B - 11, 9, 9.5, s, 0.25, 8)
+        .rect(14, B - 21, 8, 3, s[1])
+        .rect(15, B - 18, 6, 1, '#c8584a')
+        .rect(16, B - 11, 5, 1, '#b8863c')
+        .rect(18, B - 13, 1, 6, '#b8863c')
+        .dot(16, B - 13, '#ffc83c')
+        .dot(20, B - 13, '#ffc83c')
+        .dot(16, B - 9, '#ffc83c')
+        .dot(20, B - 9, '#ffc83c');
+    },
+  ],
+  palm: [
+    46,
+    (p, B) => {
+      p.rect(9, B - 20, 2, 10, '#16604c');
+      leaves(
+        p,
+        [
+          [10, B - 38, 5],
+          [6, B - 34, 5],
+          [14, B - 34, 5],
+          [10, B - 31, 6],
+          [5, B - 27, 4.5],
+          [15, B - 27, 4.5],
+          [10, B - 24, 6],
+          [6, B - 20, 4],
+          [14, B - 20, 4],
+        ],
+        FERN,
+      );
+      for (const [x, y] of [
+        [8, 40],
+        [4, 35],
+        [12, 35],
+        [8, 32],
+        [4, 27],
+        [13, 27],
+        [9, 24],
+      ])
+        p.line(x, B - y, x + 3, B - y + 3, '#b8f8a0');
+      pot(p, 10, B, 15, 13, ['#a8e0ff', '#4ca0e0', '#2c70b4', '#1c4c84']);
+      p.rect(6, B - 7, 2, 2, '#a8e0ff').rect(11, B - 5, 2, 2, '#a8e0ff');
+    },
+  ],
+  violet: [
+    36,
+    (p, B) => {
+      for (const [x, h] of [
+        [5, 22],
+        [8, 28],
+        [11, 31],
+        [14, 25],
+        [16, 20],
+      ]) {
+        p.line(10, B - 9, x, B - h, '#23885c');
+        for (let i = 0; i < 5; i++) p.rect(x - 1 + (i % 2), B - h - 2 + i * 2, 2, 2, i % 2 ? '#8a5cc4' : '#d8a8ff');
+      }
+      leaves(
+        p,
+        [
+          [5, B - 13, 4],
+          [15, B - 13, 4],
+          [10, B - 15, 5],
+        ],
+        FERN,
+      );
+      pot(p, 10, B, 12, 10, DYES.purple.tones);
+    },
+  ],
+  sun: [
+    40,
+    (p, B) => {
+      p.line(10, B - 9, 7, B - 28, '#23885c', 2).line(10, B - 9, 14, B - 21, '#23885c', 2);
+      leaves(
+        p,
+        [
+          [5, B - 14, 4],
+          [15, B - 12, 4],
+        ],
+        FERN,
+      );
+      for (const [x, y, r] of [
+        [7, 30, 6.5],
+        [14, 22, 5],
+      ])
+        p.blob(x, B - y, r, r, ['#fff0a0', '#ffc83c', '#f09a2a'], 0.5, r).blob(
+          x,
+          B - y,
+          r * 0.48,
+          r * 0.48,
+          ['#8a5030', '#5e3224'],
+          0.4,
+        );
+      pot(p, 10, B, 13, 10, ['#ffb890', '#e07848', '#b05030', '#7a3424']);
+    },
+  ],
+  vase: [
+    20,
+    (p, B) => {
+      leaves(
+        p,
+        [
+          [7, B - 10, 3],
+          [13, B - 10, 3],
+          [10, B - 12, 3.5],
+        ],
+        FERN,
+      );
+      for (const [x, y, c] of [
+        [7, 14, '#ffc83c'],
+        [12, 15, '#ff9a4a'],
+        [10, 11, '#ffe58a'],
+      ])
+        p.rect(x - 1, B - y, 3, 3, c).dot(x, B - y + 1, '#c8602c');
+      pot(p, 10, B, 9, 8, ['#ffffff', '#e8f4ec', '#b8d4c8', '#88a89c']);
+    },
+  ],
+  candle: [
+    22,
+    (p, B, f, c, on) => {
+      p.rect(6, B - 2, 8, 2, BRASS[1])
+        .rect(6, B - 2, 8, 1, BRASS[0])
+        .rect(9, B - 5, 2, 3, BRASS[2])
+        .rect(5, B - 6, 10, 2, BRASS[1]);
+      for (const [x, h] of [
+        [5, 5],
+        [9, 8],
+        [13, 5],
+      ]) {
+        p.rect(x, B - 6 - h, 2, h, '#fff4dc').rect(x + 1, B - 6 - h, 1, h, '#e0ccac');
+        if (on) p.rect(x, B - 9 - h - (f && x === 9 ? 1 : 0), 2, 3, '#ff9a3c').rect(x, B - 8 - h, 1, 2, '#fff0a0');
+      }
+    },
+  ],
+  books: [
+    16,
+    (p, B) => {
+      [
+        ['#4684c8', '#b0e4ff', 14],
+        ['#e85a5a', '#ffa8a0', 12],
+        ['#4c9850', '#c4f0a0', 13],
+      ].forEach(([c, l, w], i) =>
+        p
+          .rect(3 + (i % 2), B - 4 - i * 4, w, 4, c)
+          .rect(3 + (i % 2), B - 4 - i * 4, w, 1, l)
+          .rect(1 + w + (i % 2), B - 3 - i * 4, 2, 2, '#fff8e4'),
+      );
+    },
+  ],
+  cake: [
+    20,
+    (p, B) => {
+      p.rect(2, B - 2, 16, 2, '#e8f4ff')
+        .rect(2, B - 2, 16, 1, '#ffffff')
+        .rect(4, B - 9, 12, 7, '#ffd8a0')
+        .rect(4, B - 6, 12, 1, '#e85a7a')
+        .rect(4, B - 11, 12, 4, '#fff4f4')
+        .rect(5, B - 7, 2, 2, '#fff4f4')
+        .rect(9, B - 7, 2, 2, '#fff4f4')
+        .rect(13, B - 7, 2, 1, '#fff4f4');
+      for (const x of [5, 9, 13]) p.rect(x, B - 13, 2, 3, '#f0344a').dot(x, B - 13, '#ffa8b0');
+    },
+  ],
+  globe: [
+    24,
+    (p, B) => {
+      p.rect(6, B - 2, 8, 2, OAK[1])
+        .rect(6, B - 2, 8, 1, OAK[0])
+        .rect(9, B - 5, 2, 3, BRASS[1])
+        .blob(10, B - 12, 7.5, 7.5, [BRASS[1], BRASS[2]], 0)
+        .blob(10, B - 12, 6.3, 6.3, ['#a8e4ff', '#4ca8e4', '#2c74bc'], 0.1)
+        .rect(6, B - 16, 5, 4, '#7ccc5c')
+        .rect(8, B - 13, 3, 3, '#4c9850')
+        .rect(12, B - 11, 3, 3, '#7ccc5c')
+        .rect(7, B - 9, 3, 2, '#e8c878');
+    },
+  ],
+  coins: [
+    22,
+    (p, B) => {
+      const coin = (x, y) =>
+        p
+          .rect(x, B - y, 7, 4, BRASS[2])
+          .rect(x, B - y - 1, 7, 3, BRASS[1])
+          .rect(x + 1, B - y - 1, 4, 1, BRASS[0])
+          .rect(x + 2, B - y, 3, 1, BRASS[2]);
+      for (const [x, y] of [
+        [2, 4],
+        [9, 5],
+        [16, 4],
+        [23, 5],
+        [28, 4],
+        [4, 8],
+        [11, 9],
+        [18, 8],
+        [25, 8],
+        [7, 12],
+        [14, 13],
+        [21, 12],
+        [11, 16],
+        [17, 17],
+      ])
+        coin(x, y);
+      p.rect(27, B - 12, 3, 3, '#ff6a9a')
+        .dot(27, B - 12, '#ffd0e0')
+        .rect(6, B - 14, 3, 3, '#6cd8f0')
+        .dot(6, B - 14, '#ffffff');
+    },
+  ],
+  armor: [
+    46,
+    (p, B) => {
+      const s = STEEL;
+      p.rect(4, B - 3, 12, 3, WALNUT[1])
+        .rect(4, B - 3, 12, 1, WALNUT[0])
+        .rect(6, B - 14, 3, 11, s[1])
+        .rect(11, B - 14, 3, 11, s[2])
+        .rect(5, B - 5, 4, 2, s[2])
+        .rect(11, B - 5, 4, 2, s[2])
+        .rect(5, B - 28, 10, 13, s[1])
+        .rect(5, B - 28, 3, 13, s[0])
+        .rect(9, B - 27, 2, 11, s[2])
+        .rect(5, B - 16, 10, 2, WALNUT[1])
+        .rect(9, B - 16, 2, 2, BRASS[1])
+        .rect(1, B - 28, 4, 5, s[0])
+        .rect(15, B - 28, 4, 5, s[2])
+        .rect(2, B - 23, 3, 8, s[1])
+        .rect(15, B - 23, 3, 8, s[2])
+        .rect(6, B - 38, 8, 9, s[1])
+        .rect(6, B - 38, 3, 9, s[0])
+        .rect(7, B - 34, 7, 2, INK)
+        .rect(9, B - 32, 1, 3, INK)
+        .rect(8, B - 43, 4, 5, '#e85a5a')
+        .rect(8, B - 43, 1, 5, '#ffa8a0')
+        .rect(17, B - 36, 1, 33, OAK[1])
+        .rect(16, B - 40, 3, 5, s[0]);
+    },
+  ],
+  tank: [
+    38,
+    (p, B, f, c, on) => {
+      slab(p, 2, B - 12, 32, 12, OAK);
+      panel(p, 4, B - 10, 13, 9, OAK, 1);
+      panel(p, 19, B - 10, 13, 9, OAK, -1);
+      p.rect(2, B - 34, 32, 22, on ? '#6ce0f4' : '#3c8cb0')
+        .rect(2, B - 34, 32, 3, STEEL[1])
+        .rect(2, B - 34, 32, 1, STEEL[0])
+        .rect(3, B - 31, 30, 1, '#e4fcff')
+        .rect(3, B - 16, 30, 4, '#f0d090')
+        .rect(3, B - 16, 30, 1, '#fff0c0');
+      for (const [x, h] of [
+        [7, 9],
+        [9, 6],
+        [27, 11],
+        [29, 7],
+      ])
+        p.line(x, B - 15, x + ((f >> 1) % 2 ? 1 : 0), B - 15 - h, '#2fa060');
+      const a = [0, 3, 6, 3][f],
+        b = [6, 3, 0, 3][f];
+      p.rect(11 + a, B - 25, 5, 3, '#ff8a3c')
+        .rect(9 + a, B - 26, 2, 5, '#ffb45a')
+        .dot(14 + a, B - 25, INK)
+        .rect(17 + b, B - 20, 4, 3, '#ff6a9a')
+        .rect(21 + b, B - 21, 2, 4, '#ffa8c4')
+        .dot(18 + b, B - 20, INK)
+        .dot(22, B - 28 + f, '#ffffff')
+        .dot(24, B - 24 - f, '#ffffff');
+      p.rect(4, B - 29, 1, 9, '#ffffff88');
+    },
+  ],
+  slime: [
+    34,
+    (p, B) => {
+      p.rect(2, B - 9, 16, 9, '#a9b3b8')
+        .rect(2, B - 9, 16, 2, '#f0f1ea')
+        .rect(3, B - 1, 14, 1, '#6a7488')
+        .rect(6, B - 6, 8, 3, BRASS[1])
+        .blob(10, B - 15, 8, 8.5, BRASS, 0.15, 3)
+        .rect(3, B - 10, 14, 2, BRASS[2])
+        .rect(6, B - 17, 2, 4, INK)
+        .rect(12, B - 17, 2, 4, INK)
+        .rect(6, B - 21, 4, 2, '#fffbe0')
+        .rect(9, B - 13, 2, 1, INK)
+        .rect(5, B - 27, 2, 4, '#ff6a7a')
+        .rect(9, B - 29, 2, 6, '#ff6a7a')
+        .rect(13, B - 27, 2, 4, '#ff6a7a')
+        .rect(5, B - 24, 10, 2, BRASS[0]);
+    },
+  ],
+  cat: [
+    28,
+    (p, B, f) => {
+      const s = ['#f0dcac', '#d0b484', '#a88c60', '#7c6444'],
+        b = ['#c0ecff', '#58b4e8', '#2c7cc0', '#1c5490'],
+        up = f === 1 ? 1 : 0;
+      p.blob(10, B - 5, 9, 5.5, s, 0.2, 2).rect(3, B - 2, 14, 2, s[2]);
+      p.blob(10, B - 10, 6.5, 4.5, b, 0.15, 1).line(16, B - 9, 18, B - 14 - (f > 1 ? 2 : 0), b[1], 2);
+      p.rect(5, B - 20 + up, 10, 8, b[1])
+        .rect(5, B - 20 + up, 10, 1, b[0])
+        .rect(5, B - 22 + up, 3, 2, b[1])
+        .rect(5, B - 23 + up, 2, 1, b[1])
+        .rect(12, B - 22 + up, 3, 2, b[1])
+        .rect(13, B - 23 + up, 2, 1, b[1])
+        .dot(6, B - 21 + up, '#ffb0c4')
+        .dot(13, B - 21 + up, '#ffb0c4')
+        .rect(8, B - 20 + up, 1, 3, b[2])
+        .rect(11, B - 20 + up, 1, 3, b[2]);
+      if (f === 3) p.rect(6, B - 16, 3, 1, INK).rect(11, B - 16, 3, 1, INK);
+      else p.rect(7, B - 17 + up, 1, 2, INK).rect(12, B - 17 + up, 1, 2, INK);
+      p.rect(9, B - 14 + up, 2, 1, '#ffb0c4')
+        .rect(3, B - 15 + up, 2, 1, '#ffffff')
+        .rect(15, B - 15 + up, 2, 1, '#ffffff');
+    },
+  ],
+  rug: [64, (p, B, f, c) => drawRug(p, 96, 64, c)],
+  rugMid: [48, (p, B, f, c) => drawRug(p, 64, 48, c)],
+  runner: [64, (p, B, f, c) => drawRug(p, 32, 64, c)],
+  rugRound: [
+    48,
+    (p, B, f, c) => {
+      p.blob(24, 24, 24, 22, [c[2], c[2]], 0)
+        .blob(24, 24, 22, 20, [c[0], c[0]], 0)
+        .blob(24, 24, 20, 18, [c[1], c[1]], 0)
+        .blob(24, 24, 13, 11.5, [c[2], c[2]], 0)
+        .blob(24, 24, 12, 10.5, [c[1], c[1]], 0);
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2;
+        p.rect(23 + Math.cos(a) * 16, 23 + Math.sin(a) * 14, 2, 2, c[0]);
+      }
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2;
+        p.rect(22 + Math.cos(a) * 6, 22 + Math.sin(a) * 5, 3, 3, c[0]);
+      }
+      p.rect(22, 22, 4, 4, '#ffffff');
+    },
+  ],
+  bear: [
+    48,
+    (p) => {
+      const c = ['#b87a50', '#8f5638', '#6c3c2c', '#4a2820'];
+      p.blob(32, 26, 21, 14, c, 0.5, 3);
+      for (const [x, y] of [
+        [13, 13],
+        [51, 13],
+        [11, 40],
+        [53, 40],
+      ])
+        p.blob(x, y, 8, 6, c, 0.5, x)
+          .rect(x - 5, y + (y > 20 ? 4 : -5), 2, 2, '#f4ead8')
+          .rect(x, y + (y > 20 ? 5 : -6), 2, 2, '#f4ead8')
+          .rect(x + 4, y + (y > 20 ? 4 : -5), 2, 2, '#f4ead8');
+      p.blob(32, 11, 9, 8, c, 0.3, 7)
+        .rect(23, 3, 4, 4, c[1])
+        .rect(37, 3, 4, 4, c[1])
+        .rect(28, 9, 2, 2, INK)
+        .rect(34, 9, 2, 2, INK)
+        .blob(32, 15, 4, 3, ['#e0b48c', '#c8946c'], 0)
+        .rect(31, 13, 2, 2, INK);
+    },
+  ],
+  window: [
+    32,
+    (p, B, night) => {
+      const w = OAK;
+      p.blob(24, 17, 21, 16, [w[1], w[1]], 0)
+        .rect(3, 17, 42, 13, w[1])
+        .blob(24, 17, 21, 16, [w[0], w[1], w[1], w[2]], 0)
+        .rect(3, 17, 42, 12, w[1]);
+      const q = new Pix(48, 32);
+      skyPane(q, 6, 4, 36, 23, night);
+      const m = new Pix(48, 32);
+      m.blob(24, 17, 17.5, 13, ['#fff', '#fff'], 0).rect(7, 17, 34, 10, '#fff');
+      m.g.globalCompositeOperation = 'source-in';
+      m.g.drawImage(q.canvas, 0, 0);
+      p.draw(m.canvas, 0, 0)
+        .rect(23, 3, 2, 25, w[1])
+        .rect(23, 3, 1, 25, w[0])
+        .rect(6, 16, 36, 2, w[1])
+        .rect(6, 16, 36, 1, w[0])
+        .line(24, 16, 14, 7, w[1], 2)
+        .line(24, 16, 33, 7, w[1], 2)
+        .rect(1, 27, 46, 4, w[1])
+        .rect(1, 27, 46, 1, w[0])
+        .rect(1, 30, 46, 1, w[3]);
+    },
+  ],
+  windowSmall: [
+    32,
+    (p, B, night, c) => {
+      const w = OAK;
+      slab(p, 4, 4, 24, 24, w);
+      skyPane(p, 6, 6, 20, 19, night);
+      p.rect(15, 6, 2, 19, w[1])
+        .rect(6, 14, 20, 2, w[1])
+        .rect(2, 26, 28, 3, w[1])
+        .rect(2, 26, 28, 1, w[0])
+        .rect(2, 28, 28, 1, w[3])
+        .rect(1, 2, 30, 2, BRASS[2])
+        .rect(1, 2, 30, 1, BRASS[0]);
+      for (const s of [0, 1])
+        for (let i = 0; i < 20; i++) {
+          const k = Math.round(9 - i * 0.28);
+          p.rect(s ? 30 - k : 2, 4 + i, k, 1, i % 6 === 5 ? c[2] : c[1])
+            .rect(s ? 32 - k : 3, 4 + i, 1, 1, c[0])
+            .rect(s ? 28 : k, 4 + i, 1, 1, c[2]);
+        }
+      p.rect(2, 4, 28, 3, c[2]).rect(2, 4, 28, 1, c[0]);
+    },
+  ],
+  painting: [
+    16,
+    (p) => {
+      slab(p, 1, 0, 30, 16, BRASS);
+      p.rect(3, 2, 26, 12, '#8fd8f4')
+        .rect(3, 2, 26, 4, '#bcecfc')
+        .blob(9, 13, 9, 5, ['#8fd86a', '#5cb050'], 0.2, 2)
+        .blob(23, 13, 9, 7, ['#7cc8a0', '#4c9880'], 0.2, 5)
+        .rect(15, 7, 2, 7, '#ffffff')
+        .rect(14, 12, 5, 2, '#d8f4ff')
+        .rect(22, 3, 3, 2, '#ffe58a')
+        .rect(1, 15, 30, 1, BRASS[3]);
+      p.g.clearRect(0, 0, 1, 16);
+    },
+  ],
+  portrait: [
+    32,
+    (p) => {
+      slab(p, 0, 4, 16, 22, BRASS);
+      p.rect(2, 6, 12, 18, '#6c8cb0')
+        .rect(2, 6, 12, 8, '#86a8c8')
+        .rect(0, 25, 16, 1, BRASS[3])
+        .rect(7, 2, 2, 2, BRASS[2]);
+    },
+  ],
+  deer: [
+    32,
+    (p) => {
+      const o = OAK;
+      p.blob(16, 22, 8.5, 9, [WALNUT[1], WALNUT[2]], 0)
+        .blob(16, 20, 5, 7, o, 0.2, 2)
+        .rect(8, 14, 5, 3, o[1])
+        .rect(19, 14, 5, 3, o[2])
+        .rect(13, 17, 2, 2, INK)
+        .rect(18, 17, 2, 2, INK)
+        .rect(14, 25, 4, 2, INK)
+        .rect(14, 22, 4, 3, o[0]);
+      for (const s of [-1, 1])
+        p.line(16 + s * 2, 13, 16 + s * 9, 8, '#f0dcb0', 2)
+          .line(16 + s * 9, 8, 16 + s * 13, 1, '#f0dcb0', 2)
+          .line(16 + s * 6, 10, 16 + s * 6, 3, '#f0dcb0', 2)
+          .line(16 + s * 10, 7, 16 + s * 9, 2, '#d8c090', 1);
+    },
+  ],
+  rack: [
+    16,
+    (p) => {
+      p.blob(16, 8, 8, 7.5, [WALNUT[0], WALNUT[1], WALNUT[2]], 0);
+      for (const s of [-1, 1])
+        p.line(16 - s * 13, 1, 16 + s * 9, 11, STEEL[1], 2)
+          .line(16 - s * 13, 1, 16 + s * 9, 11, STEEL[0])
+          .line(16 + s * 8, 13, 16 + s * 11, 9, BRASS[1], 2)
+          .line(16 + s * 11, 12, 16 + s * 13, 14, '#e85a5a', 2);
+      p.rect(14, 5, 4, 5, BRASS[1]).rect(14, 5, 4, 1, BRASS[0]);
+    },
+  ],
+  sconce: [
+    16,
+    (p, B, f, c, on) => {
+      p.rect(6, 7, 4, 8, BRASS[2])
+        .rect(7, 7, 1, 8, BRASS[0])
+        .rect(4, 6, 8, 3, BRASS[1])
+        .rect(4, 6, 8, 1, BRASS[0])
+        .rect(7, 3, 2, 3, '#fff4dc');
+      if (on)
+        p.rect(6, f ? 0 : 1, 4, 4, '#ff9a3c')
+          .rect(7, f ? 1 : 0, 2, 4, '#ffe58a')
+          .rect(7, 3, 2, 1, '#ffffff');
+    },
+  ],
+  banner: [
+    32,
+    (p, B, f, c) => {
+      p.rect(0, 2, 16, 2, BRASS[1])
+        .rect(0, 2, 16, 1, BRASS[0])
+        .rect(2, 4, 12, 20, c[1])
+        .rect(2, 4, 2, 20, c[0])
+        .rect(12, 4, 2, 20, c[2])
+        .rect(2, 21, 12, 1, BRASS[1]);
+      for (let i = 0; i < 6; i++) p.rect(2 + i, 24 + i, 12 - i * 2, 1, c[i < 3 ? 1 : 2]);
+      p.rect(6, 9, 4, 6, BRASS[1]).rect(5, 11, 6, 2, BRASS[1]).rect(7, 10, 2, 4, BRASS[0]).rect(6, 17, 4, 1, BRASS[1]);
+    },
+  ],
+  map: [
+    16,
+    (p) => {
+      p.rect(1, 1, 30, 14, '#f0dca8')
+        .rect(1, 1, 30, 1, '#fff4d0')
+        .rect(1, 14, 30, 1, '#b89860')
+        .rect(0, 0, 2, 16, WALNUT[1])
+        .rect(30, 0, 2, 16, WALNUT[1])
+        .blob(10, 7, 6, 4, ['#9cc86c', '#7cac58'], 0.3, 2)
+        .blob(21, 9, 6, 4, ['#d8b070', '#c09858'], 0.3, 4)
+        .rect(20, 3, 6, 3, '#dcecf4')
+        .line(6, 11, 14, 7, '#c8443c')
+        .line(16, 8, 23, 5, '#c8443c')
+        .rect(23, 4, 2, 2, '#e8344a')
+        .rect(27, 11, 2, 2, '#4c8cc0');
+    },
+  ],
+  plate: [
+    16,
+    (p) => {
+      p.rect(1, 12, 30, 2, OAK[1])
+        .rect(1, 12, 30, 1, OAK[0])
+        .rect(4, 14, 2, 2, OAK[2])
+        .rect(26, 14, 2, 2, OAK[2])
+        .rect(4, 6, 4, 6, '#e85a7a')
+        .rect(4, 6, 1, 6, '#ffb0c4')
+        .rect(5, 4, 2, 2, '#c8a078')
+        .rect(10, 7, 5, 5, '#5cc8e0')
+        .rect(10, 7, 1, 5, '#d0f8ff')
+        .rect(11, 5, 3, 2, '#c8a078')
+        .rect(17, 9, 6, 3, '#e07848');
+      leaves(
+        p,
+        [
+          [18, 7, 2.5],
+          [22, 7, 2.5],
+          [20, 5, 3],
+        ],
+        FERN,
+      );
+      p.rect(25, 5, 4, 7, '#b887e8').rect(25, 5, 1, 7, '#e6b8ff').rect(26, 3, 2, 2, '#c8a078');
+    },
+  ],
+};
+/** Thảm chữ nhật: viền hai lớp, hoa văn hình thoi, tua ở hai đầu. */
+function drawRug(p, w, h, c) {
+  for (let y = 4; y < h - 4; y += 4) p.rect(0, y, 3, 2, c[0]).rect(w - 3, y, 3, 2, c[0]);
+  p.rect(3, 1, w - 6, h - 2, c[2])
+    .rect(4, 2, w - 8, h - 4, c[0])
+    .rect(6, 4, w - 12, h - 8, c[1]);
+  for (let y = 5; y < h - 5; y++)
+    for (let x = 7; x < w - 7; x++) {
+      const a = Math.abs(((x - w / 2 + 800) % 16) - 8) + Math.abs(((y - h / 2 + 800) % 16) - 8);
+      if (Math.round(a) === 8) p.dot(x, y, c[0]);
+      else if (a < 2.6) p.dot(x, y, c[2]);
+    }
+  p.rect(6, 4, w - 12, 1, c[2])
+    .rect(6, h - 5, w - 12, 1, c[2])
+    .rect(6, 4, 1, h - 8, c[2])
+    .rect(w - 7, 4, 1, h - 8, c[2])
+    .rect(3, h - 1, w - 6, 1, c[3]);
+}
+const homePics = new Map();
+/** Hình của một món theo màu, khung hình, bật hay tắt, lật hay không; vẽ lần đầu rồi giữ lại. */
+function homePic(id, { c = 'purple', f = 0, frame = 0, off = 0 } = {}) {
+  const d = FURNITURE[id],
+    key = [id, d.dye ? c : '', f ? 1 : 0, frame, off ? 1 : 0].join();
+  if (homePics.has(key)) return homePics.get(key);
+  const [h, paint] = HOME_ART[id],
+    flat = d.on === 'rug',
+    wall = d.on === 'wall';
+  let p = new Pix(d.w * TILE + (flat || wall ? 0 : 4), h + (flat || wall ? 0 : 2));
+  paint(p, h + 1, frame, (DYES[c] || DYES.purple).tones, !off);
+  if (!flat) p.outline();
+  if (f) {
+    const q = new Pix(p.w, p.h);
+    q.draw(p.canvas, 0, 0, true);
+    p = q;
+  }
+  homePics.set(key, p.canvas);
+  return p.canvas;
+}
+function buildHomeArt() {
+  for (const id in FURNITURE) SPR.icon['home:' + id] = homePic(id);
+}
+
+/** Một mẩu tường (cao 64 pixel) hoặc sàn, vẽ thẳng vào g từ (x, y). */
+function paintWall(g, x, y, w, kind) {
+  const p = {
+      rect(a, b, i, j, color) {
+        g.fillStyle = color;
+        g.fillRect(x + a, y + b, i, j);
+        return this;
+      },
+    },
+    {
+      tones: [base, mark, line],
+      pattern,
+    } = WALLPAPERS[kind] || WALLPAPERS.plank,
+    d = WALNUT,
+    h = 64;
+  // Ván tối phía trên, dải giấy dán giữa hai thanh đà, ốp gỗ phía dưới
+  p.rect(0, 0, w, h, d[1]);
+  for (let i = 0; i < w; i += 8) p.rect(i, 0, 1, 14, d[3]).rect(i + 1, 0, 1, 14, d[0]);
+  p.rect(0, 0, w, 3, d[3]).rect(0, 17, w, 28, base);
+  for (let i = 0; i < w; i++)
+    for (let j = 0; j < 28; j++) {
+      let c = null;
+      const a = i % 16,
+        b = j;
+      if (pattern === 'gem') {
+        const k = Math.abs(a - 8) + Math.abs(((b + (i % 32 < 16 ? 0 : 14)) % 28) - 14) * 0.7;
+        if (k < 4) c = k < 1.6 ? '#dcb8ff' : mark;
+      } else if (pattern === 'stripe') {
+        if (i % 8 < 4) c = mark;
+        if (i % 8 === 4) c = line;
+      } else if (pattern === 'star') {
+        const q = (Math.floor(i / 11) * 7 + 5) % 20;
+        if (i % 11 === 5 && b === q) c = '#ffffff';
+        else if (Math.abs((i % 11) - 5) + Math.abs(b - q) === 1) c = mark;
+        else if ((i * 7 + b * 13) % 97 === 0) c = '#8ea8e8';
+      } else if (pattern === 'rose') {
+        const u = (i + (b < 14 ? 0 : 8)) % 16,
+          v = b % 14;
+        if (Math.abs(u - 8) + Math.abs(v - 6) < 3) c = u === 8 && v === 6 ? '#ffd8e0' : mark;
+        else if ((u === 11 && v === 8) || (u === 5 && v === 8)) c = '#8cc08c';
+        else if (u === 0) c = line;
+      } else if (pattern === 'crown') {
+        const u = (i + (b < 14 ? 0 : 10)) % 20,
+          v = b % 14;
+        if (
+          (v === 8 && u > 6 && u < 14) ||
+          (v > 4 && v < 8 && (u === 7 || u === 10 || u === 13)) ||
+          (v === 7 && u > 6 && u < 14)
+        )
+          c = mark;
+        else if (i % 10 === 0) c = line;
+      } else if (pattern === 'brick') {
+        const row = Math.floor(b / 7),
+          u = (i + (row % 2) * 8) % 16;
+        if (b % 7 === 6 || u === 15) c = line;
+        else if (b % 7 === 0) c = mark;
+      } else if (pattern === 'plank') {
+        if (i % 8 === 0) c = line;
+        else if (i % 8 === 1) c = mark;
+      }
+      if (c) p.rect(i, 17 + j, 1, 1, c);
+    }
+  p.rect(0, 13, w, 5, OAK[1])
+    .rect(0, 13, w, 1, OAK[0])
+    .rect(0, 17, w, 1, OAK[3])
+    .rect(0, 45, w, 3, OAK[1])
+    .rect(0, 45, w, 1, OAK[0])
+    .rect(0, 47, w, 1, OAK[3])
+    .rect(0, 48, w, 14, '#b87048');
+  for (let i = 0; i < w; i += 6) p.rect(i, 48, 1, 13, '#7e4630').rect(i + 1, 48, 1, 13, '#d08c58');
+  p.rect(0, 61, w, 3, OAK[2]).rect(0, 61, w, 1, OAK[0]).rect(0, 63, w, 1, OAK[3]);
+  // Cột gỗ chống xiên hai bên
+  for (const [a, s] of [
+    [0, 1],
+    [w - 7, -1],
+  ]) {
+    p.rect(a, 3, 7, 61, OAK[1])
+      .rect(a, 3, 1, 61, OAK[0])
+      .rect(a + 6, 3, 1, 61, OAK[3])
+      .rect(a + 2, 14, 3, 3, BRASS[1]);
+    for (let i = 0; i < 10; i++)
+      p.rect(s > 0 ? 7 + i : w - 8 - i, 12 - i, 1, 4, OAK[1]).rect(s > 0 ? 7 + i : w - 8 - i, 12 - i, 1, 1, OAK[0]);
+  }
+}
+function paintFloor(g, x, y, w, h, kind) {
+  const {
+      tones: [base, dark, gap, light],
+      pattern,
+    } = FLOORS[kind] || FLOORS.walnut,
+    put = (a, b, i, j, c) => {
+      const X = Math.max(0, a),
+        Y = Math.max(0, b),
+        W = Math.min(w, a + i) - X,
+        H = Math.min(h, b + j) - Y;
+      if (W > 0 && H > 0) {
+        g.fillStyle = c;
+        g.fillRect(x + X, y + Y, W, H);
+      }
+    };
+  put(0, 0, w, h, base);
+  if (pattern === 'plank')
+    for (let j = 0, r = 0; j < h; j += 8, r++) {
+      for (let i = -((r * 13) % 32), k = 0; i < w; i += 32, k++) {
+        put(i, j, 32, 8, (r * 5 + k * 3) % 4 === 0 ? dark : (r * 3 + k * 7) % 5 === 0 ? light : base);
+        put(i, j, 1, 8, gap);
+        put(i + 3, j + 3, 9, 1, dark);
+        put(i + 18, j + 5, 7, 1, dark);
+      }
+      put(0, j + 7, w, 1, gap);
+    }
+  else if (pattern === 'herring')
+    for (let j = -8; j < h; j += 8)
+      for (let i = -16; i < w; i += 16) {
+        const odd = ((j / 8) & 1) !== 0;
+        put(i + (odd ? 8 : 0), j, 15, 7, odd ? base : light);
+        put(i + (odd ? 8 : 0), j + 7, 16, 1, gap);
+        put(i + (odd ? 8 : 0) + 15, j, 1, 8, gap);
+        put(i + (odd ? 8 : 0) + 3, j + 3, 8, 1, dark);
+      }
+  else if (pattern === 'checker')
+    for (let j = 0; j < h; j += 16)
+      for (let i = 0; i < w; i += 16) {
+        const on = ((i + j) / 16) % 2;
+        put(i, j, 16, 16, on ? dark : base);
+        put(i, j, 16, 1, on ? '#74859c' : light);
+        put(i, j + 15, 16, 1, on ? '#46546a' : gap);
+      }
+  else if (pattern === 'tile')
+    for (let j = 0, r = 0; j < h; j += 16, r++)
+      for (let i = -(r % 2) * 12; i < w; i += 24) {
+        put(i, j, 24, 16, ((i + 24) / 12 + r) % 3 ? base : dark);
+        put(i, j, 24, 1, light);
+        put(i, j + 15, 24, 1, gap);
+        put(i + 23, j, 1, 16, gap);
+      }
+  else
+    for (let j = 0; j < h; j += 32)
+      for (let i = 0; i < w; i += 48) {
+        put(i, j, 48, 32, (i / 48 + j / 32) & 1 ? dark : base);
+        for (let k = 2; k < 32; k += 4) put(i, j + k, 48, 1, light);
+        put(i, j, 48, 2, gap);
+        put(i, j, 2, 32, gap);
+      }
+  put(0, 0, w, 3, '#1c102840');
+  put(0, 0, 2, h, '#1c102830');
+}
+/** Vẽ cả căn nhà: khung gỗ bo góc, tường, sàn, lối thông phòng, cửa ra. rooms: các phòng đã mở. */
+function paintHouse(rooms, home) {
+  const [c, g] = makeCanvas(HOME_W * TILE, HOME_H * TILE),
+    fill = (x, y, w, h, color) => {
+      g.fillStyle = color;
+      g.fillRect(x, y, w, h);
+    },
+    edge = 8;
+  // Khung gỗ: ba lớp viền, góc bo
+  const frame = (x, y, w, h) => {
+    for (const [o, color] of [
+      [0, INK],
+      [1, OAK[3]],
+      [2, OAK[1]],
+      [edge - 2, OAK[2]],
+      [edge - 1, INK],
+    ]) {
+      fill(x + o + 2, y + o, w - o * 2 - 4, h - o * 2, color);
+      fill(x + o, y + o + 2, w - o * 2, h - o * 2 - 4, color);
+      fill(x + o + 1, y + o + 1, w - o * 2 - 2, h - o * 2 - 2, color);
+    }
+    fill(x + 4, y + 2, w - 8, 1, OAK[0]);
+    fill(x + 2, y + 4, 1, h - 8, OAK[0]);
+    for (let i = 14; i < w - 14; i += 30) {
+      fill(x + i, y + 4, 9, 1, OAK[2]);
+      fill(x + i + 5, y + h - 4, 9, 1, OAK[3]);
+    }
+  };
+  for (const r of rooms) {
+    const x = r.x * TILE,
+      y = r.y * TILE;
+    g.fillStyle = 'rgba(30,20,50,.28)';
+    g.fillRect(x - edge + 3, y + r.h * TILE + edge, r.w * TILE + edge * 2 - 4, 4);
+    frame(x - edge, y - 64 - edge, r.w * TILE + edge * 2, r.h * TILE + 64 + edge * 2);
+  }
+  const sorted = [...rooms].sort((a, b) => a.x - b.x);
+  for (const r of rooms) {
+    const i = HOME.rooms.indexOf(r);
+    paintWall(g, r.x * TILE, r.y * TILE - 64, r.w * TILE, home.wall[i]);
+    paintFloor(g, r.x * TILE, r.y * TILE, r.w * TILE, r.h * TILE, home.floor[i]);
+  }
+  // Lối thông giữa hai phòng: cao 2 ô, có mẩu tường gỗ phía trên
+  sorted.forEach((r, i) => {
+    const n = sorted[i + 1];
+    if (!n) return;
+    const x = (r.x + r.w) * TILE,
+      w = n.x * TILE - x,
+      y = HOME_PASS * TILE;
+    fill(x + 1, y - 16 - 7, w - 2, 7, OAK[1]);
+    fill(x + 1, y - 24, w - 2, 1, INK);
+    fill(x + 1, y - 23, w - 2, 1, OAK[0]);
+    fill(x + 1, y - 17, w - 2, 1, INK);
+    fill(x, y - 16, w, 16, '#b87048');
+    for (let k = 0; k < w; k += 6) {
+      fill(x + k, y - 16, 1, 16, '#7e4630');
+      fill(x + k + 1, y - 16, 1, 16, '#d08c58');
+    }
+    fill(x, y - 3, w, 3, OAK[2]);
+    paintFloor(g, x, y, w, 32, home.floor[HOME.rooms.indexOf(r)]);
+    fill(x + 1, y + 32, w - 2, 8, OAK[1]);
+    fill(x + 1, y + 32, w - 2, 1, INK);
+    fill(x + 1, y + 33, w - 2, 1, OAK[0]);
+    fill(x + 1, y + 38, w - 2, 1, OAK[3]);
+    fill(x + 1, y + 39, w - 2, 1, INK);
+  });
+  // Cửa ra: mở một khoảng ở khung dưới, có bậc thềm và thảm chùi chân
+  const main = HOME.rooms[0],
+    dx = HOME_DOOR * TILE,
+    dy = (main.y + main.h) * TILE;
+  fill(dx, dy, 32, 8, FLOORS[home.floor[0]]?.tones[0] || FLOORS.walnut.tones[0]);
+  fill(dx - 3, dy - 1, 3, 11, OAK[3]);
+  fill(dx + 32, dy - 1, 3, 11, OAK[3]);
+  fill(dx, dy + 8, 32, 5, '#c4c0b8');
+  fill(dx, dy + 8, 32, 1, '#eeeae0');
+  fill(dx, dy + 12, 32, 1, '#7a7488');
+  fill(dx + 3, dy - 13, 26, 11, '#a8703c');
+  fill(dx + 4, dy - 12, 24, 9, '#c88c4c');
+  for (let i = 0; i < 6; i++) fill(dx + 6 + i * 4, dy - 10, 1, 5, '#8a5a30');
+  return c;
+}
+
 /* ===== 5C. HIỆU ỨNG ===== */
 
 /**
@@ -14373,6 +16369,17 @@ const SEA_FOAM = ['#ffffff', '#c8f6fb'];
 const seaTint = (d) => ((Math.round(clamp((d - 1.2) / 6, 0, 1) * 7) * 21) << 24) | (0x92 << 16) | (0x46 << 8) | 0x18;
 const CHUNK = 16; // mặt đất được vẽ theo mảng 16x16 ô, chỉ khi sắp nhìn thấy
 
+/** Điểm ảnh (x, y) có nằm trong một trong các nét đường dots không; mép đường gợn nhẹ. */
+function onTrail(dots, x, y) {
+  const wave = (noise(x * 2, y * 2) - 0.5) * 4 + (noise(x * 7 + 40, y * 7) - 0.5) * 2;
+  for (const [a, b, r] of dots) {
+    const p = r + wave,
+      i = x + 0.5 - a,
+      j = y + 0.5 - b;
+    if (p > 0 && i * i + j * j < p * p) return true;
+  }
+  return false;
+}
 /** Một bản đồ cùng mọi thứ đang sống trên đó. Dùng chung cho thị trấn và thế giới phiêu lưu. */
 class Stage {
   constructor(w, h, themeName, seed) {
@@ -14420,6 +16427,31 @@ class Stage {
   }
   set(tx, ty, v) {
     if (this.inside(tx, ty)) this.tile[ty * this.w + tx] = v;
+  }
+  /** Ghi nét đường mòn: hình tròn tâm (x, y) bán kính r (tính bằng ô). Khi tô đất, mép đường chạy theo các nét này nên cong mượt chứ không gãy theo từng ô. */
+  mark(x, y, r) {
+    const { w } = this;
+    this.trace ??= new Map();
+    this.traced ??= new Uint8Array(w * this.h);
+    this.traceSum ??= new Int32Array(w * this.h);
+    const dot = [x * TILE, y * TILE, r * TILE],
+      sum = Math.round(dot[0] * 7 + dot[1] * 131 + dot[2] * 17);
+    for (let j = Math.floor(y - r - 0.6); j <= y + r + 0.6; j++)
+      for (let i = Math.floor(x - r - 0.6); i <= x + r + 0.6; i++)
+        if (this.inside(i, j)) {
+          const n = j * w + i,
+            list = this.trace.get(n);
+          if (list) list.push(dot);
+          else this.trace.set(n, [dot]);
+          this.traceSum[n] = (this.traceSum[n] * 31 + sum) | 0;
+          if (dist(i + 0.5, j + 0.5, x, y) <= r + 0.35) this.traced[n] = 1;
+        }
+  }
+  /** Xóa mọi nét đường, trả về dấu vết cũ để biết ô nào có đổi. */
+  unmark() {
+    const old = this.traceSum;
+    this.trace = this.traced = this.traceSum = null;
+    return old;
   }
   /** Bảng màu của ô (tx, ty). */
   themeOf(tx, ty) {
@@ -14484,24 +16516,22 @@ class Stage {
 
   /* ----- Mặt đất ----- */
   /** Phân loại từng pixel (đất, đường, nước) một lần; màu sắc chỉ tô khi mảng đó sắp hiện ra. */
-  paint(before = null) {
+  paint(before = null, oldTrace = null) {
     // before: các ô ở lần vẽ trước; ô nào cùng tám ô quanh nó không đổi thì giữ nguyên, nhờ vậy xây nhà không bị khựng
     const { w, h, tile } = this,
       W = w * TILE,
       cls = before ? this.cls : new Uint8Array(W * h * TILE),
+      { trace, traced, traceSum } = this,
+      moved = (n) => tile[n] !== before[n] || (traceSum?.[n] || 0) !== (oldTrace?.[n] || 0),
       still =
         before &&
         ((tx, ty) => {
-          for (let j = -1; j <= 1; j++)
-            for (let i = -1; i <= 1; i++) {
-              const n = (ty + j) * w + tx + i;
-              if (tile[n] !== before[n]) return false;
-            }
+          for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (moved((ty + j) * w + tx + i)) return false;
           return true;
         });
     const deep = (v) => v === DEEP,
       wet = (v) => v === HAZARD || v === BRIDGE || v === DEEP,
-      road = (v) => v === PATH || v === BRIDGE;
+      road = (v, i) => (v === PATH && !traced?.[i]) || v === BRIDGE;
     // Nội suy giữa tâm các ô rồi thêm nhiễu, nhờ vậy bờ nước và đường mòn cong tự nhiên
     const field = (test, x, y) => {
       const fx = clamp((x + 0.5) / TILE - 0.5, 0, w - 1.001),
@@ -14513,8 +16543,8 @@ class Stage {
         i = y0 * w + x0,
         down = y0 + 1 < h ? w : 0;
       return (
-        (test(tile[i]) * (1 - u) + test(tile[i + 1]) * u) * (1 - v) +
-        (test(tile[i + down]) * (1 - u) + test(tile[i + down + 1]) * u) * v
+        (test(tile[i], i) * (1 - u) + test(tile[i + 1], i + 1) * u) * (1 - v) +
+        (test(tile[i + down], i + down) * (1 - u) + test(tile[i + down + 1], i + down + 1) * u) * v
       );
     };
     for (let ty = 0; ty < h; ty++)
@@ -14541,12 +16571,13 @@ class Stage {
           continue;
         }
         // Ô đất ngay đầu cầu luôn khô hẳn: nếu để bờ nước uốn lượn ở đây thì chỗ cầu nối với đường bị hở những vệt nước nhỏ
-        const pier = (t === GROUND || t === PATH) && this.pier(tx, ty);
+        const pier = (t === GROUND || t === PATH) && this.pier(tx, ty),
+          dots = trace?.get(ty * w + tx);
         for (let y = y0; y < y0 + TILE; y++)
           for (let x = x0; x < x0 + TILE; x++) {
             const n = (noise(x * 5, y * 5) - 0.5) * 0.5;
             if (!pier && field(wet, x, y) + n > 0.5) cls[y * W + x] = field(deep, x, y) > 0.3 ? DEEP : HAZARD;
-            else if (field(road, x, y) + n > 0.5) cls[y * W + x] = PATH;
+            else if (field(road, x, y) + n > 0.5 || (dots && onTrail(dots, x, y))) cls[y * W + x] = PATH;
             else if (before) cls[y * W + x] = GROUND;
           }
       }
@@ -14561,7 +16592,7 @@ class Stage {
         let same = true;
         for (let y = cy * CHUNK - 2; y < (cy + 1) * CHUNK + 2 && same; y++)
           for (let x = cx * CHUNK - 2; x < (cx + 1) * CHUNK + 2; x++)
-            if (this.inside(x, y) && tile[y * w + x] !== before[y * w + x]) {
+            if (this.inside(x, y) && moved(y * w + x)) {
               same = false;
               break;
             }
@@ -14688,8 +16719,21 @@ class Stage {
               if (wet(get(x, y + 1)) || wet(get(x + 1, y)) || wet(get(x - 1, y)) || wet(get(x, y - 1)))
                 color = theme.rim;
             } else if (c === PATH) {
-              color = shade(theme.path, x, y, 3);
-              if (get(x, y - 1) === GROUND || get(x, y - 2) === GROUND) color = theme.pathEdge;
+              // Lòng đường bị giẫm nhiều nên sáng và phẳng hơn, hai mép sẫm dần, sát cỏ có viền đất
+              const off = (k) =>
+                  get(x, y - k) === GROUND ||
+                  get(x, y + k) === GROUND ||
+                  get(x - k, y) === GROUND ||
+                  get(x + k, y) === GROUND,
+                n = noise(x * 3, y * 3);
+              color =
+                get(x, y - 1) === GROUND || get(x, y - 2) === GROUND || off(1)
+                  ? theme.pathEdge
+                  : off(3) || off(2)
+                    ? theme.path[n > 0.6 ? 1 : 2]
+                    : off(5) || off(6)
+                      ? theme.path[n > 0.52 ? 0 : n > 0.4 ? 1 : 2]
+                      : theme.path[n > 0.42 ? 0 : 1];
             } else if (c === HAZARD || c === DEEP) {
               let bank = 0;
               for (let k = 1; k <= 7 && !bank; k++) if (!wet(get(x, y - k))) bank = k;
@@ -14832,6 +16876,37 @@ class Stage {
         g.fillRect(lx, ly - 1, 2, 1);
       }
     }
+    // Viên sỏi và cụm cỏ mọc sát hai mép đường
+    for (let gy = 5; gy < ch - 5; gy += 9)
+      for (let gx = 5; gx < cw - 7; gx += 9) {
+        const lx = gx + Math.floor(rnd() * 7) - 3,
+          ly = gy + Math.floor(rnd() * 7) - 3,
+          x = X0 + lx,
+          y = Y0 + ly,
+          roll = rnd();
+        if (get(x, y) !== PATH || get(x + 4, y) !== PATH) continue;
+        const side = [
+          [-5, 0],
+          [8, 0],
+          [0, -5],
+          [0, 5],
+        ].some(([i, j]) => get(x + i, y + j) === GROUND);
+        if (!side) continue;
+        const theme = this.themeOf(x >> 4, y >> 4);
+        if (roll < 0.3) {
+          g.fillStyle = theme.pathEdge;
+          g.fillRect(lx, ly - 1, 4, 3);
+          g.fillStyle = theme.path[1];
+          g.fillRect(lx, ly - 1, 3, 2);
+          g.fillStyle = theme.path[0];
+          g.fillRect(lx, ly - 1, 2, 1);
+        } else if (roll < 0.5) {
+          g.fillStyle = theme.tuft[roll < 0.42 ? 0 : 1];
+          g.fillRect(lx, ly, 1, 2);
+          g.fillRect(lx + 1, ly - 1, 1, 3);
+          g.fillRect(lx + 3, ly, 1, 2);
+        }
+      }
     this.dress?.(g, X0, Y0);
     return canvas;
   }
@@ -14982,6 +17057,22 @@ class Stage {
     }
     return hit;
   }
+  /** Như move, nhưng vướng góc vật cản khi đi thẳng thì tự lách sang một bên (tối đa HERO.slip pixel) thay vì đứng khựng. */
+  glide(e, dx, dy, avoid = null, rail = false) {
+    const { x, y } = e,
+      hit = this.move(e, dx, dy, avoid, rail);
+    if (!hit || e.x !== x || e.y !== y || (dx && dy)) return hit;
+    const free = (a, b) => !this.blocked(a, b, e.r, avoid) && !(rail && this.isHazard(a, b)),
+      pace = Math.min(1.5, Math.abs(dx || dy));
+    for (let o = 1; o <= HERO.slip; o++)
+      for (const s of [1, -1])
+        if (dx ? free(x + dx, y + s * o) && free(x, y + s * pace) : free(x + s * o, y + dy) && free(x + s * pace, y)) {
+          if (dx) e.y += s * pace;
+          else e.x += s * pace;
+          return false;
+        }
+    return hit;
+  }
   /** Nếu đang kẹt trong vật cản (vừa đặt công trình lên), đẩy ra chỗ trống gần nhất. */
   unstick(e) {
     if (!this.blocked(e.x, e.y, e.r, 'wet')) return;
@@ -15031,7 +17122,13 @@ class Stage {
     for (let ty = y0; ty < y1; ty++)
       for (let tx = x0; tx < x1; tx++) {
         const thick = noise(tx * 14 + 40, ty * 14) > 0.5 ? 1.7 : 0.45;
-        if (this.rnd() > density * thick || this.at(tx, ty) !== GROUND || !this.within(tx, ty, zone)) continue;
+        if (
+          this.rnd() > density * thick ||
+          this.at(tx, ty) !== GROUND ||
+          !this.within(tx, ty, zone) ||
+          this.trace?.has(ty * this.w + tx)
+        )
+          continue; // sát mép đường thì chừa trống cho dễ đi
         if (keepClear.some(([x, y, r = 3]) => dist(x, y, tx, ty) < r)) continue;
         let near = false;
         for (let j = -2; j <= 2; j++)
@@ -16109,15 +18206,18 @@ const HERO = {
   swingCooldown: 0.36,
   reach: 31,
   shootCooldown: 0.6,
+  slip: 7, // vướng góc cây, đá, tường khi đi thẳng thì tự lách sang bên tối đa bấy nhiêu pixel
   waterSlow: 0.5, // lội nước chỉ còn nửa tốc độ
   cost: { work: 3, pick: 1, kill: 5 }, // thể lực chỉ trừ khi xong việc: khai thác, nhặt đồ dưới đất, hạ quái
   combatTime: 2.5, // giữ vũ khí trên tay thêm từng này giây sau khi giao chiến
 };
-/** Cách đánh của từng loại vũ khí: tốc độ, tầm với, độ rộng cung chém, lực đẩy. */
+/** Cách đánh của từng loại vũ khí: tốc độ, tầm với, độ rộng cung chém, lực đẩy; fist là tay không, tool là rìu, cuốc, xẻng. */
 const WEAPON_STYLE = {
   sword: { speed: 1, reach: 31, arc: 1.25, push: 150 },
   blade: { speed: 0.68, reach: 37, arc: 1.75, push: 230 },
   bow: { speed: 1, reach: 170, arc: 0.9, push: 110 },
+  fist: { speed: 1.2, reach: 25, arc: 1.15, push: 120 },
+  tool: { speed: 0.88, reach: 30, arc: 1.25, push: 150 },
 };
 
 /** Một đòn của người chơi: cộng kỹ năng Khắc tinh khi đánh Boss, tinh anh rồi gieo chí mạng. Trả về [sát thương, có chí mạng không]. */
@@ -16383,7 +18483,8 @@ class Player {
     }
     this.push.x *= 0.86;
     this.push.y *= 0.86;
-    st.move(this, (vx + this.push.x) * dt, (vy + this.push.y) * dt, null, this.z === 0 && st.railed(this.x, this.y));
+    const way = [(vx + this.push.x) * dt, (vy + this.push.y) * dt].map((v) => (Math.abs(v) < 0.01 ? 0 : v));
+    st.glide(this, way[0], way[1], null, this.z === 0 && st.railed(this.x, this.y));
     this.walk = moving ? this.walk + dt * (this.wet ? 5 : 9) : 0;
 
     // Hố sâu và dung nham: rơi thì mất máu và quay lại chỗ an toàn gần nhất
@@ -16433,7 +18534,7 @@ class Player {
   }
 
   /**
-   * Nút Đánh (J). Có quái trong tầm thì luôn dùng vũ khí đang trang bị;
+   * Nút Đánh (J). Có quái trong tầm thì đánh: vũ khí ở 8 ô bên dưới, rồi dụng cụ đang cầm, rồi tay không;
    * nếu không thì làm việc theo món đang cầm: ăn, trồng cây, câu cá, đào, chặt, cuốc.
    */
   useHeld(scene, k) {
@@ -16446,7 +18547,8 @@ class Player {
     const st = scene.stage,
       id = Hero.held(),
       item = id ? ITEMS[id] : null,
-      weapon = Hero.gear('weapon');
+      weapon = Hero.striker(),
+      style = weapon ? weapon.type || 'tool' : 'fist';
     if (this.fishing) {
       if (fresh) this.pullRod(scene);
       return;
@@ -16456,12 +18558,7 @@ class Player {
       return;
     }
     Hero.dismount(); // đánh, khai thác, câu cá, trồng cây thì phải xuống đất
-    const range =
-      weapon?.type === 'bow'
-        ? item && item.kind !== 'weapon'
-          ? 95
-          : 175
-        : WEAPON_STYLE[weapon?.type || 'sword'].reach + 8;
+    const range = style === 'bow' ? (item && item.kind !== 'weapon' ? 95 : 175) : WEAPON_STYLE[style].reach + 8;
     if (st.foes.some((f) => !f.gone && dist(f.x, f.y, this.x, this.y) - f.r < range)) {
       this.fight(scene, k, weapon);
       return;
@@ -16483,29 +18580,32 @@ class Player {
     else this.fight(scene, k, weapon);
   }
 
-  /** Đánh bằng vũ khí trang bị. Chỉ kiếm, đao và cung mới gây sát thương. */
+  /** Đánh quái bằng weapon: vũ khí, dụng cụ (rìu, cuốc, xẻng), hoặc null là tay không. */
   fight(scene, stats, weapon) {
     const mad = raging(this),
       k = mad ? { ...stats, damage: stats.damage * (1 + mad), haste: stats.haste * (1 + mad) } : stats;
     const st = scene.stage,
       foes = st.foes.filter((f) => !f.gone),
-      type = weapon?.type || 'fist';
-    if (!weapon && foes.length)
+      type = weapon ? weapon.type || 'tool' : 'fist',
+      armed = weapon?.kind === 'weapon';
+    if (!armed && foes.length && !S.stats.unarmed) {
+      S.stats.unarmed = 1;
       this.tell(
         S.bag.some((s) => s && ITEMS[s.id].kind === 'weapon')
-          ? 'Mở Balo, đặt vũ khí vào một trong 8 ô bên dưới để dùng'
-          : 'Cần kiếm, đao hoặc cung mới đánh được quái. Nhấn C để chế tác.',
+          ? 'Bạn có vũ khí trong Balo: đặt vào một trong 8 ô bên dưới để đánh mạnh hơn'
+          : 'Tay không và dụng cụ vẫn đánh được quái. Có kiếm, đao hoặc cung sẽ mạnh hơn nhiều (C để chế tác)',
       );
+    }
     if (type === 'bow') {
       this.shoot(scene, k, weapon);
       return;
     }
-    const style = WEAPON_STYLE[type] || WEAPON_STYLE.sword,
+    const style = WEAPON_STYLE[type],
       angle = this.aim(st, style.reach + 8, 1.6, foes);
     this.face(angle);
     this.combo = (this.combo % 3) + 1;
     this.comboTime = 0.9;
-    const big = weapon && this.combo === 3;
+    const big = this.combo === 3 && armed;
     this.cd.attack = (HERO.swingCooldown + (big ? 0.12 : 0)) / k.haste / style.speed;
     this.swing = {
       time: 0,
@@ -16517,8 +18617,7 @@ class Player {
       reach: style.reach,
     };
     Sound.sfx('swing');
-    if (!weapon) return;
-    this.combat = Math.max(this.combat, foes.length ? HERO.combatTime : 0.8);
+    if (armed) this.combat = Math.max(this.combat, foes.length ? HERO.combatTime : 0.8);
     let hits = 0;
     const damage = k.damage * (big ? 1.6 : 1) * (S.st > 0 ? 1 : 0.5);
     for (const f of foes) {
@@ -16535,8 +18634,10 @@ class Player {
     }
     if (hits) {
       Game.freeze = big ? 0.07 : 0.04;
-      st.quake(big ? 3 : 1.5);
-      Hero.wearWeapon();
+      st.quake(big ? 3 : armed ? 1.5 : 1);
+      this.combat = HERO.combatTime;
+      if (armed) Hero.wearWeapon();
+      else if (weapon) Hero.wearTool(weapon.id, FIGHT.wear);
     }
   }
   shoot(scene, k, weapon) {
@@ -16784,6 +18885,7 @@ class Player {
     if (this.invincible > 0 || this.dead || this.falling || this.away || this.warp?.out) return false;
     const amount = Hero.reduce(raw);
     this.hp = Math.max(0, this.hp - amount);
+    Hero.wearArmor(raw, this.maxHp);
     this.invincible = 0.9;
     this.flash = 0.15;
     this.fishing = null;
@@ -16898,12 +19000,12 @@ class Player {
     if (!behind) this.drawHand(g, x, y);
     if (this.fishing) this.drawLine(g, x, y);
   }
-  /** Chỉ vẽ đúng một món trên tay: vũ khí khi giao chiến, còn lại là dụng cụ đang chọn. */
+  /** Chỉ vẽ đúng một món trên tay: món đang đánh khi giao chiến, còn lại là dụng cụ đang chọn. */
   inHand() {
     if (this.fishing) return 'rod';
     const held = Hero.held(),
       tool = held && SPR.held[held] ? held : null;
-    return this.combat > 0 || this.bowTime > 0 || !tool ? Hero.armed() || (this.combat > 0 ? null : tool) : tool;
+    return this.combat > 0 || this.bowTime > 0 ? Hero.striker()?.id || null : tool || Hero.armed();
   }
   drawHand(g, x, y) {
     if (this.swing) {
@@ -18332,7 +20434,7 @@ class Golem {
 
 const itemName = (id) => COINS[id] || (isDeco(id) ? DECOR[id.slice(5)].name : ITEMS[id].name);
 const isMaterial = (id) => ITEMS[id]?.kind === 'material';
-const inCity = () => Game.scene instanceof City && !Game.scene.demo;
+const inCity = () => (Game.scene instanceof City && !Game.scene.demo) || Game.scene instanceof House; // trong nhà cũng là ở thị trấn
 
 /** Balo mang theo khi phiêu lưu: 30 ô, mỗi ô là null hoặc { id, n, d }; d là độ bền còn lại của dụng cụ, vũ khí. */
 const Bag = {
@@ -18549,12 +20651,19 @@ const Hero = {
       held = this.held();
     return is(held) ? held : is(S.arm) && S.hot.includes(S.arm) ? S.arm : S.hot.find(is) || null;
   },
+  /** Món dùng để đánh quái: vũ khí ở 8 ô bên dưới, không có thì rìu, cuốc, xẻng đang cầm; null là đánh tay không. */
+  striker() {
+    const arm = ITEMS[this.armed()] || null,
+      held = ITEMS[this.held()] || null,
+      tool = held?.hit ? held : null;
+    return FIGHT.auto ? arm || tool : tool || arm;
+  },
   pet: () => S.equip.pet,
   /** Con thú đang dắt có cưỡi được không: trả về thông số trong MOUNTS, hoặc null khi quá nhỏ. */
   mountOf: (id = S.equip.pet) => MOUNTS[id] || null,
   /** Mã con thú đang cưỡi, null là đang đi bộ. */
   riding() {
-    return S.ride && this.mountOf() && S.lv >= this.mountOf().lv ? S.equip.pet : null;
+    return S.ride && !Game.scene?.indoor && this.mountOf() && S.lv >= this.mountOf().lv ? S.equip.pet : null;
   },
   /** Vì sao chưa cưỡi được; rỗng là cưỡi được ngay. */
   rideBar(pl = Game.scene?.stage.player, scene = Game.scene) {
@@ -18568,6 +20677,7 @@ const Hero = {
         .join(', ')}.`;
     if (S.lv < m.lv) return `${name} còn nhỏ, đủ lớn để cưỡi khi bạn đạt cấp ${m.lv}.`;
     if (!pl || pl.dead || pl.falling || pl.warp) return 'Chưa cưỡi được lúc này';
+    if (scene.indoor) return 'Trong nhà không cưỡi thú được';
     if (scene.room >= 0) return 'Trong hang Boss không cưỡi thú được';
     if (pl.combat) return 'Đang giao chiến, chưa cưỡi được';
     if (pl.wet && !m.swim) return 'Hãy lên bờ rồi mới cưỡi';
@@ -18612,7 +20722,7 @@ const Hero = {
 
   stats() {
     const up = S.lv - 1,
-      weapon = this.gear('weapon'),
+      arm = this.striker(),
       ring = this.gear('ring') || {},
       boots = this.gear('boots') || {},
       pet = this.pet(),
@@ -18637,7 +20747,17 @@ const Hero = {
       agility,
       energy,
       armor,
-      damage: weapon ? Math.round((strength + weapon.dmg * plus('weapon')) * might) : 0, // không có vũ khí thì không gây sát thương
+      // Rìu, cuốc, xẻng chỉ được một nửa; tay không yếu nhất nhưng vẫn đánh được quái ngay từ đầu
+      damage: Math.max(
+        1,
+        Math.round(
+          (!arm
+            ? strength * FIGHT.fist
+            : arm.kind === 'weapon'
+              ? strength + arm.dmg * plus('weapon')
+              : (strength + arm.hit) * FIGHT.tool) * might,
+        ),
+      ),
       maxHp: 70 + up * 8 + perk('vital'),
       maxSt: 100 + up * 5 + (ring.stamina || 0) + perk('stamina'),
       speed: 80 * (1 + (agility - 5) * 0.008 + (boots.speed || 0) + (pet === 'pet_rabbit' ? 0.12 : 0) + perk('swift')),
@@ -18688,8 +20808,9 @@ const Hero = {
     const kind = ITEMS[slot.id].kind,
       old = S.equip[kind];
     if (!EQUIP_SLOTS[kind]) return;
-    S.bag[index] = old ? { id: old, n: 1 } : null;
+    S.bag[index] = old ? { id: old, n: 1, ...(ITEMS[old].dur && { d: S.guard[kind] ?? ITEMS[old].dur }) } : null;
     S.equip[kind] = slot.id;
+    if (ITEMS[slot.id].dur) S.guard[kind] = slot.d ?? ITEMS[slot.id].dur;
     if (kind === 'pet') S.ride = false;
     Sound.sfx('build');
     this.refreshLook();
@@ -18697,7 +20818,7 @@ const Hero = {
   unequip(kind) {
     const id = S.equip[kind];
     if (!id) return;
-    if (Bag.add(id, 1)) {
+    if (Bag.add(id, 1, ITEMS[id].dur && (S.guard[kind] ?? ITEMS[id].dur))) {
       Sound.sfx('deny');
       UI.toast('Balo đã đầy', 'red');
       return;
@@ -18707,6 +20828,33 @@ const Hero = {
     Sound.sfx('click');
     this.refreshLook();
   },
+  /** Trúng một đòn nặng raw: mũ, áo, giày đang mặc mòn theo phần máu đòn đó đáng lẽ lấy đi. Món hỏng thì mặc ngay món cùng loại tốt nhất còn trong balo. */
+  wearArmor(raw, maxHp) {
+    const load = (raw / maxHp) * 100 * ARMOR_WEAR.rate;
+    if (!(load > 0)) return;
+    for (const kind of ARMOR_KINDS) {
+      const id = S.equip[kind],
+        full = id && ITEMS[id].dur;
+      if (!full || Math.random() < perk('tools')) continue;
+      const lose = Math.max(ARMOR_WEAR.least, load * ARMOR_WEAR[kind]),
+        before = S.guard[kind] ?? full,
+        now = Math.max(0, before - Math.floor(lose + Math.random())),
+        low = full * 0.15;
+      S.guard[kind] = now;
+      if (now > 0) {
+        if (before > low && now <= low) UI.toast(`${ITEMS[id].name} sắp hỏng! Tu sửa trong Balo (I)`, 'red');
+        continue;
+      }
+      S.equip[kind] = null;
+      this.broken(id);
+      let at = -1;
+      S.bag.forEach((s, i) => {
+        if (s && ITEMS[s.id].kind === kind && (at < 0 || ITEMS[s.id].def > ITEMS[S.bag[at].id].def)) at = i;
+      });
+      if (at >= 0) this.equip(at);
+      else this.refreshLook();
+    }
+  },
   /* ----- Độ bền: mỗi nhát trúng đích mòn đi 1, về 0 thì hỏng và biến mất ----- */
   bestTool(kind) {
     return (
@@ -18714,12 +20862,11 @@ const Hero = {
         ?.id || null
     );
   },
-  wearTool(id) {
+  wearTool(id, n = 1) {
     const i = Bag.worn(id);
-    if (i < 0 || Math.random() < perk('tools')) return;
+    if (i < 0 || n < 1 || Math.random() < perk('tools')) return;
     const slot = S.bag[i];
-    slot.d--;
-    this.warn(id, slot.d);
+    for (; n > 0; n--) this.warn(id, --slot.d);
     if (slot.d > 0) return;
     S.bag[i] = null;
     this.broken(id);
@@ -18758,14 +20905,16 @@ const Hero = {
       z: 10,
     });
   },
-  /** Tu sửa món ở ô where của balo bằng Nhiên liệu bí mật. */
+  /** Tu sửa món ở ô where của balo, hoặc món đang mặc (where là helmet, armor, boots), bằng Nhiên liệu bí mật. */
   canRepair: (id, d) => ITEMS[id].dur && d < ITEMS[id].dur * REPAIR_BELOW,
   repair(where) {
-    const slot = S.bag[where],
+    const worn = ARMOR_KINDS.includes(where),
+      slot = worn ? { id: S.equip[where], d: S.guard[where] } : S.bag[where],
       cost = REPAIR_FUEL[ITEMS[slot.id].tier];
     if (!this.canRepair(slot.id, slot.d) || Bag.count('fuel') < cost) return false;
     Bag.remove('fuel', cost);
-    slot.d = ITEMS[slot.id].dur;
+    if (worn) S.guard[where] = ITEMS[slot.id].dur;
+    else slot.d = ITEMS[slot.id].dur;
     S.stats.repair = stat('repair') + 1;
     Sound.sfx('upgrade');
     UI.toast(`${ITEMS[slot.id].name} đã như mới`, 'gold');
@@ -19199,9 +21348,10 @@ const TOWN_ROADS = [
     [67.5, 17],
     [64, 17.8],
     [60.5, 17.4],
-    [60.5, 12.4],
-    [55, 12.8],
-    [48, 12.6],
+    [60.5, 12.5],
+    [59.4, 12.3],
+    [55, 12.3],
+    [48, 12.5],
     [41, 14.6],
     [36.5, 17],
   ],
@@ -19222,6 +21372,8 @@ const TOWN_ROADS = [
     [102, 54],
   ],
 ];
+/** Bề rộng đường trong thị trấn (ô): main đường chính, gate đường ra cổng, door lối vào từng nhà; plaza là bán kính quảng trường, mỗi lần thị trấn thay áo rộng thêm plazaUp. */
+const TOWN_PATH = { main: 1.9, gate: 2.3, door: 1.25, plaza: 3, plazaUp: 0.4 };
 /** Cối xay gió trên thềm phía tây, chỉ để ngắm [x, y] góc trái trên của nền ba nhân hai ô. */
 const WINDMILL = [24, 29];
 /** Cảnh vật tự nhiên: cỏ hoa, cây mọc lẻ, vịt bơi. Các số là mật độ hoặc số lượng. */
@@ -19878,35 +22030,7 @@ function seatTownArt(st) {
     rnd = seeded(23),
     wet = (x, y) => st.at(x, y) === HAZARD,
     put = (img, x, y, more) => st.scenery.push({ img, x, y, ...more });
-  // Cây sâu trong rừng không bao giờ che ai nên vẽ sẵn: phía nam thành một tấm phủ trước mọi vật, phía khác vẽ luôn vào mặt đất
-  const open = (x, y) => {
-      const t = st.at(x, y);
-      return t !== WALL && t !== CRAG;
-    },
-    deep = [],
-    line = 66 * TILE;
-  st.scenery = st.scenery.filter((s) => {
-    const tx = Math.floor(s.x / TILE),
-      ty = Math.floor((s.y - 13) / TILE);
-    if (!s.tall) return true;
-    for (let j = -4; j <= 2; j++)
-      for (let i = -2; i <= 2; i++) if (st.inside(tx + i, ty + j) && open(tx + i, ty + j)) return true;
-    deep.push(s);
-    return false;
-  });
-  const front = deep.filter((s) => s.y >= line),
-    back = deep.filter((s) => s.y < line),
-    roof = new Pix(W * TILE, st.h * TILE - line + 60),
-    plant = (g, s, X, Y) =>
-      g.drawImage(s.img, Math.round(s.x - s.img.width / 2) - X, Math.round(s.y - s.img.height + 2) - Y);
-  for (const s of front) plant(roof.g, s, 0, line - 60);
-  st.canopy = { img: roof.canvas, y: line - 60 };
-  st.dress = (g, X, Y) => {
-    if (Y < art.h) g.drawImage(art.canvas, -X, -Y);
-    const size = CHUNK * TILE;
-    for (const s of back)
-      if (s.x > X - 30 && s.x < X + size + 30 && s.y > Y - 6 && s.y < Y + size + 60) plant(g, s, X, Y);
-  };
+  sortWoods(st);
   for (const f of art.falls) {
     put(f.frames[0], f.x, f.y + 30, { frames: f.frames, fps: FALLS.fps, sort: f.sort });
     put(f.over, f.x, f.oy - 2, { sort: f.sort + 1 });
@@ -19934,7 +22058,11 @@ function seatTownArt(st) {
               : r < 0.75
                 ? SPR.birch
                 : SPR.pine;
-    put(set[Math.floor(r * 97) % set.length], x * TILE + 8, y * TILE + 13, { tall: true });
+    put(set[Math.floor(r * 97) % set.length], x * TILE + 8, y * TILE + 13, {
+      tall: true,
+      clear: 'tree',
+      cell: y * W + x,
+    });
   }
   for (const [cx, cy, way, size] of TOWN_BRIDGES) {
     let x = Math.floor(cx),
@@ -20061,8 +22189,18 @@ function dressTown(st, used) {
       const { grass, flower, cap, log, stones } = SPR.wild,
         set = b < 0.56 ? grass : b < 0.83 ? flower : b < 0.89 ? cap : b < 0.97 ? stones : log,
         X = x * TILE + 3 + c * 10,
-        Y = y * TILE + 6 + e * 9;
-      st.scenery.push({ img: set[Math.floor(c * 97) % set.length], x: X, y: Y, sort: Y - 4, wild: true });
+        Y = y * TILE + 6 + e * 9,
+        kind = set === stones ? 'rock' : set === log ? 'log' : null;
+      if (kind && st.land[kind].includes(y * W + x)) continue;
+      st.scenery.push({
+        img: set[Math.floor(c * 97) % set.length],
+        x: X,
+        y: Y,
+        sort: Y - 4,
+        wild: true,
+        clear: kind,
+        cell: y * W + x,
+      });
       if (set === grass && c < 0.5)
         st.scenery.push({ img: grass[Math.floor(e * 97) % grass.length], x: X + 9, y: Y - 3, sort: Y - 7, wild: true });
     }
@@ -20255,6 +22393,8 @@ const newSave = () => ({
   plots: [],
   skill: {},
   rebirth: 0, // ruộng {x, y, crop, at, end}; cấp từng kỹ năng; lúc phượng hoàng dùng gần nhất
+  home: newHome(), // đồ nội thất, giấy dán tường, sàn bên trong tòa thị chính
+  land: noClearing(), // cây, đá, mảnh rừng đã dọn ở thị trấn
   decor: [],
   decoBag: {}, // đồ trang trí đã đặt {id, x, y} và còn trong kho {id: số lượng}
   stall: Array(STALLS).fill(null), // 8 ô bày bán ở Chợ
@@ -20270,6 +22410,7 @@ const newSave = () => ({
   ride: false, // arm: vũ khí cầm gần nhất (phải nằm trong hot); ride: đang cưỡi thú
   equip: { helmet: null, armor: null, ring: null, boots: null, pet: null },
   plus: { weapon: 0, armor: 0, helmet: 0, boots: 0 },
+  guard: {}, // guard: độ bền còn lại của mũ, áo, giày đang mặc
   stats: {}, // đếm số lần nhặt, chế tác, câu cá... cho nhiệm vụ
   world: newWorld(),
   quest: 0,
@@ -20342,7 +22483,20 @@ function readSave() {
 } // bản 0.5 cắt tên lấy từ tên đăng nhập còn 14 chữ
 function openSave() {
   const s = loadSave();
-  return s && sheathe(s);
+  return s && furbish(sheathe(s));
+}
+/** Trước bản 0.7 mũ, áo, giày không có độ bền: món cũ coi như còn mới. Món cất trong Nhà kho chuyển sang ngăn đồ có độ bền. */
+function furbish(s) {
+  s.guard = { ...s.guard };
+  for (const k of ARMOR_KINDS) if (s.equip[k]) s.guard[k] ??= ITEMS[s.equip[k]]?.dur;
+  for (const b of s.bag) if (b && ITEMS[b.id]?.dur) b.d ??= ITEMS[b.id].dur;
+  for (const b of s.stall) if (b && !b.sold && ITEMS[b.id]?.dur) b.d ??= ITEMS[b.id].dur;
+  for (const id in s.res)
+    if (ARMOR_KINDS.includes(ITEMS[id]?.kind)) {
+      for (let n = s.res[id]; n > 0; n--) s.safe.push({ id, d: ITEMS[id].dur });
+      delete s.res[id];
+    }
+  return s;
 }
 /** Trước bản 0.5.3 vũ khí được mặc ở ô riêng và nhặt pha lê: trả vũ khí về balo kèm một ô nhanh, pha lê đổi thành cột sáng đã thắp, tặng thú cho chương đã xong. */
 function sheathe(s) {
@@ -21047,6 +23201,9 @@ class City {
     this.lamps = [];
     st.zoneThemes = STREET_THEMES[0];
     st.growForest();
+    st.woods = st.scenery;
+    st.scenery = [];
+    openLand(st, this.data.land);
     seatTownArt(st);
     this.rebuild();
     if (!demo) {
@@ -21080,7 +23237,8 @@ class City {
     const block = (r, v) => {
       for (let y = 0; y < r.h; y++) for (let x = 0; x < r.w; x++) st.solid[(r.y + y) * W + r.x + x] = v;
     };
-    const before = this.look === look ? st.tile.slice() : null;
+    const before = this.look === look ? st.tile.slice() : null,
+      oldTrace = st.unmark();
     this.look = look;
     st.zoneThemes = STREET_THEMES[look];
     st.theme = st.zoneThemes[0];
@@ -21094,7 +23252,7 @@ class City {
     for (const p of plants) if (!p.grown) st.solid[p.y * W + p.x] = 3;
     this.soil = new Set(plots.flatMap((p) => [0, 1, W, W + 1].map((o) => p.y * W + p.x + o))); // đường phố, đèn và dân làng tránh ruộng
     // Quảng trường tròn quanh cột triệu hồi, rộng dần theo cấp; đường nối cổng, quảng trường và mọi cửa nhà
-    const r = 3.4 + look * 0.45,
+    const r = TOWN_PATH.plaza + look * TOWN_PATH.plazaUp,
       cx = PILLAR.x + 0.5,
       cy = PILLAR.y + 0.5;
     for (let y = Math.floor(cy - r); y <= cy + r; y++)
@@ -21106,6 +23264,7 @@ class City {
           !this.soil.has(y * W + x)
         )
           st.tile[y * W + x] = PATH;
+    st.mark(cx + 0.5, cy + 0.5, r);
     this.net = new Uint8Array(W * st.h);
     for (let y = PILLAR.y + 2; y <= gy + 2; y++)
       for (const o of [-1, 0, 1]) {
@@ -21113,12 +23272,15 @@ class City {
         if (st.solid[i] !== 2 && !this.soil.has(i) && st.tile[i] === GROUND) st.tile[i] = PATH;
         this.net[i] = 1;
       }
+    for (let y = PILLAR.y + 2; y <= gy + 3; y += 0.5) st.mark(gx + 0.5, y, TOWN_PATH.gate / 2);
     this.pave(hub, [PILLAR.x, PILLAR.y - 1]);
     this.pave([hub[0] + 1, hub[1]], [PILLAR.x + 1, PILLAR.y - 1]);
     // Đường chính tới bậc thang, cầu, hai bờ suối rộng hai ô; đường vào nhà rẽ ra từ chỗ gần nhất
     for (const road of TOWN_ROADS) this.lane(road);
     for (const b of list) if (b !== town) this.pave(this.door(b));
-    st.paint(before);
+    st.paint(this.repaint ? null : before, oldTrace);
+    this.repaint = false;
+    this.spots = null;
     this.furnish(look);
     dressTown(
       st,
@@ -21199,21 +23361,28 @@ class City {
   lane(points) {
     const st = this.stage,
       W = st.w,
-      cells = new Set();
+      cells = new Set(),
+      half = TOWN_PATH.main / 2,
+      dots = [];
     let clear = true;
     curve(points, (x, y) => {
+      dots.push([x, y]);
       for (let j = -2; j <= 1; j++)
         for (let i = -2; i <= 1; i++) {
           const tx = Math.floor(x) + i,
             ty = Math.floor(y) + j,
             n = ty * W + tx,
             t = st.tile[n];
-          if (dist(tx + 0.5, ty + 0.5, x, y) > 1.2 || (t !== GROUND && t !== PATH && t !== BRIDGE)) continue;
-          if (st.solid[n] || this.soil.has(n)) clear = false;
-          else cells.add(n);
+          if (dist(tx + 0.5, ty + 0.5, x, y) > half + 0.05 || (t !== GROUND && t !== PATH && t !== BRIDGE)) continue;
+          if (st.solid[n] || this.soil.has(n)) {
+            if (dist(tx, ty, PILLAR.x + 0.5, PILLAR.y + 0.5) > 3) clear = false;
+          } else cells.add(n);
         }
     });
     if (clear) {
+      dots.forEach(([x, y], i) => {
+        if (i % 2 === 0) st.mark(x, y, half);
+      });
       for (const n of cells) {
         this.net[n] = 1;
         if (st.tile[n] === GROUND) st.tile[n] = PATH;
@@ -21286,13 +23455,29 @@ class City {
         }
       }
     }
+    // Nét vẽ: nối tâm các ô rồi là phẳng cho khúc cua mềm lại
+    let line = [];
+    for (let n = end; n >= 0; n = prev[n]) line.push([(n % w) + 0.5, Math.floor(n / w) + 0.5]);
+    for (let k = 0; k < 3; k++)
+      line = line.map((p, i) =>
+        i && i < line.length - 1
+          ? [(line[i - 1][0] + p[0] * 2 + line[i + 1][0]) / 4, (line[i - 1][1] + p[1] * 2 + line[i + 1][1]) / 4]
+          : p,
+      );
+    line.forEach(([x, y], i) => {
+      const r = (wide ? TOWN_PATH.main : TOWN_PATH.door) / 2,
+        o = wide ? 0.4 : 0;
+      st.mark(x + o, y + o, r);
+      if (i) st.mark((x + line[i - 1][0]) / 2 + o, (y + line[i - 1][1]) / 2 + o, r);
+    });
     for (let n = end; n >= 0; n = prev[n]) {
       this.net[n] = 1;
+      st.traced[n] = 1;
       if (st.tile[n] === GROUND) st.tile[n] = PATH;
       if (wide)
         for (const o of [1, w])
           if (this.isWay(n + o)) {
-            this.net[n + o] = 1;
+            this.net[n + o] = st.traced[n + o] = 1;
             if (st.tile[n + o] === GROUND) st.tile[n + o] = PATH;
           }
     }
@@ -21578,6 +23763,12 @@ class City {
     const st = this.stage,
       wx = Input.pointer.x + st.viewX,
       wy = Input.pointer.y + st.viewY;
+    if (this.clearing) {
+      const t = e.button === 2 ? null : this.targetAt(wx, wy, true);
+      if (e.button === 2) this.stopClearing();
+      else if (t) this.askClear(t);
+      return !!t || e.pointerType === 'mouse';
+    }
     const inside = (o, up) => {
         const r = boxOf(o);
         return wx >= r.x * TILE && wx < (r.x + r.w) * TILE && wy >= r.y * TILE - up && wy < (r.y + r.h) * TILE;
@@ -21612,6 +23803,11 @@ class City {
     if (deco) return open(() => UI.openDecor(deco));
     if (Math.abs(wx - CITY.gate.x * TILE - 8) < 30 && wy > CITY.gate.y * TILE - 34 && wy < CITY.gate.y * TILE + 22)
       return open(() => UI.openMap());
+    const wild = this.targetAt(wx, wy, false);
+    if (wild) {
+      this.askClear(wild);
+      return true;
+    }
     return false;
   }
   confirmPlacing() {
@@ -21724,6 +23920,10 @@ class City {
     this.changed();
   }
   cancelPlacing() {
+    if (this.clearing) {
+      this.stopClearing();
+      return;
+    }
     this.placing = null;
     Input.clear();
     UI.setMode('city');
@@ -21778,6 +23978,8 @@ class City {
           z: 30,
         });
     }
+    const opened = b.type === 'town' && HOME.rooms.find((r) => r.lv === b.lv);
+    if (opened) UI.toast(`Bên trong tòa thị chính có thêm ${opened.name}!`, 'gold');
     if (b.type === 'forge' && (b.lv === 3 || b.lv === 5))
       UI.toast(`Đã mở công thức đồ ${b.lv === 3 ? 'vàng' : 'kim cương'}!`, 'gold');
   }
@@ -21817,7 +24019,7 @@ class City {
   }
 
   /* ----- Vòng đời cảnh ----- */
-  enter() {
+  enter(from = '') {
     this.seed = null;
     UI.closeTray();
     Sound.play('town');
@@ -21825,7 +24027,17 @@ class City {
     Hero.refreshLook();
     const pl = this.stage.player;
     pl.hp = pl.maxHp;
-    this.stage.arrive(pl);
+    if (from === 'hall') {
+      const [x, y] = this.door(S.buildings.find((b) => b.type === 'town'));
+      pl.x = pl.px = (x + 1) * TILE;
+      pl.y = pl.py = y * TILE + 10;
+      this.stage.unstick(pl);
+      if (this.stage.pet) {
+        this.stage.pet.x = pl.x - 12;
+        this.stage.pet.y = pl.y + 4;
+      }
+      this.watch(0, true);
+    } else this.stage.arrive(pl);
     if ((this.fresh = S.moved)) {
       delete S.moved;
       UI.toast('Đồ cất của bạn đã chuyển vào Nhà kho cạnh quảng trường', 'gold');
@@ -21874,7 +24086,11 @@ class City {
       this.syncPlants();
     }
     Market.tick(this);
-    this.near = this.findNear();
+    this.near = this.clearing ? null : this.findNear();
+    if (this.clearing) {
+      if (Input.take('pause') || Input.take('swap')) this.stopClearing();
+      return;
+    }
     if (Input.take('use') && this.near) {
       Sound.sfx('click');
       this.near.act();
@@ -22003,7 +24219,7 @@ class City {
     }
     if (gap(PILLAR) < bestD)
       best = { name: 'Triệu hồi', act: () => UI.openSummon(), x: (PILLAR.x + 1) * TILE, y: (PILLAR.y + 2) * TILE - 84 };
-    return best || this.nearPlot();
+    return best || this.nearPlot() || this.nearClear();
   }
   collect(kind, n) {
     return collectItem(this, kind, n);
@@ -22182,6 +24398,7 @@ class City {
             ctx.globalAlpha = 1;
           },
         ]);
+        if (this.clearing) this.drawClearing(list, ctx, cx, cy, visible);
         if (this.near && !p) {
           const { x, y } = this.near;
           list.push([
@@ -24379,6 +26596,1045 @@ function landGrid() {
   return (landCache = land);
 }
 
+/* ===== 10C. DỌN ĐẤT THỊ TRẤN ===== */
+
+/** Dọn vật cản bằng vàng để có thêm chỗ xây. cost: giá lần đầu; back: nguyên liệu nhận lại; rise: mỗi lần dọn, giá mọi loại tăng thêm bấy nhiêu phần; top: đắt nhất gấp mấy lần giá đầu; block: mỗi lần khai hoang bìa rừng một mảnh vuông mấy ô. */
+const CLEARING = {
+  tree: { name: 'cây', cost: 40, xp: 4, back: { wood: 3 } },
+  rock: { name: 'đá', cost: 20, xp: 3, back: { stone: 3 } },
+  log: { name: 'khúc gỗ', cost: 25, xp: 3, back: { wood: 2 } },
+  wood: { name: 'mảnh rừng', cost: 180, xp: 15, back: { wood: 12, twig: 6 } },
+  rise: 0.02,
+  top: 6,
+  block: 4,
+};
+/** Đã dọn: mỗi loại một danh sách số thứ tự ô (riêng rừng là số thứ tự mảnh). */
+const noClearing = () => ({ tree: [], rock: [], log: [], wood: [] });
+const clearCost = (kind) => {
+  const n = Object.values(S.land || {}).reduce((a, b) => a + b.length, 0);
+  return Math.round((CLEARING[kind].cost * Math.min(CLEARING.top, 1 + n * CLEARING.rise)) / 5) * 5;
+};
+
+/** Các ô rừng thuộc mảnh id. Hai hàng sát mép bản đồ và dải trước cổng luôn là rừng. */
+function woodCells(st, id) {
+  const size = CLEARING.block,
+    across = Math.ceil(st.w / size),
+    bx = (id % across) * size,
+    by = Math.floor(id / across) * size,
+    out = [];
+  for (let y = by; y < by + size; y++)
+    for (let x = bx; x < bx + size; x++)
+      if (x > 2 && y > 2 && x < st.w - 3 && y < st.h - 5 && st.base[y * st.w + x] === WALL) out.push(y * st.w + x);
+  return out;
+}
+/** Áp dụng những gì đã dọn lên thị trấn vừa dựng: cây lẻ và mảnh rừng thành đất trống. */
+function openLand(st, land) {
+  st.land = { ...noClearing(), ...land };
+  const { tree, wood } = st.land,
+    open = new Set(),
+    put = (n) => {
+      st.base[n] = st.tile[n] = GROUND;
+      open.add(n);
+    };
+  for (const id of wood) woodCells(st, id).forEach(put);
+  for (const n of tree) if (st.trees.some(([x, y]) => y * st.w + x === n)) put(n);
+  st.trees = st.trees.filter(([x, y]) => !open.has(y * st.w + x));
+  st.woods = st.woods.filter((s) => !open.has(Math.floor((s.y - 13) / TILE) * st.w + Math.floor(s.x / TILE)));
+}
+/** Cây rừng: cây ở sâu không bao giờ che ai nên vẽ sẵn, phía nam thành một tấm phủ trước mọi vật, phía khác vẽ luôn vào mặt đất. */
+function sortWoods(st) {
+  const art = getTownArt(),
+    W = st.w,
+    line = 66 * TILE,
+    clear = (x, y) => {
+      const t = st.at(x, y);
+      return t !== WALL && t !== CRAG;
+    },
+    near = [],
+    front = [],
+    back = [];
+  for (const s of st.woods) {
+    const tx = Math.floor(s.x / TILE),
+      ty = Math.floor((s.y - 13) / TILE);
+    let edge = false;
+    for (let j = -4; j <= 2 && !edge; j++)
+      for (let i = -2; i <= 2; i++)
+        if (st.inside(tx + i, ty + j) && clear(tx + i, ty + j)) {
+          edge = true;
+          break;
+        }
+    (edge ? near : s.y >= line ? front : back).push(s);
+  }
+  const roof = new Pix(W * TILE, st.h * TILE - line + 60),
+    plant = (g, s, X, Y) =>
+      g.drawImage(s.img, Math.round(s.x - s.img.width / 2) - X, Math.round(s.y - s.img.height + 2) - Y);
+  for (const s of front) plant(roof.g, s, 0, line - 60);
+  st.canopy = { img: roof.canvas, y: line - 60 };
+  st.dress = (g, X, Y) => {
+    if (Y < art.h) g.drawImage(art.canvas, -X, -Y);
+    const size = CHUNK * TILE;
+    for (const s of back)
+      if (s.x > X - 30 && s.x < X + size + 30 && s.y > Y - 6 && s.y < Y + size + 60) plant(g, s, X, Y);
+  };
+  st.scenery = st.scenery.filter((s) => !s.woods);
+  for (const s of near) st.scenery.push({ ...s, woods: true });
+}
+
+Object.assign(City.prototype, {
+  /** Những thứ dọn được: cây lẻ, đá, khúc gỗ và các mảnh bìa rừng giáp đất trống. Mỗi thứ có loại, số thứ tự, vị trí chân và cỡ hình. */
+  targets() {
+    if (this.spots) return this.spots;
+    const st = this.stage,
+      W = st.w,
+      list = [],
+      size = CLEARING.block,
+      across = Math.ceil(W / size);
+    for (const s of st.scenery)
+      if (s.clear) list.push({ kind: s.clear, id: s.cell, x: s.x, y: s.y, w: s.img.width, h: s.img.height });
+    for (let id = 0; id < across * Math.ceil(st.h / size); id++) {
+      const cells = woodCells(st, id);
+      if (cells.length < 4 || !cells.some((n) => [1, -1, W, -W].some((o) => this.reached(n + o)))) continue;
+      const x = (id % across) * size,
+        y = Math.floor(id / across) * size;
+      list.push({
+        kind: 'wood',
+        id,
+        cells,
+        x: (x + size / 2) * TILE,
+        y: (y + size / 2) * TILE + 8,
+        w: size * TILE,
+        h: size * TILE,
+      });
+    }
+    return (this.spots = list);
+  },
+  /** Ô đất này có đi bộ từ quảng trường ra được không. */
+  reached(n) {
+    if (!this.reach) {
+      const st = this.stage,
+        W = st.w,
+        seen = new Uint8Array(st.tile.length),
+        queue = [CITY.gate.y * W + CITY.gate.x];
+      seen[queue[0]] = 1;
+      for (let i = 0; i < queue.length; i++)
+        for (const s of [1, -1, W, -W]) {
+          const m = queue[i] + s,
+            t = st.base[m];
+          if (t !== undefined && !seen[m] && t !== WALL && t !== CRAG) {
+            seen[m] = 1;
+            queue.push(m);
+          }
+        }
+      this.reach = seen;
+    }
+    return this.reach[n] === 1;
+  },
+  /** Vật cản nằm dưới con trỏ. all: xét cả mảnh rừng (chỉ khi đang ở chế độ dọn đất). */
+  targetAt(wx, wy, all) {
+    let best = null;
+    for (const t of this.targets()) {
+      if (t.kind === 'wood') {
+        if (all && !best && Math.abs(wx - t.x) < t.w / 2 && Math.abs(wy - t.y + 8) < t.h / 2) best = t;
+        continue;
+      }
+      if (
+        Math.abs(wx - t.x) < t.w * 0.42 &&
+        wy < t.y + 4 &&
+        wy > t.y - t.h + 4 &&
+        (!best || best.kind === 'wood' || t.y > best.y)
+      )
+        best = t;
+    }
+    return best;
+  },
+  /** Bật hoặc tắt chế độ dọn đất: mọi vật cản hiện giá, chạm vào là dọn. */
+  startClearing() {
+    UI.closeTray();
+    this.clearing = { asked: false };
+    Input.clear();
+    UI.setMode('clearing');
+    UI.hint(`Dọn đất: chạm vào cây, đá hoặc mảnh rừng có viền vàng. Bạn có ${big(S.res.gold)} vàng`);
+  },
+  stopClearing() {
+    if (!this.clearing) return;
+    this.clearing = null;
+    Input.clear();
+    UI.setMode('city');
+    Sound.sfx('click');
+  },
+  askClear(t) {
+    const cost = { gold: clearCost(t.kind) },
+      { name, back } = CLEARING[t.kind],
+      mode = this.clearing;
+    if (!Stock.can(cost)) {
+      Sound.sfx('deny');
+      UI.toast(`Không đủ vàng: cần ${big(cost.gold)}`, 'red');
+      return;
+    }
+    const go = () => {
+      if (mode) mode.asked = true;
+      this.clear(t);
+    };
+    if (mode?.asked || !ASK.clear) {
+      go();
+      return;
+    }
+    Sound.sfx('click');
+    UI.confirm(t.kind === 'wood' ? 'Khai hoang mảnh rừng này để có thêm đất xây?' : `Dọn ${name} này?`, 'Dọn', go, {
+      cost,
+      note: `Nhận lại ${listOf(back)}. ${mode ? 'Dọn tiếp những chỗ sau thì không hỏi lại.' : 'Đã dọn là mất hẳn, chỗ trống xây được.'}`,
+    });
+  },
+  clear(t) {
+    const gold = clearCost(t.kind),
+      { xp, back } = CLEARING[t.kind],
+      st = this.stage;
+    if (!Stock.can({ gold }) || (S.land[t.kind] ||= []).includes(t.id)) return;
+    Stock.take({ gold });
+    S.land[t.kind].push(t.id);
+    for (const [id, n] of Object.entries(back)) gain(id, n);
+    S.stats.clear = stat('clear') + 1;
+    openLand(st, S.land);
+    st.scenery = st.scenery.filter((s) => !(s.clear === t.kind && s.cell === t.id));
+    if (t.kind === 'wood') {
+      sortWoods(st);
+      this.repaint = true;
+    }
+    this.spots = this.reach = null;
+    this.rebuild();
+    this.syncPlants();
+    const leaf =
+        t.kind === 'rock'
+          ? ['#d9d5e4', '#8b8a9c', '#ffffff']
+          : t.kind === 'log'
+            ? ['#c98d5a', '#8a5a3c', '#f1c48c']
+            : ['#7ecb4c', '#2f7a48', '#c4f07a', '#8a5a3c'],
+      at =
+        t.kind === 'wood'
+          ? t.cells.filter((_, i) => i % 3 === 0).map((n) => [(n % st.w) * TILE + 8, Math.floor(n / st.w) * TILE + 12])
+          : [[t.x, t.y]];
+    for (const [x, y] of at) {
+      st.burst(x, y - 4, leaf, t.kind === 'rock' ? 14 : 18, { up: 120, speed: 60, life: 0.8, z: 8 });
+      st.play('fell', x, y, { z: 3 });
+    }
+    st.quake(t.kind === 'wood' ? 3 : 1.5);
+    Sound.sfx(t.kind === 'rock' ? 'break' : 'chop');
+    st.pop(t.x, t.y - 14, `-${gold}`, 'gold', 'gold');
+    Hero.gainXp(xp);
+    checkQuests();
+    saveGame();
+    UI.refresh();
+    if (this.clearing) UI.hint(`Còn ${big(S.res.gold)} vàng. Giá mỗi lần dọn nhích lên một chút`);
+  },
+  /** Vật cản sát chân để hiện gợi ý phím E. */
+  nearClear() {
+    const pl = this.stage.player;
+    let best = null,
+      bestD = 17;
+    for (const t of this.targets()) {
+      if (t.kind === 'wood') continue;
+      const d = dist(pl.x, pl.y, t.x, t.y - 4);
+      if (d < bestD) {
+        best = t;
+        bestD = d;
+      }
+    }
+    return (
+      best && {
+        name: `Dọn ${CLEARING[best.kind].name}: ${big(clearCost(best.kind))} vàng`,
+        act: () => this.askClear(best),
+        x: best.x,
+        y: best.y - best.h - 6,
+      }
+    );
+  },
+  /** Chế độ dọn đất: viền vàng quanh mảnh rừng, vòng dưới gốc cây và đá, giá của thứ đang trỏ vào. */
+  drawClearing(list, ctx, cx, cy, visible) {
+    const { x: px, y: py } = Input.pointer,
+      st = this.stage,
+      hot = this.targetAt(px + st.viewX, py + st.viewY, true),
+      beat = 0.5 + Math.sin(st.time * 4) * 0.2;
+    const tag = (t, y) =>
+      list.push([
+        9998,
+        () => {
+          const text = String(clearCost(t.kind)),
+            w = text.length * 4 + 15,
+            x = Math.round(t.x - cx - w / 2),
+            top = Math.round(y - cy);
+          ctx.fillStyle = INK;
+          ctx.fillRect(x - 1, top - 1, w + 2, 13);
+          ctx.fillStyle = Stock.can({ gold: clearCost(t.kind) }) ? '#4a2f3c' : '#a8323c';
+          ctx.fillRect(x, top, w, 11);
+          ctx.drawImage(SPR.icon.gold, x + 1, top, 10, 10);
+          let i = x + 13;
+          for (const ch of text) {
+            ctx.drawImage(SPR.digit.white[ch], i, top + 3);
+            i += 4;
+          }
+        },
+      ]);
+    for (const t of this.targets()) {
+      if (!visible(t.x, t.y, 60)) continue;
+      const on = hot === t;
+      if (t.kind === 'wood') {
+        list.push([
+          9990,
+          () => {
+            ctx.globalAlpha = on ? 0.42 : 0.16;
+            ctx.fillStyle = '#ffe15a';
+            for (const n of t.cells) ctx.fillRect((n % st.w) * TILE - cx, Math.floor(n / st.w) * TILE - cy, TILE, TILE);
+            ctx.globalAlpha = on ? 1 : beat;
+            ctx.fillStyle = '#ffd23f';
+            const has = (n) => t.cells.includes(n);
+            for (const n of t.cells) {
+              const x = (n % st.w) * TILE - cx,
+                y = Math.floor(n / st.w) * TILE - cy;
+              if (!has(n - st.w)) ctx.fillRect(x, y, TILE, 1);
+              if (!has(n + st.w)) ctx.fillRect(x, y + TILE - 1, TILE, 1);
+              if (!has(n - 1)) ctx.fillRect(x, y, 1, TILE);
+              if (!has(n + 1)) ctx.fillRect(x + TILE - 1, y, 1, TILE);
+            }
+            ctx.globalAlpha = 1;
+          },
+        ]);
+        tag(t, t.y - 14);
+      } else {
+        list.push([
+          t.y - 9,
+          () =>
+            pixelRing(
+              ctx,
+              Math.round(t.x) - cx,
+              Math.round(t.y) - 2 - cy,
+              10,
+              5,
+              on ? '#ffffff' : '#ffd23f',
+              on ? 2 : 1,
+            ),
+        ]);
+        if (on) tag(t, t.y - t.h - 12);
+      }
+    }
+  },
+});
+
+/* ===== 10D. CẢNH TRONG NHÀ: BÊN TRONG TÒA THỊ CHÍNH ===== */
+
+const Home = {
+  /** Các phòng đã mở theo cấp tòa thị chính. */
+  rooms: (lv = Economy.level('town')) => HOME.rooms.filter((r) => r.lv <= lv),
+  next: () => HOME.rooms.filter((r) => r.lv > Economy.level('town')).sort((a, b) => a.lv - b.lv)[0],
+  /** Phòng chứa ô (x, y), tính cả mảng tường phía sau. */
+  roomAt: (x, y) => HOME.rooms.findIndex((r) => x >= r.x && x < r.x + r.w && y >= r.y - 4 && y < r.y + r.h),
+  box: (o) => ({ x: o.x, y: o.y, w: FURNITURE[o.id].w, h: FURNITURE[o.id].h }),
+  layer: (id) => FURNITURE[id].on || (FURNITURE[id].small ? 'small' : 'floor'),
+  open: (d) => (d.lv || 1) <= Economy.level('town'),
+  /** Món nhỏ đang nằm trên mặt bàn nào. */
+  under(o, put = S.home.put) {
+    return FURNITURE[o.id].small
+      ? put.find((t) => t !== o && FURNITURE[t.id]?.top && overlap(Home.box(t), Home.box(o)))
+      : null;
+  },
+  owns: (kind, id) =>
+    !Object.keys((kind === 'wall' ? WALLPAPERS : FLOORS)[id].cost).length || S.home.own.includes(`${kind}:${id}`),
+  /** Tiến trình cũ hoặc bị sửa tay: bỏ món không còn trong danh sách, thêm phần thiếu. */
+  tidy() {
+    const h = (S.home = { ...newHome(), ...S.home });
+    h.put = h.put.filter((o) => FURNITURE[o.id]).slice(0, HOME.most);
+    return h;
+  },
+};
+
+/** Cảnh bên trong tòa thị chính: cùng cách điều khiển như thị trấn, bày biện đồ nội thất theo ô. */
+class House {
+  constructor() {
+    this.indoor = true;
+    this.canShoot = false;
+    this.near = null;
+    this.placing = null;
+    Home.tidy();
+    const st = (this.stage = new Stage(HOME_W, HOME_H, 'meadow', 77));
+    st.tile.fill(GROUND);
+    st.people = [];
+    const main = HOME.rooms[0],
+      dy = main.y + main.h;
+    for (let y = dy; y < HOME_H; y++) for (const o of [0, 1]) st.set(HOME_DOOR + o, y, PATH);
+    this.grow();
+    st.paint();
+    st.sky = () => {
+      const sky = skyAt(S.clock);
+      return { ...sky, dark: sky.dark * HOME.night, lantern: 34 };
+    };
+    st.extraLights = () => this.lamps;
+    st.dress = (g, X, Y) => g.drawImage(this.art, -X, -Y);
+    this.refresh();
+    st.player = new Player((HOME_DOOR + 1) * TILE, dy * TILE - 12);
+    st.player.face(-Math.PI / 2);
+    const left = Math.min(...this.rooms.map((r) => r.x)),
+      right = Math.max(...this.rooms.map((r) => r.x + r.w));
+    st.bounds = [(left - 3) * TILE, (main.y - 7) * TILE, (right + 3) * TILE, (dy + 3) * TILE];
+    this.watch(0, true);
+  }
+  /** Vườn quanh nhà, cây không che mái. */
+  grow() {
+    const st = this.stage,
+      rnd = seeded(31),
+      rooms = (this.rooms = Home.rooms()),
+      kinds = ['oak', 'pine', 'birch', 'acacia', 'bush', 'shrub'],
+      spots = [];
+    const near = (x, y, tall) =>
+      rooms.some((r) => x > r.x - 3 && x < r.x + r.w + 3 && y > r.y - 5.5 && y - tall < r.y + r.h + 1.5) ||
+      (Math.abs(x - HOME_DOOR - 1) < 3 && y > 24) ||
+      spots.some(([a, b]) => dist(a, b, x, y) < 2.4);
+    for (let i = 0; i < 600; i++) {
+      const x = rnd() * HOME_W,
+        y = 1 + rnd() * (HOME_H - 1),
+        kind = kinds[Math.floor(rnd() * kinds.length)],
+        set = SPR[kind],
+        img = set[Math.floor(rnd() * set.length)];
+      if (near(x, y, img.height / TILE)) continue;
+      spots.push([x, y]);
+      st.scenery.push({ img, x: x * TILE, y: y * TILE });
+    }
+  }
+  /** Tính lại va chạm, đèn và vẽ lại tường sàn khi đổi kiểu. */
+  refresh(repaint = true) {
+    const st = this.stage,
+      { put } = S.home;
+    st.solid.fill(1);
+    for (const r of this.rooms)
+      for (let y = r.y; y < r.y + r.h; y++)
+        for (let x = r.x; x < r.x + r.w; x++) {
+          st.solid[y * HOME_W + x] = 0;
+          st.set(x, y, PATH);
+        }
+    const row = [...this.rooms].sort((a, b) => a.x - b.x);
+    for (let i = 1; i < row.length; i++)
+      for (let x = row[i - 1].x + row[i - 1].w; x < row[i].x; x++)
+        for (const o of [0, 1]) {
+          st.solid[(HOME_PASS + o) * HOME_W + x] = 0;
+          st.set(x, HOME_PASS + o, PATH);
+        }
+    const dy = HOME.rooms[0].y + HOME.rooms[0].h;
+    for (const o of [0, 1]) st.solid[dy * HOME_W + HOME_DOOR + o] = 0;
+    for (const o of put) {
+      const layer = Home.layer(o.id),
+        r = Home.box(o);
+      if (layer === 'floor' || (layer === 'small' && !Home.under(o)))
+        for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) st.solid[y * HOME_W + x] = 4;
+    }
+    this.lamps = put
+      .filter((o) => FURNITURE[o.id].light && !o.off)
+      .map((o) => {
+        const d = FURNITURE[o.id],
+          [up, r] = d.light;
+        return {
+          x: (o.x + d.w / 2) * TILE,
+          y: (o.y + d.h) * TILE - up - (Home.under(o) ? FURNITURE[Home.under(o).id].top : 0),
+          r,
+          warm: o.id !== 'tank',
+          flicker: !!d.fire || o.id === 'candle',
+        };
+      });
+    if (repaint) {
+      this.art = paintHouse(this.rooms, S.home);
+      st.chunks.clear();
+    }
+  }
+  watch(dt, snap = false) {
+    const { stage: st } = this,
+      pl = st.player;
+    st.follow(pl.x, pl.y - 34, dt, snap);
+  }
+  /** Ô phải để trống: trước cửa ra và hai đầu lối thông phòng. */
+  isLane(x, y) {
+    const main = HOME.rooms[0];
+    if (y === main.y + main.h - 1 && (x === HOME_DOOR || x === HOME_DOOR + 1)) return true;
+    return (
+      (y === HOME_PASS || y === HOME_PASS + 1) &&
+      this.rooms.some(
+        (r) =>
+          (x === r.x && this.rooms.some((o) => o.x < r.x)) ||
+          (x === r.x + r.w - 1 && this.rooms.some((o) => o.x > r.x)),
+      )
+    );
+  }
+  canPlace(id, x, y, ignore = null) {
+    const d = FURNITURE[id],
+      layer = Home.layer(id),
+      box = { x, y, w: d.w, h: d.h },
+      room = this.rooms.find(
+        (r) =>
+          x >= r.x &&
+          x + d.w <= r.x + r.w &&
+          (layer === 'wall' ? y >= r.y - 4 && y + d.h <= r.y : y >= r.y && y + d.h <= r.y + r.h),
+      );
+    if (!room) return false;
+    if (layer === 'floor' || layer === 'small')
+      for (let j = y; j < y + d.h; j++) for (let i = x; i < x + d.w; i++) if (this.isLane(i, j)) return false;
+    return !S.home.put.some((o) => {
+      if (o === ignore || !overlap(box, Home.box(o))) return false;
+      const other = Home.layer(o.id);
+      if (layer === 'small' && other === 'floor') return !FURNITURE[o.id].top;
+      if (layer === 'floor' && other === 'small')
+        return !(d.top && Home.under(o)) && !(ignore && Home.under(o) === ignore);
+      return layer === other;
+    });
+  }
+
+  /* ----- Bày biện ----- */
+  startPlacing(id, moving = null) {
+    const { stage: st } = this,
+      pl = st.player,
+      d = FURNITURE[id],
+      room = this.rooms.find((r) => pl.x >= r.x * TILE && pl.x < (r.x + r.w) * TILE) || this.rooms[0];
+    if (!moving && S.home.put.length >= HOME.most) {
+      Sound.sfx('deny');
+      UI.toast(`Nhà đã đủ ${HOME.most} món, cất bớt rồi bày tiếp`, 'red');
+      return;
+    }
+    // Tìm chỗ trống gần nhân vật nhất để người chơi chỉ cần bấm Đặt; món cao thì ưu tiên kê sát tường
+    let x = moving?.x,
+      y = moving?.y;
+    if (!moving) {
+      let best = Infinity;
+      for (let j = room.y - 4; j < room.y + room.h; j++)
+        for (let i = room.x; i < room.x + room.w; i++) {
+          const k =
+            dist((i + d.w / 2) * TILE, (j + d.h) * TILE, pl.x, pl.y - 8) +
+            (!d.on && HOME_ART[id][0] > 40 && j !== room.y ? 400 : 0);
+          if (k < best && this.canPlace(id, i, j)) {
+            best = k;
+            x = i;
+            y = j;
+          }
+        }
+      if (best === Infinity) {
+        x = room.x + (room.w >> 1);
+        y = d.on === 'wall' ? room.y - 3 : room.y + 3;
+      }
+    }
+    this.placing = {
+      id,
+      moving,
+      x,
+      y,
+      fx: x,
+      fy: y,
+      f: moving?.f || 0,
+      c: moving?.c || this.dye || 'purple',
+      keys: true,
+    };
+    Input.clear();
+    UI.setMode('placing');
+  }
+  updatePlacing(dt) {
+    const p = this.placing,
+      { stage: st } = this,
+      d = FURNITURE[p.id],
+      move = Input.direction();
+    if (move.x || move.y) {
+      p.fx += move.x * dt * 11;
+      p.fy += move.y * dt * 11;
+      p.keys = true;
+    } else if (Input.pointer.mouse ? !p.keys : Input.pointer.down) {
+      p.fx = (Input.pointer.x + st.cam.x) / TILE - d.w / 2;
+      p.fy = (Input.pointer.y + st.cam.y) / TILE - d.h / 2;
+    }
+    p.fx = clamp(p.fx, 1, HOME_W - d.w - 1);
+    p.fy = clamp(p.fy, 1, HOME_H - d.h - 1);
+    p.x = Math.round(p.fx);
+    p.y = Math.round(p.fy);
+    p.ok = this.canPlace(p.id, p.x, p.y, p.moving);
+    const cx = (p.fx + d.w / 2) * TILE,
+      cy = (p.fy + d.h / 2) * TILE,
+      mx = Screen.vw * 0.26,
+      my = Screen.vh * 0.26;
+    st.follow(
+      clamp(st.cam.x + Screen.vw / 2, cx - mx, cx + mx),
+      clamp(st.cam.y + Screen.vh / 2, cy - my, cy + my),
+      dt * 0.5,
+    );
+    if (Input.take('eat')) this.turnPlacing();
+    if (Input.take('use') || Input.take('jump') || Input.take('attack')) this.confirmPlacing();
+    if (Input.take('pause') || Input.take('swap')) this.cancelPlacing();
+  }
+  /** Lật món đang cầm sang trái hoặc phải (phím F). */
+  turnPlacing() {
+    const p = this.placing;
+    if (p) {
+      p.f = p.f ? 0 : 1;
+      Sound.sfx('click');
+    }
+  }
+  confirmPlacing() {
+    const p = this.placing;
+    if (!p) return;
+    const d = FURNITURE[p.id],
+      h = S.home;
+    if (!this.canPlace(p.id, p.x, p.y, p.moving)) {
+      Sound.sfx('deny');
+      UI.toast(d.on === 'wall' ? 'Món này treo trên tường, chọn mảng tường trống' : 'Không đặt được ở đây', 'red');
+      return;
+    }
+    if (p.moving) {
+      const o = p.moving,
+        ride = h.put.filter((k) => Home.under(k) === o);
+      for (const k of ride) {
+        k.x += p.x - o.x;
+        k.y += p.y - o.y;
+      }
+      o.x = p.x;
+      o.y = p.y;
+      if (p.f) o.f = 1;
+      else delete o.f;
+    } else {
+      if (!(h.bag[p.id] > 0)) {
+        if (!Stock.can(d.cost)) {
+          Sound.sfx('deny');
+          UI.toast(`Không đủ ${COINS[Object.keys(d.cost)[0]].toLowerCase()}`, 'red');
+          return;
+        }
+        if (ASK.build && !p.asked) {
+          UI.confirm(
+            `Mua và đặt ${d.name} ở đây?`,
+            'Mua',
+            () => {
+              p.asked = true;
+              if (this.placing === p) this.confirmPlacing();
+            },
+            { cost: d.cost },
+          );
+          return;
+        }
+        Stock.take(d.cost);
+        Hero.gainXp(HOME.xp);
+      } else if (!--h.bag[p.id]) delete h.bag[p.id];
+      const o = { id: p.id, x: p.x, y: p.y };
+      if (p.f) o.f = 1;
+      if (d.dye) o.c = p.c;
+      h.put.push(o);
+      S.stats.furnish = stat('furnish') + 1;
+    }
+    this.placing = null;
+    UI.setMode('home');
+    Sound.sfx('build');
+    this.changed();
+    const { stage: st } = this;
+    for (let i = 0; i < 3; i++)
+      st.burst((p.x + rand(0, d.w)) * TILE, (p.y + d.h) * TILE - 2, ['#e6dcc0', '#ffffff', '#c98d4f'], 7, {
+        speed: 45,
+        up: 45,
+        life: 0.5,
+        size: 2,
+      });
+    if (d.on !== 'wall') st.play('land', (p.x + d.w / 2) * TILE, (p.y + d.h) * TILE - 4);
+    st.play('star', (p.x + d.w / 2) * TILE, (p.y + d.h) * TILE - 6, { z: 10, size: 22 });
+  }
+  cancelPlacing() {
+    this.placing = null;
+    Input.clear();
+    UI.setMode('home');
+    Sound.sfx('click');
+  }
+  changed(repaint = false) {
+    this.refresh(repaint);
+    this.stage.unstick(this.stage.player);
+    checkQuests();
+    saveGame();
+    UI.refresh();
+  }
+  store(o) {
+    const h = S.home;
+    h.put.splice(h.put.indexOf(o), 1);
+    h.bag[o.id] = (h.bag[o.id] || 0) + 1;
+    Sound.sfx('pick');
+    this.changed();
+  }
+  /** Nhuộm sang màu kế tiếp hoặc màu c. */
+  paint(o, c) {
+    o.c = this.dye = c;
+    Sound.sfx('sow');
+    this.changed();
+    this.stage.burst(
+      (o.x + FURNITURE[o.id].w / 2) * TILE,
+      (o.y + FURNITURE[o.id].h) * TILE - 6,
+      DYES[c].tones.slice(0, 3),
+      14,
+      { up: 70, speed: 45, life: 0.6, z: 8 },
+    );
+  }
+  flip(o) {
+    if (o.f) delete o.f;
+    else o.f = 1;
+    Sound.sfx('click');
+    this.changed();
+  }
+  /** Dán tường hoặc lát sàn cho phòng số i; chưa mua thì trừ tiền. */
+  style(kind, id, i) {
+    const list = kind === 'wall' ? WALLPAPERS : FLOORS,
+      h = S.home;
+    if (!Home.owns(kind, id)) {
+      if (!Stock.can(list[id].cost)) return false;
+      Stock.take(list[id].cost);
+      h.own.push(`${kind}:${id}`);
+      S.stats.furnish = stat('furnish') + 1;
+    }
+    for (let k = 0; k <= i; k++) h[kind][k] ??= null;
+    h[kind][i] = id;
+    Sound.sfx('build');
+    this.changed(true);
+    return true;
+  }
+  /** Phòng nhân vật đang đứng. */
+  get room() {
+    return -1;
+  }
+  get here() {
+    const { x, y } = this.stage.player,
+      i = Home.roomAt(Math.floor(x / TILE), Math.floor(y / TILE));
+    return i < 0 ? 0 : i;
+  }
+
+  /** Chạm vào món có chức năng: bật tắt, xem giờ, đàn, vuốt mèo. Trả về lời gợi ý, act = true thì làm luôn. */
+  useOf(o) {
+    const d = FURNITURE[o.id],
+      name = d.name.toLowerCase(),
+      x = (o.x + d.w / 2) * TILE,
+      y = (o.y + d.h) * TILE,
+      { stage: st } = this;
+    if (d.light)
+      return {
+        name: `${o.off ? (d.fire || o.id === 'candle' ? 'Thắp' : 'Bật') : 'Tắt'} ${name}`,
+        act: () => {
+          if (o.off) delete o.off;
+          else o.off = 1;
+          Sound.sfx(o.off ? 'click' : 'sow');
+          if (!o.off) st.burst(x, y - 6, ['#ffd23f', '#ffffff'], 8, { up: 50, speed: 24, life: 0.5, z: d.light[0] });
+          this.changed();
+        },
+      };
+    if (o.id === 'clock')
+      return {
+        name: 'Xem giờ',
+        act: () => {
+          const t = ((S.clock % DAY_LENGTH) / DAY_LENGTH) * 24 + 6,
+            m = Math.floor((t % 1) * 60);
+          Sound.sfx('notice');
+          UI.toast(`Bây giờ là ${Math.floor(t) % 24} giờ ${String(m).padStart(2, '0')} trong game`, 'gold');
+        },
+      };
+    if (o.id === 'piano')
+      return {
+        name: 'Đàn một câu',
+        act: () => {
+          Sound.sfx('shard');
+          for (let i = 0; i < 4; i++)
+            st.parts.push({
+              x: x + rand(-14, 14),
+              y,
+              z: 34,
+              vx: rand(-8, 8),
+              vy: 0,
+              vz: rand(14, 24),
+              grav: 0,
+              life: 1.4,
+              max: 1.4,
+              color: pick(['#ffd23f', '#e3a8ff', '#8ff5e8']),
+              size: 2,
+            });
+        },
+      };
+    if (o.id === 'cat')
+      return {
+        name: 'Vuốt ve mèo',
+        act: () => {
+          Sound.sfx('eat');
+          for (let i = 0; i < 5; i++)
+            st.parts.push({
+              x: x + rand(-7, 7),
+              y,
+              z: 20,
+              vx: rand(-5, 5),
+              vy: 0,
+              vz: rand(12, 20),
+              grav: 0,
+              life: 1.1,
+              max: 1.1,
+              color: pick(['#ff6a9a', '#ffc0d8']),
+              size: 2,
+            });
+        },
+      };
+    return null;
+  }
+  findNear() {
+    const pl = this.stage.player,
+      main = HOME.rooms[0],
+      dx = (HOME_DOOR + 1) * TILE,
+      dy = (main.y + main.h) * TILE;
+    if (dist(pl.x, pl.y, dx, dy) < 20) return { name: 'Ra thị trấn', act: () => this.leave(), x: dx, y: dy - 22 };
+    let best = null,
+      bestD = 18;
+    for (const o of S.home.put) {
+      const layer = Home.layer(o.id),
+        use = layer !== 'rug' && this.useOf(o);
+      if (!use) continue;
+      const r = Home.box(o),
+        low = layer === 'wall' ? HOME.rooms[Home.roomAt(o.x, o.y)]?.y || r.y : r.y,
+        d =
+          dist(
+            pl.x,
+            pl.y,
+            clamp(pl.x, r.x * TILE, (r.x + r.w) * TILE),
+            layer === 'wall' ? low * TILE : clamp(pl.y, r.y * TILE, (r.y + r.h) * TILE),
+          ) + (layer === 'small' ? -1 : 0);
+      if (d < bestD) {
+        bestD = d;
+        best = {
+          ...use,
+          x: (r.x + r.w / 2) * TILE,
+          y:
+            layer === 'wall'
+              ? r.y * TILE
+              : (r.y + r.h) * TILE - HOME_ART[o.id][0] - 2 - (Home.under(o) ? FURNITURE[Home.under(o).id].top : 0),
+        };
+      }
+    }
+    return best;
+  }
+  leave() {
+    if (Game.busy) return;
+    Sound.sfx('land');
+    Game.swap(() => {
+      UI.close();
+      Game.scene = new City();
+      Game.scene.enter('hall');
+    });
+  }
+
+  onPointer(e) {
+    if (this.placing) {
+      if (e.pointerType !== 'mouse') return true;
+      this.placing.keys = false;
+      if (e.button === 2) this.cancelPlacing();
+      else {
+        this.updatePlacing(0);
+        this.confirmPlacing();
+      }
+      return true;
+    }
+    const { stage: st } = this,
+      wx = Input.pointer.x + st.viewX,
+      wy = Input.pointer.y + st.viewY,
+      main = HOME.rooms[0],
+      dy = (main.y + main.h) * TILE;
+    if (Math.abs(wx - (HOME_DOOR + 1) * TILE) < 20 && wy > dy - 14 && wy < dy + 22) {
+      this.leave();
+      return true;
+    }
+    const rank = { small: 0, floor: 1, wall: 2, rug: 3 },
+      hit = [...S.home.put]
+        .filter((o) => {
+          const d = FURNITURE[o.id],
+            base = (o.y + d.h) * TILE - (Home.under(o) ? FURNITURE[Home.under(o).id].top : 0),
+            tall = d.on ? d.h * TILE : HOME_ART[o.id][0];
+          return wx >= o.x * TILE && wx < (o.x + d.w) * TILE && wy < base + 1 && wy > base - tall;
+        })
+        .sort(
+          (a, b) =>
+            rank[Home.layer(a.id)] - rank[Home.layer(b.id)] || b.y + FURNITURE[b.id].h - a.y - FURNITURE[a.id].h,
+        )[0];
+    if (hit) {
+      Sound.sfx('click');
+      UI.openFurniture(hit);
+      return true;
+    }
+    return false;
+  }
+
+  /* ----- Vòng đời cảnh ----- */
+  enter() {
+    UI.setMode('home');
+    Sound.play('town');
+    Hero.refreshLook();
+    const pl = this.stage.player;
+    pl.hp = pl.maxHp;
+    if (!stat('home'))
+      UI.toast('Bấm Trang trí (B) để mua đồ, dán tường, lát sàn. Chạm vào món đã đặt để dời hoặc đổi màu', 'gold');
+    S.stats.home = stat('home') + 1;
+    checkQuests();
+    saveGame();
+  }
+  update(dt) {
+    const { stage: st } = this;
+    st.snapshot();
+    S.clock += dt;
+    st.updateEffects(dt);
+    this.ambient(dt);
+    if (this.placing) {
+      this.updatePlacing(dt);
+      return;
+    }
+    const pl = st.player;
+    pl.update(dt, this);
+    st.updateDrops(dt, (k, n) => this.collect(k, n));
+    this.watch(dt);
+    if (st.pet) st.pet.update(dt, this);
+    if (pl.y > (HOME.rooms[0].y + HOME.rooms[0].h) * TILE + 7) {
+      this.leave();
+      return;
+    }
+    this.near = this.findNear();
+    if (Input.take('use') && this.near) {
+      Sound.sfx('click');
+      this.near.act();
+    }
+    for (const [key, act] of Object.entries({
+      build: () => UI.openHome(),
+      shop: () => UI.openShop(),
+      menu: () => UI.toggleMenu(),
+      quest: () => UI.toggleQuests(),
+      map: () => UI.openMap(),
+      bag: () => UI.openBag(),
+      craft: () => UI.openCraft(),
+      wiki: () => UI.openWiki(),
+      sheet: () => UI.openStats(),
+      save: () => Game.keep(),
+      pause: () => UI.openPause(),
+    }))
+      if (Input.take(key)) act();
+    UI.prompt(this.near?.name || null);
+  }
+  /** Tàn lửa trong lò, hơi nước trên bếp. */
+  ambient(dt) {
+    for (const o of S.home.put)
+      if (o.id === 'fireplace' && !o.off && Math.random() < dt * 3)
+        this.stage.parts.push({
+          x: (o.x + 2) * TILE + rand(-9, 9),
+          y: (o.y + 1) * TILE + 1,
+          z: rand(8, 16),
+          vx: rand(-4, 4),
+          vy: 0,
+          vz: rand(8, 16),
+          grav: 0,
+          life: 0.8,
+          max: 0.8,
+          color: pick(['#ffd23f', '#ff9a3c']),
+          size: 1,
+        });
+  }
+  collect(kind, n) {
+    return collectItem(this, kind, n);
+  }
+  onGone() {}
+  onFall() {}
+  onHurt() {}
+
+  picture(o, night) {
+    const d = FURNITURE[o.id],
+      n = d.frames || 1,
+      frame =
+        n === 2 && o.id.startsWith('window')
+          ? night
+            ? 1
+            : 0
+          : n > 1 && !(o.off && d.light)
+            ? Math.floor(this.stage.time * (o.id === 'cat' ? 1.2 : o.id === 'clock' ? 2 : 5)) % n
+            : 0;
+    return homePic(o.id, { ...o, frame });
+  }
+  draw(g, alpha) {
+    const { stage: st, placing: p } = this,
+      night = st.sky().night > 0.4,
+      all = S.home.put.filter((o) => o !== p?.moving),
+      ghost = p && { id: p.id, x: p.x, y: p.y, f: p.f, c: p.c };
+    // Món treo tường và thảm nằm sát nền; món đứng thì xếp lớp theo chân
+    const flat = (ctx, o, cx, cy) => {
+      const pic = this.picture(o, night),
+        x = o.x * TILE - cx,
+        y = o.y * TILE - cy;
+      ctx.drawImage(pic, x, y);
+      if (o.id === 'portrait') {
+        const face =
+          this.face?.of === SPR.hero ? this.face.pic : (this.face = { of: SPR.hero, pic: faceOf(SPR.hero) }).pic;
+        ctx.drawImage(face, 3, 1, 12, 16, x + 2, y + 8, 12, 16);
+      }
+    };
+    st.draw(g, alpha, {
+      under: (ctx, cx, cy) => {
+        for (const layer of ['rug', 'wall']) for (const o of all) if (Home.layer(o.id) === layer) flat(ctx, o, cx, cy);
+        if (!p) return;
+        const d = FURNITURE[p.id];
+        ctx.fillStyle = 'rgba(255,255,255,.13)';
+        for (const r of this.rooms) {
+          const y0 = d.on === 'wall' ? r.y - 4 : r.y,
+            h = d.on === 'wall' ? 4 : r.h;
+          for (let y = 0; y <= h; y++) ctx.fillRect(r.x * TILE - cx, (y0 + y) * TILE - cy, r.w * TILE, 1);
+          for (let x = 0; x <= r.w; x++) ctx.fillRect((r.x + x) * TILE - cx, y0 * TILE - cy, 1, h * TILE);
+        }
+        ctx.fillStyle = p.ok ? 'rgba(160,255,120,.5)' : 'rgba(255,80,80,.5)';
+        ctx.fillRect(p.x * TILE - cx, p.y * TILE - cy, d.w * TILE, d.h * TILE);
+      },
+      sprites: (list, k) => {
+        const { g: ctx, cx, cy, covers } = k,
+          time = st.time,
+          stand = (o, held) => {
+            const d = FURNITURE[o.id],
+              foot = (o.y + d.h) * TILE,
+              table = Home.under(o, all),
+              up = table ? FURNITURE[table.id].top : 0,
+              base = table ? (table.y + FURNITURE[table.id].h) * TILE : foot;
+            list.push([
+              held ? 9990 : table ? base - 2.5 + o.y * 0.01 : foot - 3,
+              () => {
+                const pic = this.picture(o, night),
+                  x = Math.round((o.x + d.w / 2) * TILE - pic.width / 2) - cx,
+                  y = foot - pic.height + 1 - up - cy;
+                if (!table && !held) {
+                  ctx.fillStyle = 'rgba(30,14,30,.3)';
+                  ctx.fillRect(o.x * TILE + 1 - cx, foot - cy - 3, d.w * TILE - 2, 4);
+                }
+                if (held) ctx.globalAlpha = 0.85;
+                else if (
+                  covers((o.x + d.w / 2) * TILE, foot - d.h * TILE + 6, d.w * TILE, Math.max(18, pic.height - 34))
+                )
+                  ctx.globalAlpha = 0.6;
+                ctx.drawImage(pic, x, y);
+                if (d.fire && !o.off) {
+                  const fire = fireFrame(time, true);
+                  ctx.drawImage(fire, (o.x + 2) * TILE - 10 - cx, foot - 27 - cy);
+                }
+                ctx.globalAlpha = 1;
+              },
+            ]);
+          };
+        for (const o of all) if (!FURNITURE[o.id].on) stand(o, false);
+        if (ghost) {
+          if (FURNITURE[p.id].on)
+            list.push([
+              9990,
+              () => {
+                ctx.globalAlpha = 0.85;
+                flat(ctx, ghost, cx, cy);
+                ctx.globalAlpha = 1;
+              },
+            ]);
+          else stand(ghost, true);
+        }
+        if (this.near && !p) {
+          const { x, y } = this.near;
+          list.push([
+            9999,
+            () => drawPointer(ctx, Math.round(x) - cx, Math.round(y) - cy + Math.round(Math.sin(time * 6) * 2)),
+          ]);
+        }
+      },
+    });
+  }
+}
+
 /* ===== 11B. CÁC CHƯƠNG VÀ BẢN ĐỒ THẾ GIỚI ===== */
 
 /**
@@ -24848,8 +28104,8 @@ function buildRoom(st, c) {
   return solid.map(([a, b]) => [x + a, y + b]);
 }
 
-/** Đường trên lục địa: bề rộng (ô) của đường lớn và đường nhánh, dải đất trống dọn hai bên, độ uốn éo, khoảng cách hai cột đèn. */
-const ROAD = { main: 4.6, side: 3.2, verge: 2.4, sway: 1.8, lamps: 15, rail: 1 }; // rail: 1 thì đi bộ trên cầu không trượt chân xuống nước
+/** Đường trên lục địa: bề rộng (ô) của đường lớn và đường nhánh, bề rộng cầu, bãi đất quanh lửa trại, dải đất trống dọn hai bên, độ uốn éo, khoảng cách hai cột đèn. Nhân vật rộng một ô. */
+const ROAD = { main: 2.8, side: 1.9, bridge: 3, camp: 2.8, verge: 2.4, sway: 1.5, lamps: 15, rail: 1 }; // rail: 1 thì đi bộ trên cầu không trượt chân xuống nước
 /** Lục địa rộng gấp hơn hai lần nên số quái và đồ nằm trên đất cũng nhân lên; elites: số quái tinh anh mỗi vùng. */
 const PLENTY = { foes: 2, loose: 2.2, elites: 5 };
 /** Bút vẽ địa hình của lục địa: đường mòn, sông suối; đường gặp nước hay biển thì tự bắc cầu. */
@@ -24868,8 +28124,35 @@ class LandStage extends Stage {
       for (let i = Math.floor(x - r); i <= x + r; i++)
         if (this.inside(i, j) && dist(i + 0.5, j + 0.5, x, y) <= r) put(i, j, this.at(i, j));
   }
+  /** Mỗi ô cách vách ngăn hoặc vùng khác bao nhiêu ô (tối đa 6), tính trong vùng home; biển không tính là vách vì đường bắc cầu qua được. */
+  innerland(home, ridge) {
+    this.inner ??= {};
+    if (this.inner[home]) return this.inner[home];
+    const land = landGrid(),
+      W = this.w,
+      d = new Uint8Array(W * WORLD_H).fill(6);
+    let edge = [];
+    for (let n = 0; n < d.length; n++)
+      if (ridge[n] || (land[n] < 7 && land[n] !== home)) {
+        d[n] = 0;
+        edge.push(n);
+      }
+    for (let k = 1; k < 6; k++) {
+      const next = [];
+      for (const n of edge)
+        for (const s of [1, -1, W, -W]) {
+          const m = n + s;
+          if (m >= 0 && m < d.length && d[m] > k) {
+            d[m] = k;
+            next.push(m);
+          }
+        }
+      edge = next;
+    }
+    return (this.inner[home] = d);
+  }
   /** Con đường cong đi qua dãy điểm, mép rộng hẹp tự nhiên, hai bên dọn sạch đá; qua nước thì lát ván, sau đó nắn lại thành cầu. */
-  road([main, ...flat]) {
+  road([main, ...flat], home, ridge) {
     const points = Array.from({ length: flat.length / 2 }, (_, i) => [flat[i * 2] + 0.5, flat[i * 2 + 1] + 0.5]),
       half = (main ? ROAD.main : ROAD.side) / 2,
       spots = [],
@@ -24878,13 +28161,50 @@ class LandStage extends Stage {
     this.broad ??= new Uint8Array(this.w * this.h);
     this.lamps ??= [];
     curve(points, (x, y, run) => {
-      const calm = clamp((Math.min(...GATES.map((g) => dist(g.x, g.y, x, y))) - 7) / 7, 0, 1) * Math.min(1, run / 6);
+      const gate = Math.min(...GATES.map((g) => dist(g.x, g.y, x, y))),
+        calm = clamp((gate - 7) / 7, 0, 1) * Math.min(1, run / 6);
       spots.push([
         x + (noise(run * 7, key) - 0.5) * 2 * ROAD.sway * calm,
         y + (noise(key, run * 7) - 0.5) * 2 * ROAD.sway * calm,
-        half * (1 + (noise(run * 13, key + 90) - 0.5) * 0.5 * calm),
+        half * (1 + (noise(run * 13, key + 90) - 0.5) * 0.36 * calm),
+        gate > 5 ? 1 : 0,
       ]);
     });
+    // Đường không được chạy sát vách ngăn hai vùng: vách dựng lại sau sẽ cắt ngang đường và làm người đi bị kẹt
+    const deep = this.innerland(home, ridge),
+      depth = (x, y) => {
+        const i = Math.floor(x),
+          j = Math.floor(y);
+        return this.inside(i, j) && j < WORLD_H ? deep[j * this.w + i] : 9;
+      };
+    for (let pass = 0; pass < 40; pass++) {
+      let moved = false;
+      for (const s of spots) {
+        const need = Math.ceil(s[2] + 1.6);
+        if (s[3] < 1 || depth(s[0], s[1]) >= need) continue;
+        let best = null;
+        for (let b = -9; b <= 9; b++)
+          for (let a = -9; a <= 9; a++) {
+            const d = Math.hypot(a, b);
+            if ((!best || d < best[2]) && d < 9 && depth(s[0] + a, s[1] + b) >= need) best = [a, b, d];
+          }
+        if (best) {
+          const k = Math.min(1, 0.45 / best[2]);
+          s[0] += best[0] * k;
+          s[1] += best[1] * k;
+          moved = true;
+        }
+      }
+      if (!moved) break;
+      for (let n = 0; n < 3; n++)
+        for (let i = 1; i < spots.length - 1; i++)
+          if (spots[i][3] >= 1) {
+            const [a, b, c] = [spots[i - 1], spots[i], spots[i + 1]];
+            b[0] = (a[0] + b[0] * 2 + c[0]) / 4;
+            b[1] = (a[1] + b[1] * 2 + c[1]) / 4;
+          }
+    }
+    (this.ways ??= []).push(spots);
     for (const [x, y, r] of spots)
       this.disc(x, y, r + ROAD.verge, (i, j, v) => {
         if (v === WALL) this.set(i, j, GROUND);
@@ -24930,7 +28250,7 @@ class LandStage extends Stage {
           const v = this.at(x, y);
           return v === HAZARD || v === DEEP;
         };
-      const half = part.some((i) => this.broad[i]) ? 2 : 1;
+      const half = part.some((i) => this.broad[i]) ? ROAD.bridge >> 1 : 1;
       let along = 0;
       part.forEach((i, k) => {
         along +=
@@ -24971,6 +28291,64 @@ class LandStage extends Stage {
           }
       }
     }
+  }
+  /** Cầu đã nắn thẳng thì đường hai đầu cũng lượn theo cho vào đúng giữa mặt cầu; sau đó ghi nét vẽ cho mọi con đường và bỏ những ô đường thừa. */
+  finish(ridge) {
+    const { w } = this,
+      deck = (x, y, along) => {
+        let best = null;
+        for (let j = -2; j <= 2; j++)
+          for (let i = -2; i <= 2; i++) {
+            const tx = Math.floor(x) + i,
+              ty = Math.floor(y) + j,
+              d = dist(tx + 0.5, ty + 0.5, x, y);
+            if (this.at(tx, ty) === BRIDGE && this.spans[ty * w + tx] === along && d < 2.2 && (!best || d < best[2]))
+              best = [tx, ty, d];
+          }
+        if (!best) return null;
+        const [tx, ty] = best,
+          [a, b] = along === 1 ? [0, 1] : [1, 0];
+        let lo = 0,
+          hi = 0;
+        while (this.at(tx - a * (lo + 1), ty - b * (lo + 1)) === BRIDGE) lo++;
+        while (this.at(tx + a * (hi + 1), ty + b * (hi + 1)) === BRIDGE) hi++;
+        return (along === 1 ? ty : tx) + (hi - lo + 1) / 2;
+      };
+    for (const spots of this.ways) {
+      const pull = spots.map(() => null);
+      spots.forEach(([x, y], i) => {
+        const [a, b] = [spots[Math.max(0, i - 4)], spots[Math.min(spots.length - 1, i + 4)]],
+          along = Math.abs(b[0] - a[0]) > Math.abs(b[1] - a[1]) ? 1 : 2,
+          c = deck(x, y, along);
+        if (c !== null)
+          for (let k = -18; k <= 18; k++) {
+            const n = i + k,
+              t = 1 - Math.abs(k) / 19;
+            if (pull[n] !== undefined && (!pull[n] || t > pull[n][2])) pull[n] = [along, c, t];
+          }
+      });
+      pull.forEach((p, i) => {
+        if (!p) return;
+        const s = spots[i],
+          t = p[2] * p[2] * (3 - 2 * p[2]),
+          k = p[0] === 1 ? 1 : 0;
+        s[k] = lerp(s[k], p[1], t);
+      });
+      spots.forEach(([x, y, r], n) => {
+        if (pull[n]) {
+          this.disc(x, y, r + 1, (i, j, v) => {
+            if (v === WALL && !ridge[j * w + i]) this.set(i, j, GROUND);
+          });
+          this.disc(x, y, r, (i, j, v) => {
+            if (v === GROUND) this.set(i, j, PATH);
+          });
+        }
+        if (n % 2 === 0) this.mark(x, y, r);
+      });
+    }
+    for (let y = 1; y < WORLD_H; y++)
+      for (let x = 1; x < w - 1; x++)
+        if (this.at(x, y) === PATH && !this.traced[y * w + x] && !this.pier(x, y)) this.set(x, y, GROUND);
   }
   /** Dòng nước (hoặc dung nham) uốn theo dãy điểm. */
   stream(points, width) {
@@ -25051,7 +28429,7 @@ function squareBridges(st) {
       line = across ? xs : ys;
     let a = Math.min(...line),
       z = Math.max(...line);
-    const half = part.some((i) => st.broad[i]) ? 2 : 1,
+    const half = part.some((i) => st.broad[i]) ? ROAD.bridge >> 1 : 1,
       lanes = Array.from({ length: half * 2 + 1 }, (_, i) => i - half),
       dry = (v) => lanes.every((o) => (across ? !wet(v, c + o) : !wet(c + o, v)));
     for (let n = 0; n < 6 && !dry(a - 1); n++) a--;
@@ -25155,13 +28533,22 @@ function getAtlas() {
     for (const p of [c.camp, ...c.beacons, ...c.chests, ...c.signs]) st.carve(p[0], p[1], 4.4, 3.4);
     if (c.portal) st.carve(...c.portal, 7, 5.4);
   }
-  for (const c of REGIONS) for (const r of c.roads) st.road(r);
+  for (const c of REGIONS) for (const r of c.roads) st.road(r, c.id, ridge);
+  // Bãi đất tròn quanh lửa trại, cổng hang, cột sáng và rương: đủ rộng để đi vòng qua được cả hai bên
   for (const c of REGIONS)
-    for (const p of [c.camp, c.portal])
-      if (p)
-        st.disc(p[0] + 0.5, p[1] + 0.5, 4, (i, j, v) => {
-          if (v !== BRIDGE && v !== DEEP) st.set(i, j, PATH);
+    for (const [r, list] of [
+      [ROAD.camp, [c.camp]],
+      [ROAD.camp + 1, c.portal ? [c.portal] : []],
+      [ROAD.camp - 0.6, c.beacons],
+      [ROAD.camp - 0.9, c.chests],
+    ])
+      for (const [x, y] of list) {
+        st.disc(x + 0.5, y + 0.5, r, (i, j, v) => {
+          if (v !== BRIDGE && v !== DEEP && v !== HAZARD) st.set(i, j, PATH);
         });
+        st.mark(x + 0.5, y + 0.5, r);
+      }
+  for (const g of GATES) st.mark(g.x + 0.5, g.y + 0.5, 2.4);
   st.straighten();
   for (let i = 0; i < ridge.length; i++) if (ridge[i]) st.tile[i] = WALL;
   for (const g of GATES)
@@ -25173,7 +28560,7 @@ function getAtlas() {
           sea = v === DEEP || v === BRIDGE;
         if (Math.abs(along) > 7 && !sea) continue;
         if (Math.abs(side) <= GATE_HALF) {
-          st.set(x, y, sea ? BRIDGE : PATH);
+          st.set(x, y, sea ? BRIDGE : Math.abs(side) < 2 || Math.hypot(side, along) <= 2.3 ? PATH : GROUND);
           if (sea) st.spans[y * W + x] = 2;
         } else if (v === BRIDGE) st.set(x, y, DEEP);
         else if (Math.abs(along) <= 1 && !sea) st.set(x, y, WALL);
@@ -25208,6 +28595,7 @@ function getAtlas() {
       for (let j = -1; j <= 1; j++)
         for (let i = -1; i <= 1; i++) if (st.at(x + i, y + j) !== PATH) st.set(x + i, y + j, GROUND);
   seatTown(st, tx, ty);
+  st.finish(ridge);
   // 5. Loang từ cổng thị trấn: chỗ trống trong đất liền mà không tới được thì lấp thành đá
   const reach = (st.reach = new Uint8Array(W * st.h)),
     queue = [(ty + 1) * W + tx];
@@ -28762,6 +32150,7 @@ const UI = {
     act('#mate', () => this.openCoop());
     act('#place-ok', () => Game.scene.confirmPlacing());
     act('#place-no', () => Game.scene.cancelPlacing());
+    act('#place-flip', () => Game.scene.turnPlacing());
     $('#levelup').addEventListener('animationend', (e) => e.currentTarget.classList.remove('show'));
     this.miniG = $('#mini').getContext('2d');
     this.paintMenu();
@@ -28810,6 +32199,11 @@ const UI = {
     }
     this.prompt(null);
     this.hint(null);
+    const home = Game.scene instanceof House;
+    $('#place-flip').hidden = !home;
+    document.body.classList.toggle('inside', home);
+    setText($('#btn-build span'), home ? 'Trang trí' : 'Xây');
+    setText($('#place-no'), mode === 'placing' ? 'Hủy' : 'Xong');
     this.refresh();
   },
 
@@ -29643,7 +33037,10 @@ const UI = {
         {},
         row('WASD ↑↓←→', 'Di chuyển'),
         row('Space', 'Nhảy, nhấn lần nữa để nhảy đôi'),
-        row('J Z Chuột-trái', 'Đánh, chặt, cuốc, đào, câu cá theo món đang cầm. Có quái ở gần thì tự dùng vũ khí'),
+        row(
+          'J Z Chuột-trái',
+          'Đánh, chặt, cuốc, đào, câu cá theo món đang cầm. Có quái ở gần thì tự dùng vũ khí; chưa có vũ khí thì đánh bằng dụng cụ đang cầm hoặc tay không',
+        ),
         row('K X Chuột-phải', 'Đổi qua lại các vũ khí ở 8 ô bên dưới'),
         row('L Shift', 'Lướt né đòn'),
         row('1 đến 8', 'Chọn nhanh dụng cụ, vũ khí, thức ăn'),
@@ -29692,6 +33089,16 @@ const UI = {
       el(
         'p',
         {},
+        'Dọn đất: chạm vào cây, đá, khúc gỗ trong thị trấn để dọn bằng vàng, hoặc mở Xây rồi chọn Dọn đất để khai hoang cả bìa rừng. Dọn xong là có thêm chỗ xây.',
+      ),
+      el(
+        'p',
+        {},
+        `Trong nhà: chạm vào Tòa thị chính rồi chọn "Vào trong trang trí". Bấm Trang trí (B) để mua nội thất, dán tường, lát sàn; chạm vào món đã đặt để dời, lật, đổi màu. Tòa thị chính lên cấp thì có thêm phòng, tới ${HOME.rooms.length} phòng.`,
+      ),
+      el(
+        'p',
+        {},
         `Lưu tiến trình: thoát giữa chuyến phiêu lưu thì lần sau vào lại đúng chỗ đang đứng. Chơi hai người thì một người bấm lưu là cả hai máy cùng lưu; lần sau cả hai vào "${MENU.duo}", chọn đúng cuộc phiêu lưu đó rồi bấm "Chơi tiếp cùng" để về lại phòng cũ.`,
       ),
       el(
@@ -29707,7 +33114,7 @@ const UI = {
       el(
         'p',
         {},
-        'Dụng cụ và vũ khí mòn dần, hết độ bền thì hỏng mất. Khi còn dưới 75% có thể tu sửa trong Balo bằng Nhiên liệu bí mật (quái rơi ra, có trong rương hoặc mua ở Cửa hàng).',
+        'Dụng cụ và vũ khí mòn dần khi dùng; mũ, áo, giày mòn khi trúng đòn, đòn càng nặng mòn càng nhanh. Hết độ bền thì hỏng mất. Khi còn dưới 75% có thể tu sửa trong Balo bằng Nhiên liệu bí mật (quái rơi ra, có trong rương hoặc mua ở Cửa hàng).',
       ),
       this.button(
         'Đã hiểu',
@@ -29757,6 +33164,10 @@ const UI = {
   },
 
   openBuild() {
+    if (Game.scene instanceof House) {
+      this.openHome();
+      return;
+    }
     if (!(Game.scene instanceof City)) return;
     const town = Economy.level('town');
     const cards = Object.entries(BUILDINGS)
@@ -29795,10 +33206,19 @@ const UI = {
       'build',
       true,
       el('h2', {}, 'Xây dựng'),
-      this.tabs({ house: ['Công trình', 'hammer'], deco: ['Trang trí', 'deco:flowers'] }, this.buildTab, (t) => {
-        this.buildTab = t;
-        this.openBuild();
-      }),
+      this.tabs(
+        { house: ['Công trình', 'hammer'], deco: ['Trang trí', 'deco:flowers'], clear: ['Dọn đất', 'axe_iron'] },
+        this.buildTab,
+        (t) => {
+          if (t === 'clear') {
+            this.close();
+            Game.scene.startClearing();
+            return;
+          }
+          this.buildTab = t;
+          this.openBuild();
+        },
+      ),
       el('div', { class: 'cards' }, this.buildTab === 'deco' ? this.decoCards() : cards),
       el(
         'p',
@@ -29896,6 +33316,7 @@ const UI = {
         next && [el('dt', {}, `Cấp ${b.lv + 1}`), el('dd', { class: 'up' }, gives(b.lv + 1))],
       ),
       d.makes && this.holding(b, itemName(d.makes).toLowerCase().replace('quặng ', '')),
+      b.type === 'town' && this.button('Vào trong trang trí', () => Game.toHome(), 'main', { 'data-key': 'inside' }),
       b.type === 'depot' &&
         this.button(near ? 'Mở kho' : 'Lại gần Nhà kho để mở', () => this.openDepot(), '', { disabled: !near }),
       b.type === 'market' && this.button('Vào Chợ', () => this.openMarket(), ''),
@@ -29991,6 +33412,7 @@ const UI = {
     const hits = i.tool && i.tool !== 'rod' ? Math.ceil(NODE_HP / TOOL_POWER[i.level]) : 0;
     const text = [
       i.dmg && `Sát thương +${i.dmg}`,
+      i.hit && `Đánh quái +${i.hit} (chỉ tính ${Math.round(FIGHT.tool * 100)}%)`,
       hits && `${hits} nhát là xong`,
       i.def && `Giáp +${i.def}`,
       i.speed && `Tốc chạy ${pct(i.speed)}`,
@@ -30054,6 +33476,7 @@ const UI = {
             ),
         el('small', {}, EQUIP_SLOTS[slot]),
         S.plus[slot] > 0 && el('i', {}, `+${S.plus[slot]}`),
+        id && wearBar(id, S.guard[slot]),
       );
     };
     const statRow = (img, name, value) =>
@@ -30111,7 +33534,7 @@ const UI = {
           statRow('boot', 'Nhanh nhẹn', k.agility),
           statRow('bolt', 'Năng lượng', k.energy),
           statRow('shield', 'Giáp', k.armor),
-          statRow('fist', 'Sát thương', k.damage || 'Chưa có vũ khí'),
+          statRow('fist', 'Sát thương', k.damage),
           statRow('heart', 'Máu', k.maxHp),
         ),
       ),
@@ -30312,7 +33735,7 @@ const UI = {
       );
     const item = ITEMS[p.id],
       n = p.from === 'bag' ? S.bag[p.key]?.n : 1,
-      d = p.from === 'bag' ? S.bag[p.key]?.d : undefined,
+      d = p.from === 'bag' ? S.bag[p.key]?.d : p.from === 'gear' ? S.guard[p.key] : undefined,
       redo = (fn) => () => {
         fn();
         saveGame();
@@ -32416,7 +35839,7 @@ Object.assign(UI, {
       max = plotLimit(),
       cost = { gold: plotPrice(n) },
       full = n >= max,
-      city = inCity(),
+      city = Game.scene instanceof City,
       nextLv = (n - PLOT.first + 1) * 2,
       all = n >= PLOT.max,
       [pic, g] = makeCanvas(66, 34);
@@ -32705,7 +36128,8 @@ Object.assign(UI, {
 Hero.sheet = function () {
   const k = this.stats(),
     up = S.lv - 1,
-    weapon = this.gear('weapon'),
+    arm = this.striker(),
+    weapon = arm?.kind === 'weapon' ? arm : null,
     ring = this.gear('ring') || {},
     boots = this.gear('boots') || {},
     pet = this.pet(),
@@ -32724,9 +36148,11 @@ Hero.sheet = function () {
       [
         'fist',
         'Sát thương',
-        weapon ? big(k.damage) : 'Chưa có vũ khí',
+        big(k.damage),
         [
           bit('Sức mạnh', 5 + up * 1.5),
+          !arm && `Tay không chỉ ${percent(FIGHT.fist)}`,
+          arm?.hit > 0 && `${arm.name} +${arm.hit}, chỉ ${percent(FIGHT.tool)}`,
           bit('Vũ khí', weapon?.dmg || 0),
           bit('Cường hóa', extra('weapon', weapon?.dmg || 0)),
           share('Lò rèn', forge * 0.025),
@@ -32735,7 +36161,16 @@ Hero.sheet = function () {
           share('Thú cưng', { pet_fox: 0.12, pet_dragon: 0.2 }[pet] || 0),
         ],
       ],
-      ['heart', 'Máu tối đa', big(k.maxHp), [bit('Gốc', 90), bit('Cấp', up * 8), bit('Kỹ năng', perk('vital'))]],
+      [
+        'heart',
+        'Máu tối đa',
+        big(k.maxHp),
+        [
+          bit('Gốc', Math.round(k.maxHp / DIAL.hp) - up * 8 - perk('vital')),
+          bit('Cấp', up * 8),
+          bit('Kỹ năng', perk('vital')),
+        ],
+      ],
       [
         'shield',
         'Giáp',
@@ -32772,7 +36207,12 @@ Hero.sheet = function () {
         'bolt',
         'Thể lực tối đa',
         big(k.maxSt),
-        [bit('Gốc', 60), bit('Cấp', up * 5), bit('Nhẫn', ring.stamina || 0), bit('Kỹ năng', perk('stamina'))],
+        [
+          bit('Gốc', Math.round(k.maxSt / DIAL.st) - up * 5 - (ring.stamina || 0) - perk('stamina')),
+          bit('Cấp', up * 5),
+          bit('Nhẫn', ring.stamina || 0),
+          bit('Kỹ năng', perk('stamina')),
+        ],
       ],
       ['sword_stone', 'Sức mạnh', String(k.strength), [bit('Gốc', 5), bit('Cấp', up * 1.5)]],
       ['boots_leather', 'Nhanh nhẹn', String(k.agility), [bit('Gốc', 5), bit('Cấp', up)]],
@@ -32846,6 +36286,196 @@ Hero.sheet = function () {
     ].map(([img, f]) => [img, FEATS[f][0], big(FEATS[f][1]()), []]),
   };
 };
+
+/* ===== 12D. BẢNG TRANG TRÍ TRONG NHÀ ===== */
+
+Object.assign(UI, {
+  homeTab: 'live',
+  /** Bảng Trang trí: đồ nội thất theo nhóm, giấy dán tường và sàn. */
+  openHome(tab = this.homeTab) {
+    if (!(Game.scene instanceof House)) return;
+    const keep = this.panel === 'home' && this.homeTab === tab ? $('#overlay .cards')?.scrollTop || 0 : 0,
+      room = HOME.rooms[Game.scene.here],
+      next = Home.next();
+    this.homeTab = tab;
+    this.open(
+      'home',
+      true,
+      el(
+        'header',
+        {},
+        el('h2', {}, 'Trang trí nhà'),
+        el(
+          'div',
+          { class: 'purse' },
+          ['gems', 'gold'].map((k) => el('span', { title: COINS[k] }, icon(k, 2), big(S.res[k]))),
+        ),
+      ),
+      this.tabs(HOME_TABS, tab, (t) => this.openHome(t)),
+      el('div', { class: 'cards' }, tab === 'look' ? this.styleCards() : this.homeCards(tab)),
+      el(
+        'p',
+        { class: 'note' },
+        tab === 'look'
+          ? `Đang đổi cho ${room.name}. Đứng ở phòng nào thì đổi phòng đó; mua một lần, dùng cho mọi phòng.`
+          : `Đặt xong vẫn dời, lật, đổi màu hoặc cất được: chạm vào món đồ. Đã bày ${S.home.put.length}/${HOME.most} món.${next ? ` ${next.name} mở khi Tòa thị chính cấp ${next.lv}.` : ''}`,
+      ),
+    );
+    $('#overlay .cards').scrollTop = keep;
+  },
+  homeCards(tab) {
+    return Object.entries(FURNITURE)
+      .filter(([, d]) => d.tab === tab)
+      .map(([id, d]) => {
+        const have = S.home.bag[id] || 0,
+          locked = !Home.open(d),
+          can = !locked && (have > 0 || Stock.can(d.cost)),
+          pic = homePic(id, { c: Game.scene.dye || Object.keys(DYES)[id.length % 6] }),
+          zoom = Math.min(2.2, 74 / pic.width, 74 / pic.height);
+        return el(
+          'button',
+          {
+            class: 'card',
+            'data-key': 'h' + id,
+            disabled: !can,
+            onclick: () => {
+              Sound.sfx('click');
+              this.close();
+              Game.scene.startPlacing(id);
+            },
+          },
+          el('span', { class: 'pic' }, spriteImg(pic, zoom)),
+          el(
+            'span',
+            { class: 'info' },
+            el('b', {}, d.name, have > 0 && el('i', {}, `Kho ${have}`)),
+            el('small', {}, d.text),
+            locked
+              ? el('em', {}, `Tòa thị chính cấp ${d.lv}`)
+              : have > 0
+                ? el('div', { class: 'cost' }, el('span', {}, 'Có sẵn, đặt miễn phí'))
+                : this.costRow(d.cost),
+          ),
+        );
+      });
+  },
+  styleCards() {
+    const scene = Game.scene,
+      i = scene.here,
+      card = (kind, id, d) => {
+        const own = Home.owns(kind, id),
+          now = (S.home[kind][i] || Object.keys(kind === 'wall' ? WALLPAPERS : FLOORS)[0]) === id,
+          [pic, g] = makeCanvas(48, 40);
+        if (kind === 'wall') {
+          const [c, h] = makeCanvas(64, 64);
+          paintWall(h, 0, 0, 64, id);
+          g.drawImage(c, -8, -10);
+        } else paintFloor(g, 0, 0, 48, 40, id);
+        return el(
+          'button',
+          {
+            class: 'card' + (now ? ' on' : ''),
+            'data-key': kind + id,
+            disabled: now || !(own || Stock.can(d.cost)),
+            onclick: () => {
+              const go = () => {
+                if (scene.style(kind, id, i)) this.openHome('look');
+              };
+              Sound.sfx('click');
+              if (own) go();
+              else
+                this.ask('buy', `Mua ${kind === 'wall' ? 'giấy dán tường' : 'sàn'} ${d.name}?`, 'Mua', go, {
+                  cost: d.cost,
+                });
+            },
+          },
+          el('span', { class: 'pic' }, spriteImg(pic, 1.6)),
+          el(
+            'span',
+            { class: 'info' },
+            el('b', {}, d.name),
+            el('small', {}, kind === 'wall' ? 'Giấy dán tường' : 'Sàn nhà'),
+            now
+              ? el('em', { class: 'now' }, 'Đang dùng')
+              : own
+                ? el('div', { class: 'cost' }, el('span', {}, 'Đã có, đổi miễn phí'))
+                : this.costRow(d.cost),
+          ),
+        );
+      };
+    return [
+      ...Object.entries(WALLPAPERS).map(([id, d]) => card('wall', id, d)),
+      ...Object.entries(FLOORS).map(([id, d]) => card('floor', id, d)),
+    ];
+  },
+  /** Chạm vào một món đã bày: dời, lật, đổi màu, dùng, cất. */
+  openFurniture(o) {
+    const d = FURNITURE[o.id],
+      scene = Game.scene,
+      use = scene.useOf(o),
+      pic = homePic(o.id, o),
+      again = () => this.openFurniture(o);
+    this.open(
+      'deco',
+      true,
+      el(
+        'header',
+        {},
+        spriteImg(pic, Math.min(2, 96 / Math.max(pic.width, pic.height))),
+        el('div', {}, el('h2', {}, d.name), el('p', {}, d.text)),
+      ),
+      d.dye &&
+        el(
+          'div',
+          { class: 'dyes', role: 'group', 'aria-label': 'Màu vải' },
+          Object.entries(DYES).map(([c, v]) =>
+            el('button', {
+              class: 'dye',
+              title: v.name,
+              'aria-label': v.name,
+              'aria-pressed': String((o.c || 'purple') === c),
+              'data-key': 'dye' + c,
+              style: `--dye:${v.tones[1]};--dark:${v.tones[2]}`,
+              onclick: () => {
+                scene.paint(o, c);
+                again();
+              },
+            }),
+          ),
+        ),
+      use &&
+        this.button(
+          use.name,
+          () => {
+            this.close();
+            use.act();
+          },
+          '',
+        ),
+      el(
+        'div',
+        { class: 'row' },
+        this.button(
+          'Di dời',
+          () => {
+            this.close();
+            scene.startPlacing(o.id, o);
+          },
+          'main',
+          { 'data-first': '' },
+        ),
+        this.button('Lật', () => {
+          scene.flip(o);
+          again();
+        }),
+        this.button('Cất vào kho', () => {
+          this.close();
+          scene.store(o);
+        }),
+      ),
+    );
+  },
+});
 
 /* ===== 12D. GIAO DIỆN TÀI KHOẢN, ĐỔI TÊN ===== */
 
@@ -33845,6 +37475,12 @@ const WIKI = {
         ? [itemName(id), () => SPR.icon[id]]
         : [BUILDINGS[id].name, () => UI.trim(id === 'house' ? SPR.houses[0][0] : SPR.building[id][0])],
   },
+  home: {
+    name: 'Nội thất',
+    icon: 'home:sofa',
+    ids: () => Object.keys(FURNITURE),
+    look: (id) => [FURNITURE[id].name, () => homePic(id, { c: Object.keys(DYES)[id.length % 6] })],
+  },
   skill: {
     name: 'Kỹ năng',
     icon: 'skill:power',
@@ -33950,6 +37586,7 @@ const WIKI_PAGE = {
     if (it.kind === 'food') facts.push(['Hồi máu', `+${it.hp}`], ['Hồi thể lực', `+${it.st}`]);
     if (it.tool) {
       facts.push(['Loại', TOOL_NAMES[it.tool] || 'Cần câu'], ['Độ bền', big(it.dur)]);
+      if (it.hit) facts.push(['Đánh quái', `+${it.hit}, chỉ tính ${pctText(FIGHT.tool)}`]);
       if (it.tool !== 'rod')
         facts.push([
           'Khai thác',
@@ -33958,6 +37595,7 @@ const WIKI_PAGE = {
     }
     if (it.dmg) facts.push(['Loại', way?.[0] || ''], ['Sát thương', `+${it.dmg}`], ['Độ bền', big(it.dur)]);
     if (it.def) facts.push(['Giáp', `+${it.def}`]);
+    if (it.def && it.dur) facts.push(['Độ bền', `${big(it.dur)}, mòn khi trúng đòn`]);
     if (it.speed) facts.push(['Tốc chạy', `+${pctText(it.speed)}`]);
     if (it.stamina) facts.push(['Thể lực tối đa', `+${it.stamina}`]);
     if (it.haste) facts.push(['Tốc đánh', `+${pctText(it.haste)}`]);
@@ -34154,6 +37792,36 @@ const WIKI_PAGE = {
       ].filter(Boolean),
       links: [d.build && ['Giá xây', cost(1)], d.up && ['Giá nâng lên cấp 2', cost(2)]].filter(Boolean),
       notes: [],
+    };
+  },
+  home(id) {
+    const d = FURNITURE[id],
+      own = S.home.put.filter((o) => o.id === id).length,
+      kept = S.home.bag[id] || 0;
+    return {
+      text: d.text,
+      facts: [
+        [
+          'Loại',
+          d.on === 'wall'
+            ? 'Treo tường'
+            : d.on === 'rug'
+              ? 'Thảm, đi lên được'
+              : d.small
+                ? 'Đồ nhỏ, đặt được lên bàn'
+                : 'Nội thất',
+        ],
+        ['Kích thước', `${d.w} x ${d.h} ô`],
+        d.lv && ['Cần có', `Tòa thị chính cấp ${d.lv}`],
+        d.dye && ['Màu vải', `${Object.keys(DYES).length} màu, đổi miễn phí`],
+        d.light && ['Ánh sáng', 'Bật tắt được, sáng khi trời tối'],
+        d.top && ['Mặt bàn', 'Để đồ nhỏ lên được'],
+        ['Đang có', own + kept ? `${own} đã bày, ${kept} trong kho` : 'Chưa có'],
+      ].filter(Boolean),
+      links: [
+        ['Giá', Object.entries(d.cost).map(([k, n]) => ({ tab: ITEMS[k] ? wikiTabOf(k) : null, id: k, more: big(n) }))],
+      ],
+      notes: ['Vào trong Tòa thị chính, mở mục Trang trí để đặt.'],
     };
   },
   skill(id) {
@@ -34714,6 +38382,16 @@ const Game = {
       UI.close();
       if (Coop.world) Coop.world.stage.player.away = true;
       this.scene = new City();
+      this.scene.enter();
+    });
+  },
+  /** Vào bên trong tòa thị chính. */
+  toHome() {
+    if (this.busy) return;
+    Sound.sfx('land');
+    this.swap(() => {
+      UI.close();
+      this.scene = new House();
       this.scene.enter();
     });
   },

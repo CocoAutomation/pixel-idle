@@ -660,14 +660,31 @@ const GROUPS = [
           P('HERO.jump', 'Lực nhảy'), P('HERO.jump2', 'Lực nhảy lần hai'), P('HERO.gravity', 'Trọng lực', { min: 1 }),
           P('HERO.dashSpeed', 'Tốc độ lướt'), P('HERO.dashTime', 'Thời gian lướt', { unit: 'giây' }), P('HERO.dashCooldown', 'Chờ lướt lại', { unit: 'giây' }),
           P('HERO.swingCooldown', 'Nghỉ giữa hai nhát', { unit: 'giây' }), P('HERO.shootCooldown', 'Nghỉ giữa hai mũi tên', { unit: 'giây' }),
-          P('HERO.reach', 'Tầm với khi khai thác'), P('HERO.waterSlow', 'Tốc độ khi lội nước', PCT), P('HERO.combatTime', 'Giữ vũ khí trên tay', { unit: 'giây' }),
+          P('HERO.reach', 'Tầm với khi khai thác'), P('HERO.waterSlow', 'Tốc độ khi lội nước', PCT), P('HERO.combatTime', 'Giữ vũ khí trên tay', { unit: 'giây' }), P('HERO.slip', 'Vướng góc cây, đá thì tự lách tối đa', { int: true, min: 0, max: 16, unit: 'pixel' }),
           F('Player', 'this.invincible = @;\nthis.flash = 0.15', 'Bất tử sau khi trúng đòn', { unit: 'giây' }),
         ],
       },
       {
         kind: 'grid', at: 'WEAPON_STYLE', title: 'Kiểu đánh của từng loại vũ khí',
-        rowName: { sword: 'Kiếm', blade: 'Đao', bow: 'Cung' },
+        rowName: { sword: 'Kiếm', blade: 'Đao', bow: 'Cung', fist: 'Tay không', tool: 'Rìu, cuốc, xẻng' },
         cols: [['speed', 'Tốc độ'], ['reach', 'Tầm với'], ['arc', 'Độ rộng cung chém'], ['push', 'Lực đẩy']],
+      },
+      {
+        kind: 'set', title: 'Đánh bằng tay không và dụng cụ', note: 'Sát thương gốc của từng rìu, cuốc, xẻng nằm ở nhóm Vật phẩm, cột Sát thương.',
+        items: [
+          P('FIGHT.fist', 'Tay không: sát thương bằng mấy phần sức mạnh', { min: 0.05, max: 5, unit: 'lần' }), P('FIGHT.tool', 'Rìu, cuốc, xẻng đánh quái còn', PCT),
+          P('FIGHT.wear', 'Mỗi nhát trúng quái dụng cụ mòn', { int: true, min: 0, max: 20 }),
+        ],
+      },
+      {
+        kind: 'switches', title: 'Rút vũ khí', paths: { 'FIGHT.auto': ['Tự rút vũ khí khi có quái ở gần', 'Tắt thì cầm món nào đánh bằng món đó, kể cả rìu, cuốc, xẻng'] },
+      },
+      {
+        kind: 'set', title: 'Hao mòn mũ, áo, giày', note: 'Đòn lấy đi càng nhiều phần máu thì giáp mòn càng nhiều. Ví dụ đòn mất 10% máu với tốc độ 0,4 thì cả bộ mòn 4 điểm, chia theo ba tỷ lệ dưới đây.',
+        items: [
+          P('ARMOR_WEAR.rate', 'Tốc độ mòn', { min: 0, max: 5, unit: 'lần' }), P('ARMOR_WEAR.helmet', 'Phần của mũ', PCT), P('ARMOR_WEAR.armor', 'Phần của áo giáp', PCT), P('ARMOR_WEAR.boots', 'Phần của giày', PCT),
+          P('ARMOR_WEAR.least', 'Mỗi đòn mòn ít nhất', { min: 0, max: 20 }),
+        ],
       },
       {
         kind: 'set', title: 'Hồi máu và gục ngã',
@@ -699,11 +716,11 @@ const GROUPS = [
           material: [['name', 'Tên', 'text'], ['price', 'Giá bán'], ['text', 'Mô tả', 'long']],
           food: [['name', 'Tên', 'text'], ['hp', 'Hồi máu'], ['st', 'Hồi thể lực'], ['price', 'Giá bán'], ['text', 'Mô tả', 'long']],
           use: [['name', 'Tên', 'text'], ['price', 'Giá bán'], ['text', 'Mô tả', 'long']],
-          tool: [['name', 'Tên', 'text'], ['level', 'Cấp dụng cụ', 'num', { int: true, min: 1, max: 4 }], ['dur', 'Độ bền'], ['price', 'Giá bán'], ['text', 'Mô tả', 'long']],
+          tool: [['name', 'Tên', 'text'], ['level', 'Cấp dụng cụ', 'num', { int: true, min: 1, max: 4 }], ['hit', 'Sát thương', 'num', { opt: 0 }], ['dur', 'Độ bền'], ['price', 'Giá bán'], ['text', 'Mô tả', 'long']],
           weapon: [['name', 'Tên', 'text'], ['dmg', 'Sát thương'], ['dur', 'Độ bền'], ['price', 'Giá bán'], ['text', 'Mô tả', 'long']],
-          helmet: [['name', 'Tên', 'text'], ['def', 'Giáp'], ['price', 'Giá bán'], ['text', 'Mô tả', 'long']],
-          armor: [['name', 'Tên', 'text'], ['def', 'Giáp'], ['price', 'Giá bán'], ['text', 'Mô tả', 'long']],
-          boots: [['name', 'Tên', 'text'], ['def', 'Giáp'], ['speed', 'Chạy nhanh thêm %', 'pct'], ['price', 'Giá bán'], ['text', 'Mô tả', 'long']],
+          helmet: [['name', 'Tên', 'text'], ['def', 'Giáp'], ['dur', 'Độ bền', 'num', { int: true, min: 1 }], ['price', 'Giá bán'], ['text', 'Mô tả', 'long']],
+          armor: [['name', 'Tên', 'text'], ['def', 'Giáp'], ['dur', 'Độ bền', 'num', { int: true, min: 1 }], ['price', 'Giá bán'], ['text', 'Mô tả', 'long']],
+          boots: [['name', 'Tên', 'text'], ['def', 'Giáp'], ['dur', 'Độ bền', 'num', { int: true, min: 1 }], ['speed', 'Chạy nhanh thêm %', 'pct'], ['price', 'Giá bán'], ['text', 'Mô tả', 'long']],
           ring: [['name', 'Tên', 'text'], ['stamina', 'Thể lực', 'num', { opt: 0 }], ['haste', 'Nhanh tay %', 'pct', { opt: 0 }], ['might', 'Sát thương %', 'pct', { opt: 0 }], ['price', 'Giá bán'], ['text', 'Mô tả', 'long']],
           pet: [['name', 'Tên', 'text'], ['price', 'Giá bán'], ['text', 'Mô tả', 'long']],
         },
@@ -755,7 +772,7 @@ const GROUPS = [
         kind: 'set', title: 'Tu sửa',
         items: [
           P('REPAIR_BELOW', 'Được sửa khi độ bền dưới', PCT),
-          ...[['wood', 'gỗ'], ['stone', 'đá'], ['copper', 'đồng'], ['iron', 'sắt'], ['gold', 'vàng'], ['diamond', 'kim cương']].map(([k, n]) =>
+          ...[['wood', 'gỗ'], ['stone', 'đá'], ['copper', 'đồng'], ['iron', 'sắt'], ['gold', 'vàng'], ['diamond', 'kim cương'], ['grass', 'cỏ'], ['leather', 'da']].map(([k, n]) =>
             P('REPAIR_FUEL.' + k, `Nhiên liệu cho đồ ${n}`, { int: true })),
         ],
       },
@@ -889,6 +906,44 @@ const GROUPS = [
       {
         kind: 'grid', at: 'DECOR', title: 'Đồ trang trí',
         cols: [['name', 'Tên', 'text'], ['cost', 'Giá', 'cost'], ['text', 'Mô tả', 'long']],
+      },
+      {
+        kind: 'set', title: 'Dọn cây, đá trong thị trấn', note: 'Giá tính bằng vàng. Dọn càng nhiều thì giá càng nhích lên, tới mức đắt nhất thì dừng.',
+        items: [
+          ...[['tree', 'một cây'], ['rock', 'một tảng đá'], ['log', 'một khúc gỗ'], ['wood', 'một mảnh rừng']].flatMap(([k, n]) => [P(`CLEARING.${k}.cost`, `Giá dọn ${n}`, { int: true, min: 0, unit: 'vàng' }), P(`CLEARING.${k}.xp`, `Kinh nghiệm dọn ${n}`, { int: true, min: 0 })]),
+          P('CLEARING.rise', 'Mỗi lần dọn, giá tăng thêm', PCT), P('CLEARING.top', 'Đắt nhất gấp', { min: 1, max: 100, unit: 'lần giá đầu' }),
+          P('CLEARING.tree.back.wood', 'Gỗ nhận lại từ một cây', { int: true, min: 0 }), P('CLEARING.rock.back.stone', 'Đá nhận lại từ một tảng', { int: true, min: 0 }), P('CLEARING.log.back.wood', 'Gỗ nhận lại từ một khúc gỗ', { int: true, min: 0 }),
+          P('CLEARING.wood.back.wood', 'Gỗ nhận lại từ mảnh rừng', { int: true, min: 0 }), P('CLEARING.wood.back.twig', 'Cành củi nhận lại từ mảnh rừng', { int: true, min: 0 }),
+        ],
+      },
+    ],
+  },
+  {
+    id: 'home', name: 'Trong nhà', icon: 'home:sofa',
+    parts: [
+      {
+        kind: 'set', title: 'Bên trong tòa thị chính',
+        items: [
+          P('HOME.most', 'Bày tối đa', { int: true, min: 10, max: 400, unit: 'món' }), P('HOME.night', 'Ban đêm trong nhà tối bằng', { ...PCT, note: 'So với ngoài trời' }), P('HOME.xp', 'Kinh nghiệm mỗi món mua mới', { int: true, min: 0 }),
+        ],
+      },
+      {
+        kind: 'grid', at: 'HOME.rooms', title: 'Các phòng', noIcon: true, rowName: (i) => 'Phòng ' + (+i + 1), note: 'Phòng 1 luôn phải mở từ cấp 1. Phòng nằm kề nhau nên cứ mở theo thứ tự 1, 2, 3, 4, 5.',
+        cols: [['name', 'Tên', 'text'], ['lv', 'Mở ở cấp tòa thị chính', 'num', { int: true, min: 1, max: 10 }]],
+      },
+      {
+        kind: 'grid', at: 'FURNITURE', title: 'Đồ nội thất', tabBy: 'tab', tabs: { live: 'Phòng khách', bed: 'Phòng ngủ', eat: 'Bếp', deco: 'Nhỏ xinh', rug: 'Thảm', wall: 'Treo tường' },
+        cols: [['name', 'Tên', 'text'], ['cost', 'Giá', 'cost'], ['lv', 'Cấp tòa thị chính cần có', 'num', { opt: 1, int: true, min: 1, max: 10 }], ['text', 'Mô tả', 'long']],
+      },
+      {
+        kind: 'set', title: 'Vùng sáng ban đêm', note: 'Bán kính tính bằng pixel gốc của game, một ô là 16.',
+        items: [['fireplace', 'Lò sưởi'], ['lamp', 'Đèn cây'], ['stove', 'Bếp lò'], ['candle', 'Chân nến'], ['tank', 'Bể cá'], ['sconce', 'Đèn tường']].map(([k, n]) => P(`FURNITURE.${k}.light.1`, n, { int: true, min: 5, max: 200, unit: 'pixel' })),
+      },
+      ...[['WALLPAPERS', 'Giấy dán tường', ['Màu nền', 'Màu họa tiết', 'Đường kẻ']], ['FLOORS', 'Sàn nhà', ['Màu chính', 'Màu tối', 'Màu khe', 'Màu sáng']]].map(([at, title, tones]) => ({
+        kind: 'grid', at, title, noIcon: true, note: 'Kiểu đang có giá trống là kiểu miễn phí ban đầu.', cols: [['name', 'Tên', 'text'], ['cost', 'Giá', 'cost'], ...tones.map((n, i) => ['tones.' + i, n, 'color'])],
+      })),
+      {
+        kind: 'grid', at: 'DYES', title: 'Màu vải', noIcon: true, note: 'Dùng cho ghế, giường, rèm, thảm, cờ.', cols: [['name', 'Tên', 'text'], ...['Sáng', 'Chính', 'Tối', 'Tối nhất'].map((n, i) => ['tones.' + i, n, 'color'])],
       },
     ],
   },
@@ -1032,9 +1087,17 @@ const GROUPS = [
       {
         kind: 'set', title: 'Đường đi trong phiêu lưu', note: 'Đổi xong thì bản đồ được vẽ lại theo số mới, tiến trình của người chơi giữ nguyên.',
         items: [
-          P('ROAD.main', 'Bề rộng đường lớn', { min: 2, max: 7, unit: 'ô' }), P('ROAD.side', 'Bề rộng đường nhánh', { min: 2, max: 6, unit: 'ô' }),
+          P('ROAD.main', 'Bề rộng đường lớn', { min: 1.5, max: 7, unit: 'ô' }), P('ROAD.side', 'Bề rộng đường nhánh', { min: 1.2, max: 6, unit: 'ô' }),
+          P('ROAD.bridge', 'Bề rộng đường ở hai đầu cầu', { min: 2, max: 6, unit: 'ô' }), P('ROAD.camp', 'Bán kính bãi đất quanh lửa trại', { min: 1.5, max: 6, unit: 'ô' }),
           P('ROAD.verge', 'Dải đất trống hai bên đường', { min: 0, max: 6, unit: 'ô' }), P('ROAD.sway', 'Độ uốn éo', { min: 0, max: 3, unit: 'ô' }),
           P('ROAD.lamps', 'Khoảng cách hai cột đèn', { min: 5, max: 80, unit: 'ô' }),
+        ],
+      },
+      {
+        kind: 'set', title: 'Đường đi trong thị trấn',
+        items: [
+          P('TOWN_PATH.main', 'Bề rộng đường chính', { min: 1.2, max: 4, unit: 'ô' }), P('TOWN_PATH.gate', 'Bề rộng đường từ cổng vào', { min: 1.2, max: 5, unit: 'ô' }), P('TOWN_PATH.door', 'Bề rộng lối vào từng nhà', { min: 0.8, max: 3, unit: 'ô' }),
+          P('TOWN_PATH.plaza', 'Bán kính quảng trường lúc đầu', { min: 2, max: 7, unit: 'ô' }), P('TOWN_PATH.plazaUp', 'Rộng thêm mỗi lần thị trấn thay áo', { min: 0, max: 1.5, unit: 'ô' }),
         ],
       },
       {
@@ -1169,7 +1232,7 @@ const GROUPS = [
         names: {
           buy: ['Mua hàng', 'Cửa hàng, hạt giống, mảnh ruộng, đổi gem'], sell: ['Bán hàng', 'Bày bán ở Chợ và gỡ hàng về'], drop: ['Vứt bỏ', 'Vứt đồ trong balo, phá công trình, cất đồ trang trí'],
           gift: ['Tặng đồ', 'Đưa đồ cho bạn chơi cùng'], build: ['Xây dựng', 'Đặt công trình và đồ trang trí'], upgrade: ['Nâng cấp công trình'], craft: ['Chế tác, nấu ăn'],
-          repair: ['Tu sửa'], plus: ['Cường hóa trang bị'], learn: ['Học kỹ năng'], summon: ['Triệu hồi'], hurry: ['Trả gem cho cây chín ngay'], rename: ['Đổi tên'],
+          repair: ['Tu sửa'], plus: ['Cường hóa trang bị'], learn: ['Học kỹ năng'], summon: ['Triệu hồi'], hurry: ['Trả gem cho cây chín ngay'], rename: ['Đổi tên'], clear: ['Dọn cây, đá trong thị trấn'],
         },
       },
     ],
@@ -2049,7 +2112,7 @@ const PARTS = {
 const line = (name, control, unit = '', note = '') =>
   h('div', { className: 'line' }, h('span', { className: 'lab' }, name, note && h('small', {}, note)), h('span', { className: 'unit' }, control, unit && h('i', {}, unit)));
 const cards = (ids, make) => ids.length > 0 && h('div', { className: 'cards' }, ids.map((id) => h('article', { className: 'card' }, make(id))));
-const iconFor = (at, id) => (at === 'DECOR' ? 'deco:' + id : at === 'SKILLS' ? 'skill:' + id : at === 'BUILDINGS' ? 'b:' + id : ['FOES', 'BOOK_FOES'].includes(at) ? 'foe:' + id : ['NODE_TYPES', 'BOOK_NODES'].includes(at) ? 'node:' + id : id);
+const iconFor = (at, id) => (at === 'DECOR' ? 'deco:' + id : at === 'FURNITURE' ? 'home:' + id : at === 'SKILLS' ? 'skill:' + id : at === 'BUILDINGS' ? 'b:' + id : ['FOES', 'BOOK_FOES'].includes(at) ? 'foe:' + id : ['NODE_TYPES', 'BOOK_NODES'].includes(at) ? 'node:' + id : id);
 
 /** Bảng số liệu theo cấp 1 đến 10. Dãy dùng chung với công trình khác thì phải tách riêng mới sửa được ở đây. */
 function levelTable(rows) {
@@ -2271,9 +2334,9 @@ function go(view, keep = false) {
 
 /** Nhóm chứa một địa chỉ, để đếm số thay đổi ở cột trái. */
 const HOME = [
-  [/^(HERO|WEAPON_STYLE|MAX_LEVEL|XP_CURVE|newSave|~(Hero|Player|xpNeed|collectItem))/, 'hero'], [/^(ITEMS|BAG_SIZE|STACK|MOUNTS|PET_GIFT|~Pet)/, 'items'], [/^(RECIPES|PLUS_|REPAIR_|~plusCost)/, 'craft'],
-  [/^(ROAD|PLENTY|TERRACES|RIVERS|SCENIC|CAMPFIRE)\b/, 'land'], [/^(TITLE|KEEP|CLOUD|ADVENTURE|MUSIC)\b/, 'title'], [/^(FOES|SIGHT|ALERT|ELITE|GOLEM|FUEL_|ESTONE_|FOE_|BOSS_|GEM_DROPS|~(growth|Golem|Foe))/, 'foes'], [/^(NODE_TYPES|NODE_HP|TOOL_POWER|~NODE_)/, 'nodes'], [/^(BUILDINGS|SHIFT|TOP_LEVEL|DECOR|MANY|~(costOf|BUILDINGS))/, 'town'],
-  [/^(CROPS|PLOT|SEED_BACK|HURRY|~plot)/, 'farm'], [/^(SKILL|CRIT|RAGE_|~(Skill|SKILLS|CRIT))/, 'skills'], [/^(WAIT_FOR|STALLS|~(Market|WANT_TIME))/, 'market'],
+  [/^(HERO|FIGHT|ARMOR_WEAR|WEAPON_STYLE|MAX_LEVEL|XP_CURVE|newSave|~(Hero|Player|xpNeed|collectItem))/, 'hero'], [/^(ITEMS|BAG_SIZE|STACK|MOUNTS|PET_GIFT|~Pet)/, 'items'], [/^(RECIPES|PLUS_|REPAIR_|~plusCost)/, 'craft'],
+  [/^(ROAD|TOWN_PATH|PLENTY|TERRACES|RIVERS|SCENIC|CAMPFIRE)\b/, 'land'], [/^(TITLE|KEEP|CLOUD|ADVENTURE|MUSIC)\b/, 'title'], [/^(FOES|SIGHT|ALERT|ELITE|GOLEM|FUEL_|ESTONE_|FOE_|BOSS_|GEM_DROPS|~(growth|Golem|Foe))/, 'foes'], [/^(NODE_TYPES|NODE_HP|TOOL_POWER|~NODE_)/, 'nodes'], [/^(BUILDINGS|SHIFT|TOP_LEVEL|DECOR|CLEARING|MANY|~(costOf|BUILDINGS))/, 'town'],
+  [/^(HOME|FURNITURE|WALLPAPERS|FLOORS|DYES|newHome)\b/, 'home'], [/^(CROPS|PLOT|SEED_BACK|HURRY|~plot)/, 'farm'], [/^(SKILL|CRIT|RAGE_|~(Skill|SKILLS|CRIT))/, 'skills'], [/^(WAIT_FOR|STALLS|~(Market|WANT_TIME))/, 'market'],
   [/^(SUMMON|SHOP|TICKET_)/, 'shop'], [/^(CHAPTERS|HUB|QUESTS|QUEST_GIFT|TASK_GIFT|CLEAR_GIFT|BEACON|~(expr:CHAPTERS|checkQuests|clearGift|World|QUESTS))/, 'story'], [/^(DAY_LENGTH|GROW_TIME|CROWD|RESCUE)/, 'world'], [/^(ACCOUNT|RENAME|ASK|MENU)\b/, 'account'], [/^(VFX|FX_TONES|FALLS|FALL_HUE|WARP|PORTAL_TONES)\b/, 'vfx'], [/^(BOOK_|WEAPON_WAYS)/, 'book'],
 ];
 const homeOf = (path) => HOME.find(([re]) => re.test(path))?.[1] || 'code';
