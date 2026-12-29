@@ -5,6 +5,7 @@ Game pixel nhìn từ trên xuống, chơi ngay trên trình duyệt: phiêu lư
 - Máy tính: WASD hoặc phím mũi tên để đi, xem đủ phím trong mục Hướng dẫn của game.
 - Điện thoại: cần gạt và các nút hiện sẵn trên màn hình. Thêm trang vào màn hình chính để mở như một ứng dụng.
 - Game tự lưu vài giây một lần, hoặc nhấn U. Thoát giữa chuyến phiêu lưu thì lần sau vào lại đúng chỗ đang đứng.
+- Tạo tài khoản trong game thì tiến trình được giữ trên máy chủ, đăng nhập ở máy nào cũng chơi tiếp được.
 - Chơi hai người: lần sau cả hai bấm "Chơi tiếp cùng" ở menu chính để về lại phòng cũ.
 
 Toàn bộ game nằm trong `index.html` (Canvas và JavaScript thuần, hình vẽ bằng code). Thư mục `quan-ly` là trang dành cho người quản lý, cần tài khoản có quyền. Phông chữ Handjet, giấy phép SIL OFL 1.1.

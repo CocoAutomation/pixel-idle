@@ -5552,11 +5552,16 @@ const ACCOUNT = { max: 8, user: [3, 16], pass: [6, 40], rounds: 150000, tries: 5
 /** Đổi tên nhân vật: free lần đầu không mất tiền, sau đó mỗi lần tốn cost vàng. */
 const RENAME = { free: 1, cost: 200, max: 16 };
 /** Tựa game hiện ở menu chính và trên thẻ trình duyệt. */
-const TITLE = { top: 'SEALBOUND', low: 'PIXEL IDLE', tag: 'Phiêu lưu và xây thành phố', version: '0.6' };
+const TITLE = { top: 'SEALBOUND', low: 'PIXEL IDLE', tag: 'Phiêu lưu và xây thành phố', version: '0.6.1' };
 /** Lưu tiến trình. every: tự lưu sau bấy nhiêu giây; safe: vào lại giữa chuyến phiêu lưu thì mấy giây đầu không trúng đòn; duo: nhớ phòng chơi chung gần nhất trong bấy nhiêu ngày; hope: khách chờ chủ phòng mở lại tối đa bấy nhiêu phút. */
 const KEEP = { every: 8, safe: 3, duo: 30, hope: 10 };
 /** Máy chủ tài khoản. url, key: địa chỉ và khóa công khai, để trống thì tài khoản chỉ nằm trên từng máy; every: số giây giữa hai lần gửi tiến trình lên; wait: chờ máy chủ trả lời tối đa bấy nhiêu giây. */
-const CLOUD = { url: '', key: '', every: 60, wait: 9 };
+const CLOUD = {
+  url: 'https://qcjvjiwwecweydvhcspl.supabase.co',
+  key: 'sb_publishable_ePcDknlVElWAWG4TSTiUdg__w-X76AB',
+  every: 60,
+  wait: 9,
+};
 /** Chữ trên nút đầu tiên của menu. begin: người đã đăng nhập; resume, fresh: khách. restart: 1 thì người đã đăng nhập vẫn thấy nút Chơi mới. */
 const MENU = { begin: 'Bắt đầu phiêu lưu!', resume: 'Chơi tiếp', fresh: 'Chơi mới', restart: 0, full: 1 };
 /** Những việc phải hỏi lại một lần nữa trước khi làm; đổi 1 thành 0 thì việc đó làm ngay khi bấm. */
