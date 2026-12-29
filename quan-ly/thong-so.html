@@ -1038,6 +1038,17 @@ const GROUPS = [
         ],
       },
       {
+        kind: 'switches', title: 'Cầu',
+        paths: { 'ROAD.rail': ['Đi bộ trên cầu không trượt chân xuống nước', 'Áp dụng cho mọi cây cầu ở thị trấn và ngoài phiêu lưu. Muốn xuống nước thì nhảy qua lan can'] },
+      },
+      {
+        kind: 'set', title: 'Lửa trại', note: 'Hình lửa 12 khung lấy từ hiệu ứng campfire của PVFX Foundry.',
+        items: [
+          P('CAMPFIRE.ms', 'Mỗi khung hình hiện trong', { int: true, min: 20, max: 500, unit: 'mili giây', note: 'Nhỏ hơn thì lửa cháy nhanh hơn' }), P('CAMPFIRE.light', 'Bán kính vùng sáng ban đêm', { min: 0, max: 200 }),
+          P('CAMPFIRE.scale', 'Phóng to hình', { min: 1, max: 3, note: 'Nên để số nguyên để điểm ảnh sắc nét' }),
+        ],
+      },
+      {
         kind: 'set', title: 'Độ đông của bản đồ phiêu lưu',
         items: [
           P('PLENTY.foes', 'Nhân số quái mỗi vùng với', { min: 0.2, max: 6 }), P('PLENTY.elites', 'Quái tinh anh mỗi vùng', { int: true, min: 1, max: 12 }),
@@ -1090,16 +1101,32 @@ const GROUPS = [
         ],
       },
       {
+        kind: 'set', title: 'Danh sách phiêu lưu', note: 'Mỗi cuộc phiêu lưu có thị trấn, nhân vật và bản đồ riêng. Chơi đơn và chơi đôi dùng chung một danh sách.',
+        items: [
+          P('ADVENTURE.max', 'Mỗi người tạo tối đa', { int: true, min: 1, max: 3, unit: 'cuộc', note: 'Máy chủ giữ nhiều nhất 3 cuộc cho mỗi người. Giảm số này không làm mất cuộc đang có' }), P('ADVENTURE.name', 'Tên cuộc phiêu lưu dài nhất', { int: true, min: 4, max: 40, unit: 'chữ' }),
+        ],
+      },
+      {
+        kind: 'set', title: 'Nhạc nền thị trấn', note: 'Bản nhạc nằm ở cuối file index.html. Ngoài phiêu lưu vẫn dùng nhạc 8-bit.',
+        items: [
+          P('MUSIC.town', 'Độ lớn', { min: 0, max: 1, note: '0 là quay về nhạc 8-bit cũ ở thị trấn' }), P('MUSIC.fade', 'Nổi lên và nhỏ dần trong', { min: 0, max: 10, unit: 'giây' }),
+        ],
+      },
+      {
+        kind: 'switches', title: 'Khi quay lại thị trấn',
+        paths: { 'MUSIC.again': ['Nghe tiếp chỗ đang dở', 'Bỏ dấu thì mỗi lần về thị trấn nhạc phát lại từ đầu'] },
+      },
+      {
         kind: 'set', title: 'Lưu tiến trình', note: 'Game luôn lưu thêm một lần khi bấm Lưu tiến trình, khi về menu và khi đóng trang.',
         items: [
           P('KEEP.every', 'Tự lưu sau mỗi', { min: 1, unit: 'giây' }), P('KEEP.safe', 'Vào lại giữa chuyến phiêu lưu thì không trúng đòn trong', { unit: 'giây' }),
-          P('KEEP.duo', 'Nhớ phòng chơi cùng bạn trong', { int: true, unit: 'ngày', note: '0 là không hiện nút Chơi tiếp cùng ở menu' }), P('KEEP.hope', 'Khách chờ chủ phòng mở lại tối đa', { min: 1, unit: 'phút' }),
+          P('KEEP.duo', 'Nhớ phòng chơi cùng bạn trong', { int: true, unit: 'ngày', note: '0 là không hiện nút Chơi tiếp cùng trong danh sách chơi đôi' }), P('KEEP.hope', 'Khách chờ chủ phòng mở lại tối đa', { min: 1, unit: 'phút' }),
         ],
       },
       {
         kind: 'set', title: 'Máy chủ tài khoản', note: 'Người chơi, quà tặng, thông báo, sự kiện nằm ở trang quản lý trên web, địa chỉ chơi game thêm /quan-ly/. Ở đó cũng có công cụ thông số này; số đã đổi trên web được dùng thay số trong file, trừ những số đã sửa riêng trong file. Ở đây chỉ chỉnh cách game nói chuyện với máy chủ.',
         items: [
-          P('CLOUD.every', 'Gửi tiến trình lên sau mỗi', { min: 20, unit: 'giây', note: 'Nhỏ quá thì tốn dung lượng miễn phí của máy chủ. Máy chủ nhận tối đa 60 lần lưu trong 10 phút của mỗi người' }), P('CLOUD.wait', 'Chờ máy chủ trả lời tối đa', { min: 2, unit: 'giây' }),
+          P('CLOUD.every', 'Gửi tiến trình lên sau mỗi', { min: 20, unit: 'giây', note: 'Nhỏ quá thì tốn dung lượng miễn phí của máy chủ. Máy chủ nhận tối đa 90 lần lưu trong 10 phút của mỗi người' }), P('CLOUD.wait', 'Chờ máy chủ trả lời tối đa', { min: 2, unit: 'giây' }),
           P('CLOUD.url', 'Địa chỉ máy chủ', { text: true, note: 'Để trống thì tài khoản chỉ nằm trên từng máy' }), P('CLOUD.key', 'Khóa công khai', { text: true, note: 'Chỉ dán khóa publishable hoặc anon, không bao giờ dán khóa secret' }),
         ],
       },
@@ -1120,20 +1147,19 @@ const GROUPS = [
         ],
       },
       {
-        kind: 'set', title: 'Đổi tên nhân vật',
+        kind: 'set', title: 'Đổi tên nhân vật', note: 'Chỉ đổi được trong game, bằng cách bấm vào chân dung. Tên tài khoản cố định.',
         items: [
           P('RENAME.free', 'Số lần đổi miễn phí', { int: true }), P('RENAME.cost', 'Giá mỗi lần sau đó', { int: true, unit: 'vàng' }),
           P('RENAME.max', 'Tên dài nhất', { int: true, min: 1, unit: 'chữ' }),
         ],
       },
       {
-        kind: 'set', title: 'Menu chính', note: 'Chữ trên nút đầu tiên khi mở game.',
-        items: [P('MENU.begin', 'Người đã đăng nhập', { text: true }), P('MENU.resume', 'Khách đang chơi dở', { text: true }), P('MENU.fresh', 'Khách mới, và nút chơi lại từ đầu', { text: true })],
+        kind: 'set', title: 'Menu chính', note: 'Chữ trên hai nút chọn chế độ chơi.',
+        items: [P('MENU.solo', 'Nút chơi một mình', { text: true }), P('MENU.duo', 'Nút chơi hai người', { text: true })],
       },
       {
         kind: 'switches', title: 'Bật tắt ở menu và tài khoản',
         paths: {
-          'MENU.restart': ['Vẫn hiện nút Chơi mới cho người đã đăng nhập', 'Chơi mới xóa tiến trình của tài khoản đó, có hỏi lại trước'],
           'MENU.full': ['Hiện nút Toàn màn hình ở menu và lúc tạm dừng', 'Chỉ hiện trên trình duyệt cho phép; iPhone không hỗ trợ thì tự ẩn'],
           'ACCOUNT.reveal': ['Cho xem lại mã khôi phục bằng mật khẩu', 'Nằm ở trang Tài khoản trong game'],
         },
@@ -1848,9 +1874,9 @@ const PARTS = {
       h(
         'table',
         { className: 'mini' },
-        h('tr', {}, ['Tài khoản', 'Tên nhân vật', 'Cấp', 'Vàng', 'Gem', 'Số lần đổi tên', 'Ngày tạo', 'Chơi lần cuối'].map((t) => h('th', {}, t))),
-        list.map(({ user, made, save: s }) =>
-          h('tr', {}, [user || 'Khách, chưa có tài khoản', s?.name || 'Lữ khách', s ? big(s.lv) : 'chưa chơi', s ? big(s.res.gold) : '', s ? big(s.res.gems) : '', s ? big(s.renamed || 0) : '', made ? day(made) : '', s?.time ? day(s.time) : ''].map((v) => h('td', {}, v))),
+        h('tr', {}, ['Tài khoản', 'Cuộc phiêu lưu', 'Tên nhân vật', 'Cấp', 'Vàng', 'Gem', 'Số lần đổi tên', 'Ngày tạo', 'Chơi lần cuối'].map((t) => h('th', {}, t))),
+        list.map(({ user, made, title, save: s }) =>
+          h('tr', {}, [user || 'Khách, chưa có tài khoản', title || '', s?.name || 'Lữ khách', s ? big(s.lv) : 'chưa chơi', s ? big(s.res.gold) : '', s ? big(s.res.gems) : '', s ? big(s.renamed || 0) : '', made ? day(made) : '', s?.time ? day(s.time) : ''].map((v) => h('td', {}, v))),
         ),
       ),
     );
@@ -2246,7 +2272,7 @@ function go(view, keep = false) {
 /** Nhóm chứa một địa chỉ, để đếm số thay đổi ở cột trái. */
 const HOME = [
   [/^(HERO|WEAPON_STYLE|MAX_LEVEL|XP_CURVE|newSave|~(Hero|Player|xpNeed|collectItem))/, 'hero'], [/^(ITEMS|BAG_SIZE|STACK|MOUNTS|PET_GIFT|~Pet)/, 'items'], [/^(RECIPES|PLUS_|REPAIR_|~plusCost)/, 'craft'],
-  [/^(ROAD|PLENTY|TERRACES|RIVERS|SCENIC)\b/, 'land'], [/^(FOES|SIGHT|ALERT|ELITE|GOLEM|FUEL_|ESTONE_|FOE_|BOSS_|GEM_DROPS|~(growth|Golem|Foe))/, 'foes'], [/^(NODE_TYPES|NODE_HP|TOOL_POWER|~NODE_)/, 'nodes'], [/^(BUILDINGS|SHIFT|TOP_LEVEL|DECOR|MANY|~(costOf|BUILDINGS))/, 'town'],
+  [/^(ROAD|PLENTY|TERRACES|RIVERS|SCENIC|CAMPFIRE)\b/, 'land'], [/^(TITLE|KEEP|CLOUD|ADVENTURE|MUSIC)\b/, 'title'], [/^(FOES|SIGHT|ALERT|ELITE|GOLEM|FUEL_|ESTONE_|FOE_|BOSS_|GEM_DROPS|~(growth|Golem|Foe))/, 'foes'], [/^(NODE_TYPES|NODE_HP|TOOL_POWER|~NODE_)/, 'nodes'], [/^(BUILDINGS|SHIFT|TOP_LEVEL|DECOR|MANY|~(costOf|BUILDINGS))/, 'town'],
   [/^(CROPS|PLOT|SEED_BACK|HURRY|~plot)/, 'farm'], [/^(SKILL|CRIT|RAGE_|~(Skill|SKILLS|CRIT))/, 'skills'], [/^(WAIT_FOR|STALLS|~(Market|WANT_TIME))/, 'market'],
   [/^(SUMMON|SHOP|TICKET_)/, 'shop'], [/^(CHAPTERS|HUB|QUESTS|QUEST_GIFT|TASK_GIFT|CLEAR_GIFT|BEACON|~(expr:CHAPTERS|checkQuests|clearGift|World|QUESTS))/, 'story'], [/^(DAY_LENGTH|GROW_TIME|CROWD|RESCUE)/, 'world'], [/^(ACCOUNT|RENAME|ASK|MENU)\b/, 'account'], [/^(VFX|FX_TONES|FALLS|FALL_HUE|WARP|PORTAL_TONES)\b/, 'vfx'], [/^(BOOK_|WEAPON_WAYS)/, 'book'],
 ];
@@ -2481,9 +2507,9 @@ function savedGames() {
       return null;
     }
   };
-  const guest = read(SAVE),
-    list = read(SAVE + '-acc');
-  return [...(guest?.buildings ? [{ save: guest }] : []), ...(Array.isArray(list) ? list : []).map((a) => ({ user: a.user, made: a.made, save: read(`${SAVE}@${a.id}`) }))];
+  const list = read(SAVE + '-acc'),
+    trips = (base) => [1, 2, 3].map((n) => ({ title: `Phiêu lưu ${n}`, save: read(base + (n > 1 ? `#${n}` : '')) })).filter((t) => t.save?.buildings).map((t) => ({ save: t.save, title: t.save.title || t.title }));
+  return [...trips(SAVE), ...(Array.isArray(list) ? list : []).flatMap((a) => (trips(`${SAVE}@${a.id}`).length ? trips(`${SAVE}@${a.id}`) : [{ save: null }]).map((t) => ({ user: a.user, made: a.made, ...t })))];
 }
 const day = (t) => new Date(t).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
 function openPlay() {
@@ -2521,7 +2547,7 @@ function openPlay() {
       {},
       h('b', {}, 'Chơi thử'),
       h('span', { className: 'faint' }, 'Không đụng tới bản lưu thật'),
-      saves.map((g) => h('button', { type: 'button', onclick: () => start(JSON.stringify(g.save)) }, saves.length > 1 || g.user ? `Bản sao của ${g.user || 'khách'}` : 'Mở bằng bản sao màn đang chơi')),
+      saves.map((g) => h('button', { type: 'button', onclick: () => start(JSON.stringify(g.save)) }, saves.length > 1 || g.user ? `Bản sao "${g.title}" của ${g.user || 'khách'}` : 'Mở bằng bản sao màn đang chơi')),
       h('span', { className: 'grow' }),
       h('label', {}, 'Cấp', lv), h('label', {}, 'Vàng', gold), h('label', {}, 'Gem', gems),
       h('button', { type: 'button', onclick: () => send({ lv: val(lv), gold: val(gold), gems: val(gems) }) }, 'Đặt'),
