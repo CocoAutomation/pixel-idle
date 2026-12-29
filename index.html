@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2b1c1f">
-<title>Pixel Idle: Phiêu lưu và xây thành phố</title>
+<title>Sealbound Pixel Idle: Phiêu lưu và xây thành phố</title>
 <meta name="description" content="Game pixel nhìn từ trên xuống: phiêu lưu qua sáu vùng đất, hạ Boss, trồng trọt và xây thị trấn của riêng bạn. Chơi ngay trên trình duyệt, một mình hoặc cùng một người bạn.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Pixel Idle">
+<meta name="apple-mobile-web-app-title" content="Sealbound">
 <link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACXElEQVR4AcyTPWsUURSGDyOiKMGYQhS0cReCEESUFGnsAiFoQPEvaMBCsXM7S7GxsIloYWEZLNRCkIAEYRuDUdJp0ohKEBEJCiFFkmfgHc7enZuZWXY3WfLsuef7vZdscvnVj83dJLFd/uxdAS8vnTBPrx6q7QW0NFxIPIx1w28T0I2hmoFooVho2wRMvf5pMcJm+Su3rpogpvPI6THclJiQNgFpdR+/kvOnDllZdDMsPVgYOnvDROjzCnDv018D+jylXmD2yoSBlmC9f2HsYvZm5DLHHah3bnYsJSCr7sGhUADKuRWwn9vC+PRzwwLxGPQJZoGvjQqgEGhWQ7hsoTlvQjVVbYuAwX03q/Z3XK9dyejx/YYD75q/s7OfzM2BmG6Mxa8Crwm8rHYlX35dNxxgGPbp1Er2syImOlmq3jzLroSvvGS/Yi3/A7Gl3BxieR9f+7Ps3cJzKQF+Cgtg/sGQD7ecyQmfoA98rLIA39yNc1QASsEvwf/4ZNSAuL8lOVCOPBADznnkCqg3jtjGt7kU38zwkYn7Bn4YQsgBcfLAeeBozYA5msl8cpArgES/iApAJaD68fR/g05E0QfMYR74OcngsYO2E7b9OVM7abD29uu2V/6PevqArrw90RegoVecqx02YH6ugA93Vk3MDR+w1dsPUwbG67b05m4KzTFUQ716qdXMxeV/BsQyAShSwdLijAmKhIZVsep9MdswwR7FMwFSpES/bCYgtnDh+7qJsEbxMjbslV8oYPL9jE1+bqaoSTbNkQ8YfnTNRP1Zw0A9oS0UEDZU9YvqtwAAAP//HoaORgAAAAZJREFUAwD+DNHzZVakZgAAAABJRU5ErkJggg==">
 <style>
 /* Font Handjet (The Handjet Project Authors, giấy phép SIL OFL 1.1), nhúng sẵn để chơi không cần mạng.
@@ -1183,7 +1183,7 @@ body.paneled #levelup {
   color: var(--gold);
 }
 .panel h1 {
-  font-size: 104px;
+  font-size: calc(84px * var(--fit, 1));
   line-height: 0.8;
   color: var(--gold);
   text-shadow:
@@ -1202,6 +1202,9 @@ body.paneled #levelup {
 }
 .panel h1 span + span {
   color: #8ff5e8;
+  font-size: 0.68em;
+  line-height: 1;
+  margin-top: 0.06em;
 }
 .tag {
   font-size: 27px;
@@ -1829,6 +1832,55 @@ dd.up {
 .person small {
   font-size: 17px;
   color: var(--muted);
+}
+.saver {
+  display: grid;
+  gap: 5px;
+}
+.saved {
+  font-size: 18px;
+  color: var(--muted);
+  text-align: center;
+  line-height: 1.1;
+}
+.strip .sync {
+  color: #8ff5e8 !important;
+}
+.panel.menu :is(.tag, .btn.small) {
+  white-space: nowrap;
+}
+.panel.menu .btn.small {
+  padding-inline: 6px;
+}
+.tag small {
+  margin-left: 10px;
+  font-size: 18px;
+  color: var(--gold);
+}
+.bulletin {
+  background: rgb(28 16 20 / 0.78);
+  border-left: 5px solid #8ff5e8;
+  padding: 9px 13px 11px;
+  display: grid;
+  gap: 5px;
+  color: #fff;
+  font-size: 20px;
+}
+.bulletin.shut {
+  border-color: var(--red);
+}
+.bulletin p {
+  overflow-wrap: anywhere;
+}
+.parcel {
+  display: grid;
+  gap: 7px;
+  background: #fff8e4;
+  box-shadow: inset 0 0 0 3px var(--wood-3);
+  padding: 11px 13px 13px;
+}
+.side {
+  align-content: start;
 }
 .links {
   display: flex;
@@ -2775,16 +2827,19 @@ input[type='range']::-moz-range-thumb {
   color: var(--muted);
 }
 /* Từ điển: mục lục, danh sách, trang chi tiết */
-[data-mode='city'] #btn-pause {
+#btn-pause {
+  grid-column: span 2;
+}
+[data-mode='level'] #btn-pause {
   grid-column: 1 / -1;
+  min-height: 36px;
+  padding: 2px 2px 5px;
   grid-auto-flow: column;
   justify-content: center;
   align-items: center;
   gap: 8px;
-  min-height: 36px;
-  padding: 2px 2px 5px;
 }
-[data-mode='city'] #btn-pause img {
+[data-mode='level'] #btn-pause img {
   height: 17px;
 }
 .panel.wiki {
@@ -2861,7 +2916,7 @@ input[type='range']::-moz-range-thumb {
   color: #fff3d8;
   padding: 8px;
 }
-.entry {
+.wiki .entry {
   border: 0;
   background: #ecd19a;
   padding: 8px 4px 9px;
@@ -2875,14 +2930,14 @@ input[type='range']::-moz-range-thumb {
   text-align: center;
   box-shadow: inset 0 0 0 3px var(--wood-3);
 }
-.entry .pic {
+.wiki .entry .pic {
   height: 48px;
   display: grid;
   place-items: center;
   background: none;
   box-shadow: none;
 }
-.entry.on {
+.wiki .entry.on {
   background: #fff3cf;
   box-shadow:
     inset 0 0 0 3px var(--gold),
@@ -3034,11 +3089,14 @@ button.leaf:hover {
   }
 }
 @media (max-height: 520px) {
-  [data-mode='city'] #tools {
+  [data-mode] #tools {
     grid-template-columns: repeat(4, 62px);
   }
   [data-mode='city'] #btn-pause {
     grid-column: auto;
+  }
+  [data-mode='level'] #btn-pause {
+    grid-column: span 2;
     grid-auto-flow: row;
     min-height: 46px;
   }
@@ -3637,13 +3695,15 @@ body[data-panel='bag'] #hotbar button {
   pointer-events: none;
 }
 #boot b {
-  font-size: clamp(52px, 13vmin, 104px);
-  line-height: 0.8;
+  font-size: clamp(50px, 12vmin, 92px);
+  line-height: 0.86;
   color: var(--gold);
   text-shadow: 0 5px #d9822b;
 }
 #boot b i {
+  display: block;
   font-style: normal;
+  font-size: 0.68em;
   color: #8ff5e8;
   text-shadow: 0 5px #2f8f96;
 }
@@ -3934,7 +3994,7 @@ body[data-panel='bag'] #hotbar button {
     gap: 11px;
   }
   .panel h1 {
-    font-size: 72px;
+    font-size: calc(64px * var(--fit, 1));
   }
   .panel h2 {
     font-size: 29px;
@@ -4121,7 +4181,7 @@ body[data-panel='bag'] #hotbar button {
     padding-block: 12px;
   }
   .panel.menu h1 {
-    font-size: 84px;
+    font-size: calc(72px * var(--fit, 1));
   }
   .panel.menu .tag {
     margin: 6px 0 0;
@@ -4147,7 +4207,7 @@ body[data-panel='bag'] #hotbar button {
   }
   .panel.menu > h1 {
     grid-row: 1 / span 2;
-    font-size: 68px;
+    font-size: calc(58px * var(--fit, 1));
   }
   .panel.menu > h1 span {
     display: block;
@@ -4160,6 +4220,12 @@ body[data-panel='bag'] #hotbar button {
   .panel.menu > .tag {
     grid-row: 3;
     margin: 0;
+  }
+  .bulletin {
+    font-size: 17px;
+    padding: 5px 11px 7px;
+    gap: 2px;
+    line-height: 1.05;
   }
 }
 @media (max-height: 520px) {
@@ -4512,6 +4578,7 @@ body[data-panel='bag'] #hotbar button {
         <button class="tool" id="btn-craft" data-icon="anvil" title="Chế tác (C)"><span>Chế tác</span><kbd>C</kbd></button>
         <button class="tool" id="btn-bag" data-icon="bag" title="Balo và trang bị (I)"><span>Balo</span><kbd>I</kbd></button>
         <button class="tool" id="btn-wiki" data-icon="book" title="Từ điển (G)"><span>Từ điển</span><kbd>G</kbd></button>
+        <button class="tool" id="btn-save" data-icon="disk" title="Lưu tiến trình (U)"><span>Lưu</span><kbd>U</kbd></button>
         <button class="tool" id="btn-pause" data-icon="pause" title="Tạm dừng (P)"><span>Dừng</span><kbd>P</kbd></button>
       </div>
     </div>
@@ -4551,12 +4618,12 @@ body[data-panel='bag'] #hotbar button {
 <div id="ask" hidden></div>
 <div id="toasts" role="status"></div>
 <div id="veil"></div>
-<div id="boot" role="status"><b>PIXEL <i>IDLE</i></b><div><i></i></div><span>Đang mở game...</span></div>
+<div id="boot" role="status"><b>SEALBOUND <i>PIXEL IDLE</i></b><div><i></i></div><span>Đang mở game...</span></div>
 
 <script>
 'use strict';
 /* =====================================================================
-   PIXEL IDLE - Phiêu lưu và xây thành phố
+   SEALBOUND PIXEL IDLE - Phiêu lưu và xây thành phố
    HTML5 Canvas + JavaScript thuần, không dùng thư viện ngoài.
 
    MỤC LỤC
@@ -5484,6 +5551,12 @@ const BUYERS = [
 const ACCOUNT = { max: 8, user: [3, 16], pass: [6, 40], rounds: 150000, tries: 5, wait: 30, reveal: 1 }; // sai quá tries lần thì chờ wait giây
 /** Đổi tên nhân vật: free lần đầu không mất tiền, sau đó mỗi lần tốn cost vàng. */
 const RENAME = { free: 1, cost: 200, max: 16 };
+/** Tựa game hiện ở menu chính và trên thẻ trình duyệt. */
+const TITLE = { top: 'SEALBOUND', low: 'PIXEL IDLE', tag: 'Phiêu lưu và xây thành phố', version: '0.6' };
+/** Lưu tiến trình. every: tự lưu sau bấy nhiêu giây; safe: vào lại giữa chuyến phiêu lưu thì mấy giây đầu không trúng đòn; duo: nhớ phòng chơi chung gần nhất trong bấy nhiêu ngày; hope: khách chờ chủ phòng mở lại tối đa bấy nhiêu phút. */
+const KEEP = { every: 8, safe: 3, duo: 30, hope: 10 };
+/** Máy chủ tài khoản. url, key: địa chỉ và khóa công khai, để trống thì tài khoản chỉ nằm trên từng máy; every: số giây giữa hai lần gửi tiến trình lên; wait: chờ máy chủ trả lời tối đa bấy nhiêu giây. */
+const CLOUD = { url: '', key: '', every: 60, wait: 9 };
 /** Chữ trên nút đầu tiên của menu. begin: người đã đăng nhập; resume, fresh: khách. restart: 1 thì người đã đăng nhập vẫn thấy nút Chơi mới. */
 const MENU = { begin: 'Bắt đầu phiêu lưu!', resume: 'Chơi tiếp', fresh: 'Chơi mới', restart: 0, full: 1 };
 /** Những việc phải hỏi lại một lần nữa trước khi làm; đổi 1 thành 0 thì việc đó làm ngay khi bấm. */
@@ -6859,6 +6932,21 @@ function buildItems() {
   I.pen = map(
     ['......pp..', '.....pkkp.', '....pyykp.', '...pyyyp..', '..pyyyp...', '.pwyyp....', '.pwwp.....', '.ppp......'],
     { p: INK, k: '#e88a9a', y: '#f7c531', w: '#ffe9c4' },
+  );
+  I.disk = map(
+    [
+      'pppppppppp',
+      'pbwwwwwbbp',
+      'pbwwpwwbbp',
+      'pbwwpwwbbp',
+      'pbbbbbbbbp',
+      'pbllllllbp',
+      'pblcccclbp',
+      'pbllllllbp',
+      'pblcccclbp',
+      'pppppppppp',
+    ],
+    { p: INK, b: '#4a7fc4', w: '#dfe9f2', l: '#fff6df', c: '#b9a183' },
   );
   I.pause = map(['www..www', 'www..www', 'www..www', 'www..www', 'www..www', 'www..www', 'www..www', 'www..www'], {
     w: '#fff6df',
@@ -15552,6 +15640,7 @@ const KEYS = {
   Digit8: 'slot8',
   Digit9: 'ride',
   KeyG: 'wiki',
+  KeyU: 'save',
 };
 
 const Input = {
@@ -15639,7 +15728,8 @@ const Input = {
       if (document.hidden) {
         this.clear();
         Game.autoPause();
-        saveGame();
+        if (UI.mode !== 'menu') saveGame();
+        Cloud.push();
       }
     });
 
@@ -18295,6 +18385,7 @@ const Hero = {
     const pl = Game.scene.stage.player;
     if (!pl || S.lv >= MAX_LEVEL) return;
     if (this.pet() === 'pet_owl') n = Math.round(n * 1.2);
+    n = Math.round(n * Cloud.boost);
     S.xp += n;
     pl.xpPop = (pl.xpPop || 0) + n;
     while (S.lv < MAX_LEVEL && S.xp >= xpNeed(S.lv)) {
@@ -19909,6 +20000,9 @@ const newSave = () => ({
   did: [],
   clock: 10, // quest: mọi việc trước số này đã xong; did: việc xong sớm hơn thứ tự
   time: Date.now(),
+  saved: 0,
+  spot: null,
+  duo: null, // lúc ghi gần nhất; chỗ đang đứng giữa chuyến phiêu lưu; phòng chơi chung gần nhất {room, role, name, at}
   name: '',
   renamed: 0, // tên nhân vật; số lần đã đổi tên
 });
@@ -19934,13 +20028,21 @@ function keepSettings() {
 }
 const today = () => new Date().toLocaleDateString('sv'); // ngày theo giờ của máy, dạng 2026-01-31
 
+/** Ghi tiến trình vào trình duyệt; trả về false nếu không ghi được. Đang phiêu lưu thì nhớ luôn chỗ đang đứng để lần sau vào lại đúng đó. */
 function saveGame() {
-  if (!S || Coop.twin) return; // hai cửa sổ trên cùng một máy: chỉ cửa sổ tạo phòng được lưu
+  if (!S || Coop.twin || Seat.shut) return false; // hai cửa sổ cùng dùng một bản lưu: chỉ cửa sổ mở trước được ghi
+  const { scene } = Game;
+  if (scene instanceof World) S.spot = scene.spot();
+  else if (scene && !scene.demo) S.spot = null;
+  if (!Cloud.halted) S.saved = Date.now();
   try {
     localStorage.setItem(Account.key(), JSON.stringify(Coop.own ? { ...S, world: Coop.own } : S));
+    Saved.at = Date.now();
+    Saved.ok = true;
   } catch {
-    /* trình duyệt chặn lưu trữ: vẫn chơi được, chỉ không lưu */
-  }
+    Saved.ok = false;
+  } // trình duyệt chặn lưu trữ: vẫn chơi được, chỉ không lưu
+  return Saved.ok;
 }
 const readKey = (key) => JSON.parse(localStorage.getItem(key) || 'null');
 function readSettings() {
@@ -20041,7 +20143,7 @@ function loadSave() {
         equip: { ...base.equip, ...data.equip },
         world: { ...base.world, ...data.world },
       };
-    if (Account.now || localStorage.getItem(SAVE_KEY) !== null) return null; // chỉ khách chưa từng lưu mới tìm bản cũ hơn
+    if (Account.now || Seat.slot || localStorage.getItem(SAVE_KEY) !== null) return null; // chỉ khách chưa từng lưu mới tìm bản cũ hơn
     const older = upgradeSave(read(OLD_KEYS[0]) || giftFirstSave(read(OLD_KEYS[1])));
     return older && modernize(older);
   } catch {
@@ -21513,6 +21615,7 @@ class City {
     if (Input.take('craft')) UI.openCraft();
     if (Input.take('wiki')) UI.openWiki();
     if (Input.take('sheet')) UI.openStats();
+    if (Input.take('save')) Game.keep();
     if (Input.take('pause')) UI.openPause();
     if (UI.tray && dist(pl.x, pl.y, UI.tray.x * TILE, UI.tray.y * TILE) > 320) UI.closeTray();
     UI.prompt(UI.tray || UI.bubble ? null : this.near?.name || null);
@@ -22057,14 +22160,14 @@ const Sha = {
 };
 
 /**
- * Mỗi người chơi một tài khoản, mỗi tài khoản một bản lưu riêng trong trình duyệt của máy này.
- * Mật khẩu không bao giờ được cất lại: chỉ giữ chuỗi băm kèm muối. Mã khôi phục được khóa bằng chính mật khẩu nên phải có mật khẩu mới xem lại được. Không có máy chủ, nên muốn sang máy khác thì lưu ra file.
+ * Mỗi người chơi một tài khoản, mỗi tài khoản một bản lưu riêng trong trình duyệt của máy này, và một bản sao trên máy chủ nếu game có nối máy chủ (xem Cloud).
+ * Mật khẩu không bao giờ được cất lại: chỉ giữ chuỗi băm kèm muối. Mã khôi phục được khóa bằng chính mật khẩu nên phải có mật khẩu mới xem lại được. Không nối máy chủ thì muốn sang máy khác phải lưu ra file.
  */
 const Account = {
   list: [],
   now: null, // now: mã tài khoản đang chơi, null là khách
   key(id = this.now) {
-    return id ? `${SAVE_KEY}@${id}` : SAVE_KEY;
+    return id ? `${SAVE_KEY}@${id}` : SAVE_KEY + Seat.slot;
   },
   get me() {
     return this.list.find((a) => a.id === this.now) || null;
@@ -22087,6 +22190,7 @@ const Account = {
   },
   /** Mở game: vào lại tài khoản của thẻ này, không có thì tài khoản đã chọn "nhớ đăng nhập". */
   start() {
+    Seat.init();
     this.read();
     let id = null;
     try {
@@ -22107,18 +22211,28 @@ const Account = {
       /* trình duyệt chặn lưu trữ */
     }
   },
+  /** Sửa vài trường của một tài khoản rồi ghi lại ngay. */
+  patch(id, fields) {
+    const a = this.read().find((k) => k.id === id);
+    if (a) Object.assign(a, fields);
+    return this.keep();
+  },
+  /** Bản lưu đang nằm trong trình duyệt của một tài khoản. */
+  saved(id) {
+    try {
+      return JSON.parse(localStorage.getItem(this.key(id)) || 'null');
+    } catch {
+      return null;
+    }
+  },
   find(user) {
     const name = String(user).trim().toLowerCase();
     return this.read().find((a) => a.user.toLowerCase() === name) || null;
   },
   /** Tên và cấp nhân vật trong bản lưu của một tài khoản, để hiện ở màn đăng nhập. */
   peek(id) {
-    try {
-      const s = JSON.parse(localStorage.getItem(this.key(id)) || 'null');
-      return s && { name: s.name || 'Lữ khách', lv: s.lv };
-    } catch {
-      return null;
-    }
+    const s = this.saved(id);
+    return s && { name: s.name || 'Lữ khách', lv: s.lv };
   },
 
   async hash(pass, salt, rounds) {
@@ -22213,108 +22327,293 @@ const Account = {
       (this.find(user) ? 'Tên đăng nhập này đã có trên máy.' : '') ||
       (this.list.length >= ACCOUNT.max ? `Mỗi máy giữ tối đa ${ACCOUNT.max} tài khoản.` : '');
     if (bad) return { bad };
-    const code = this.newCode(),
+    const guest = carry && S,
+      code = this.newCode(),
+      id = this.newId(),
       acc = {
-        id: toHex(crypto.getRandomValues(new Uint8Array(6))),
+        id,
         user,
         made: Date.now(),
         pass: await this.lock(pass),
         code: await this.lock(code),
         seal: await this.seal(code, pass),
       };
+    let token = null;
+    if (guest) {
+      if (UI.mode !== 'menu') saveGame();
+      S.name ||= cleanName(user);
+    }
+    if (Cloud.on) {
+      let r;
+      try {
+        r = await Cloud.call('signup', {
+          p_user: user,
+          p_pass: pass.normalize('NFC'),
+          p_code: code,
+          p_seal: acc.seal,
+          p_save: guest ? this.saved(null) : null,
+          p_mark: id,
+        });
+      } catch {
+        return { bad: 'Không tới được máy chủ, hãy kiểm tra mạng rồi thử lại.' };
+      }
+      if (r.bad) return r;
+      token = r.token;
+      Object.assign(acc, { cloud: 1, mark: id, rev: r.rev, sent: 0, stay: remember ? 1 : 0 });
+    }
     this.read().push(acc);
     if (!this.keep()) {
       this.list.pop();
       return { bad: 'Trình duyệt đang chặn lưu trữ nên không tạo được tài khoản.' };
     }
-    const guest = carry && S;
-    if (guest && UI.mode !== 'menu') saveGame();
-    this.enter(acc.id, remember);
+    const old = this.key(null);
+    await Seat.hold(this.key(id));
+    this.enter(id, remember);
+    if (token) Cloud.keepToken(id, token, remember);
     if (!guest) S = null;
     else {
-      S.name ||= cleanName(user);
       saveGame();
       try {
-        localStorage.setItem(SAVE_KEY, 'null');
+        localStorage.setItem(old, 'null');
       } catch {
         /* không xóa được thì khách vẫn giữ bản cũ */
       }
+      Cloud.push();
     }
     return { code };
   },
+  newId: () => toHex(crypto.getRandomValues(new Uint8Array(6))),
+  /** Vào một tài khoản có sẵn trên máy này. Trả về câu báo lỗi, rỗng là xong. */
+  async into(id, remember) {
+    if (!(await Seat.hold(this.key(id)))) return 'Tài khoản này đang mở ở một cửa sổ khác trên máy này.';
+    this.enter(id, remember);
+    S = readSave();
+    return '';
+  },
+  /** Đăng nhập: hỏi máy chủ trước; máy chủ chưa biết tài khoản (tạo từ bản cũ) thì đưa nó lên; mất mạng thì vào bản trên máy này. */
   async login(user, pass, remember) {
-    const acc = this.find(user);
-    if (!acc) return this.badUser(user.trim()) || 'Máy này chưa có tài khoản đó. Hãy tạo mới, hoặc nhập file sao lưu.';
-    const bad = await this.check(acc, pass);
-    if (!bad) {
-      this.enter(acc.id, remember);
-      S = readSave();
+    const acc = this.find(user),
+      name = user.trim(),
+      odd = this.badUser(name);
+    if (odd) return odd;
+    if (!pass) return 'Hãy nhập mật khẩu.';
+    const mark = acc?.mark || acc?.id || this.newId();
+    if (Cloud.on) {
+      let r = null;
+      try {
+        r = await Cloud.call('login', { p_user: name, p_pass: pass.normalize('NFC'), p_mark: mark });
+      } catch {
+        if (!acc) return 'Không tới được máy chủ, hãy kiểm tra mạng rồi thử lại.';
+      }
+      if (r && !r.bad) return this.admit(r, pass, remember, mark);
+      if (r?.why === 'missing' && acc) return (await this.check(acc, pass)) || this.lift(acc, pass, remember);
+      if (r && (!acc || acc.cloud)) return r.bad;
+    } else if (!acc) return 'Máy này chưa có tài khoản đó. Hãy tạo mới, hoặc nhập file sao lưu.';
+    const bad = (await this.check(acc, pass)) || (await this.into(acc.id, remember));
+    if (!bad && Cloud.on) {
+      if (acc.cloud) Cloud.set(Cloud.token(acc.id) ? 'offline' : 'login');
+      else UI.toast('Tên này đã có người khác dùng trên máy chủ, tiến trình của bạn chỉ nằm trên máy này', 'red');
     }
     return bad;
   },
-  /** Rời tài khoản, quay về làm khách. */
-  logout() {
+  /** Máy chủ đã nhận đăng nhập: ghi tài khoản vào máy này rồi chọn tiến trình mới hơn. */
+  async admit(r, pass, remember, mark) {
+    let acc = this.find(r.user);
+    const code = r.seal ? await this.unseal(r.seal, pass) : this.newCode();
+    if (!acc && this.list.length >= ACCOUNT.max)
+      return `Mỗi máy giữ tối đa ${ACCOUNT.max} tài khoản. Hãy đăng nhập một tài khoản cũ rồi gỡ nó khỏi máy.`;
+    const id = acc?.id || mark,
+      next = {
+        id,
+        user: r.user,
+        made: r.made,
+        cloud: 1,
+        mark,
+        stay: remember ? 1 : 0,
+        pass: await this.lock(pass),
+        code: await this.lock(code),
+        seal: r.seal || undefined,
+      };
+    if (!(await Seat.hold(this.key(id)))) return 'Tài khoản này đang mở ở một cửa sổ khác trên máy này.';
+    acc = this.read().find((a) => a.id === id);
+    if (acc) Object.assign(acc, next);
+    else this.list.push({ sent: 0, ...next });
+    if (!this.keep()) return 'Trình duyệt đang chặn lưu trữ nên không đăng nhập được.';
+    this.enter(id, remember);
+    Cloud.keepToken(id, r.token, remember);
+    Cloud.clash = null;
+    Cloud.state = '';
+    S = readSave();
+    Cloud.hear(r);
+    await Cloud.settle(id, r);
+    return '';
+  },
+  /** Đưa một tài khoản đang chỉ nằm trên máy này lên máy chủ, kèm tiến trình của nó. */
+  async lift(acc, pass, remember) {
+    const code = acc.seal ? await this.unseal(acc.seal, pass) : this.newCode(),
+      seal = acc.seal || (await this.seal(code, pass)),
+      save = this.saved(acc.id),
+      full = save?.buildings ? save : null;
+    let r;
+    try {
+      r = await Cloud.call('signup', {
+        p_user: acc.user,
+        p_pass: pass.normalize('NFC'),
+        p_code: code,
+        p_seal: seal,
+        p_save: full,
+        p_mark: acc.id,
+      });
+    } catch {
+      r = { bad: 'Không tới được máy chủ, hãy kiểm tra mạng rồi thử lại.' };
+    }
+    if (r.bad) return r.bad;
+    const bad = await this.into(acc.id, remember);
+    if (bad) return bad;
+    this.patch(acc.id, {
+      cloud: 1,
+      mark: acc.id,
+      rev: r.rev,
+      sent: stamp(full),
+      stay: remember ? 1 : 0,
+      seal,
+      ...(!acc.seal && { code: await this.lock(code) }),
+    });
+    Cloud.keepToken(acc.id, r.token, remember);
+    Cloud.good();
+    UI.toast('Tài khoản đã lên máy chủ, giờ đăng nhập được ở mọi máy', 'gold');
+    return '';
+  },
+  /** Rời tài khoản, quay về làm khách. Không chọn "nhớ đăng nhập" thì dọn luôn bản sao trên máy này, miễn là máy chủ đã giữ đủ. */
+  async logout() {
+    const { me } = this,
+      token = me && Cloud.token(me.id),
+      safe = Cloud.acc && !Cloud.clash && (await Cloud.push());
+    Cloud.keepToken(me?.id, null);
+    if (token) Cloud.call('logout', { p_token: token }).catch(() => {});
+    if (safe && !me.stay) {
+      this.list = this.read().filter((a) => a.id !== me.id);
+      this.keep();
+      try {
+        localStorage.removeItem(this.key(me.id));
+      } catch {
+        /* trình duyệt chặn lưu trữ */
+      }
+    }
+    await this.asGuest();
+  },
+  async asGuest() {
     this.enter(null, false);
+    Object.assign(Cloud, { state: '', clash: null, gifts: [], admin: false });
+    await Seat.guest();
     S = readSave();
   },
   async change(old, pass, again) {
-    const bad =
-      this.badPass(pass) ||
-      (pass !== again ? 'Hai lần nhập mật khẩu không giống nhau.' : '') ||
-      (await this.check(this.me, old));
+    const { me } = this,
+      bad =
+        this.badPass(pass) ||
+        (pass !== again ? 'Hai lần nhập mật khẩu không giống nhau.' : '') ||
+        (await this.check(me, old));
     if (bad) return bad;
-    const { seal } = this.me,
-      next = {
-        pass: await this.lock(pass),
-        ...(seal && { seal: await this.seal(await this.unseal(seal, old), pass) }),
-      };
-    this.read();
-    Object.assign(this.me, next);
-    this.keep();
+    const next = {
+      pass: await this.lock(pass),
+      ...(me.seal && { seal: await this.seal(await this.unseal(me.seal, old), pass) }),
+    };
+    if (me.cloud) {
+      const no = await this.tell('pass', {
+        p_old: old.normalize('NFC'),
+        p_new: pass.normalize('NFC'),
+        p_seal: next.seal || null,
+      });
+      if (no) return no;
+    }
+    this.patch(me.id, next);
     return '';
   },
-  /** Xem lại mã khôi phục bằng mật khẩu. Tài khoản tạo trước bản 0.5.1 không có bản khóa để mở nên được cấp mã mới. Trả về { bad } hoặc { code, fresh }. */
+  /** Nhờ máy chủ sửa tài khoản đang đăng nhập. Trả về câu báo lỗi, rỗng là xong. */
+  async tell(name, args) {
+    if (!Cloud.on) return 'Bản game này chưa nối máy chủ.';
+    try {
+      const r = await Cloud.call(name, { p_token: Cloud.token(this.now) || '', ...args });
+      return r.bad || '';
+    } catch {
+      return 'Không tới được máy chủ, hãy kiểm tra mạng rồi thử lại.';
+    }
+  },
+  /** Xem lại mã khôi phục bằng mật khẩu. Tài khoản không có bản khóa để mở (tạo trước bản 0.5.1, hoặc vừa được cấp mã khác) thì nhận mã mới. Trả về { bad } hoặc { code, fresh }. */
   async reveal(pass) {
-    const bad = await this.check(this.me, pass);
+    const { me } = this,
+      bad = await this.check(me, pass);
     if (bad) return { bad };
-    const { seal, code: lock } = this.me,
-      code = seal && (await this.unseal(seal, pass));
-    if (code && (await this.opens(lock, code))) return { code };
+    const code = me.seal && (await this.unseal(me.seal, pass));
+    if (code && (await this.opens(me.code, code))) return { code };
     const fresh = this.newCode(),
       next = { code: await this.lock(fresh), seal: await this.seal(fresh, pass) };
-    this.read();
-    Object.assign(this.me, next);
-    return this.keep() ? { code: fresh, fresh: true } : { bad: 'Trình duyệt đang chặn lưu trữ nên không đổi được mã.' };
+    if (me.cloud) {
+      const no = await this.tell('code', { p_pass: pass.normalize('NFC'), p_code: fresh, p_seal: next.seal });
+      if (no) return { bad: no };
+    }
+    return this.patch(me.id, next)
+      ? { code: fresh, fresh: true }
+      : { bad: 'Trình duyệt đang chặn lưu trữ nên không đổi được mã.' };
   },
   /** Quên mật khẩu: đặt lại bằng mã khôi phục, dùng xong đổi mã mới. */
   async reset(user, code, pass, again) {
     const acc = this.find(user),
-      bad = acc
-        ? this.badPass(pass) ||
-          (pass !== again ? 'Hai lần nhập mật khẩu không giống nhau.' : '') ||
-          (await this.check(acc, this.tidyCode(code), 'code'))
-        : 'Máy này chưa có tài khoản đó.';
+      mark = acc?.mark || acc?.id || this.newId(),
+      fresh = this.newCode(),
+      odd =
+        this.badUser(user.trim()) ||
+        this.badPass(pass) ||
+        (pass !== again ? 'Hai lần nhập mật khẩu không giống nhau.' : '');
+    if (odd) return { bad: odd };
+    if (Cloud.on) {
+      let r;
+      try {
+        r = await Cloud.call('reset', {
+          p_user: user.trim(),
+          p_code: this.tidyCode(code),
+          p_pass: pass.normalize('NFC'),
+          p_next: fresh,
+          p_seal: await this.seal(fresh, pass),
+          p_mark: mark,
+        });
+      } catch {
+        r = { bad: 'Không tới được máy chủ, hãy kiểm tra mạng rồi thử lại.' };
+      }
+      if (!r.bad) {
+        const bad = await this.admit(r, pass, true, mark);
+        return bad ? { bad } : { code: fresh };
+      }
+      if (!acc || acc.cloud) return { bad: r.bad };
+    }
+    const bad = acc ? await this.check(acc, this.tidyCode(code), 'code') : 'Máy này chưa có tài khoản đó.';
     if (bad) return { bad };
-    const fresh = this.newCode(),
-      next = { pass: await this.lock(pass), code: await this.lock(fresh), seal: await this.seal(fresh, pass) };
-    Object.assign(
-      this.read().find((a) => a.id === acc.id),
-      next,
-    );
-    this.keep();
-    this.enter(acc.id, true);
-    S = readSave();
-    return { code: fresh };
+    this.patch(acc.id, {
+      pass: await this.lock(pass),
+      code: await this.lock(fresh),
+      seal: await this.seal(fresh, pass),
+    });
+    const no = await this.into(acc.id, true);
+    return no ? { bad: no } : { code: fresh };
   },
-  remove(id) {
+  /** Xóa tài khoản trên máy này, và trên máy chủ nếu có. Trả về câu báo lỗi, rỗng là xong. */
+  async remove(id, pass) {
+    const acc = this.list.find((a) => a.id === id);
+    if (acc?.cloud) {
+      const bad = await this.tell('drop', { p_pass: pass.normalize('NFC') });
+      if (bad) return bad;
+    }
     this.list = this.read().filter((a) => a.id !== id);
     this.keep();
+    Cloud.keepToken(id, null);
     try {
       localStorage.removeItem(this.key(id));
     } catch {
       /* trình duyệt chặn lưu trữ */
     }
-    if (this.now === id) this.logout();
+    if (this.now === id) await this.asGuest();
+    return '';
   },
 
   /** Bản lưu trắng cho một ván mới; giữ tên nhân vật của ván trước, chưa có thì lấy tên đăng nhập. */
@@ -22328,7 +22627,7 @@ const Account = {
     return JSON.stringify({
       game: 'pixel-idle',
       account: { user, made, pass, code, seal },
-      save: JSON.parse(localStorage.getItem(this.key())),
+      save: this.saved(this.now),
     });
   },
   /** Đọc file sao lưu, trả về null nếu không phải file của game. */
@@ -22353,12 +22652,13 @@ const Account = {
     }
   },
   /** Cất tài khoản trong file vào máy này; trùng tên thì thay bản đang có. */
-  store(d) {
+  async store(d) {
     const { user, made, pass, code, seal } = d.account,
       old = this.find(user);
     if (!old && this.list.length >= ACCOUNT.max) return `Mỗi máy giữ tối đa ${ACCOUNT.max} tài khoản.`;
-    const acc = old || { id: toHex(crypto.getRandomValues(new Uint8Array(6))) };
-    Object.assign(acc, { user, made, pass, code, seal });
+    const acc = old || { id: this.newId() };
+    if (!(await Seat.hold(this.key(acc.id)))) return 'Tài khoản này đang mở ở một cửa sổ khác trên máy này.';
+    Object.assign(acc, { user, made, pass, code, seal, cloud: 0, rev: 0, sent: 0 });
     if (!old) this.list.push(acc);
     try {
       localStorage.setItem(this.key(acc.id), JSON.stringify(d.save));
@@ -22389,6 +22689,422 @@ function renameHero(text) {
   UI.refresh();
   return '';
 }
+
+/* ===== 10D. CHỖ GHI BẢN LƯU VÀ MÁY CHỦ TÀI KHOẢN ===== */
+
+/** Lúc một bản lưu được ghi. */
+const stamp = (s) => s?.saved || s?.time || 0;
+/** Giờ phút dạng 08:05; khác ngày thì kèm ngày tháng. */
+const clockText = (t) => {
+  const d = new Date(t),
+    at = d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+  return d.toDateString() === new Date().toDateString()
+    ? `lúc ${at}`
+    : `lúc ${at} ngày ${d.getDate()}/${d.getMonth() + 1}`;
+};
+
+/**
+ * Mỗi bản lưu chỉ có một cửa sổ được ghi, nếu không cửa sổ mở sau sẽ chép đè lên cửa sổ trước.
+ * Khách mở thêm cửa sổ thứ hai (để thử chơi hai người trên một máy) thì cửa sổ đó có bản lưu riêng, nên cả hai đều giữ được tiến trình.
+ */
+const Seat = {
+  slot: '',
+  key: null,
+  free: null,
+  shut: false,
+  ready: Promise.resolve(), // slot: đuôi bản lưu của khách ở cửa sổ thứ hai trở đi; shut: cửa sổ này không được ghi
+  /** Xin giữ bản lưu key; trả về false nếu cửa sổ khác đang giữ. Trình duyệt không có khóa thì cứ cho qua. */
+  hold(key) {
+    if (key === this.key || !navigator.locks) {
+      this.key = key;
+      return Promise.resolve(true);
+    }
+    return new Promise((done) => {
+      const mine = (lock) => {
+        if (!lock) {
+          done(false);
+          return null;
+        }
+        const old = this.free;
+        return new Promise((free) => {
+          this.free = free;
+          this.key = key;
+          this.shut = false;
+          old?.();
+          done(true);
+        });
+      };
+      try {
+        navigator.locks.request(key, { ifAvailable: true }, mine).catch(() => done(true));
+      } catch {
+        done(true);
+      }
+    });
+  },
+  /** Tìm chỗ ghi cho khách: bản lưu chính, bận thì tới bản thứ hai, thứ ba. */
+  async guest() {
+    for (const slot of new Set([this.slot, '', '~2', '~3', '~4'])) {
+      const was = this.slot;
+      this.slot = slot;
+      if (await this.hold(Account.key(null))) {
+        try {
+          sessionStorage.setItem(SAVE_KEY + '-slot', slot);
+        } catch {
+          /* trình duyệt chặn lưu trữ */
+        }
+        return;
+      }
+      this.slot = was;
+    }
+    this.shut = true;
+  },
+  /** Lúc mở game. Vừa tải lại trang thì cửa sổ cũ có thể chưa kịp buông, nên thử lại vài lần. */
+  async start() {
+    const key = Account.key(),
+      me = Account.me;
+    for (let i = 0; i < 4; i++) {
+      if (await this.hold(key)) return;
+      await new Promise((r) => {
+        setTimeout(r, 180);
+      });
+    }
+    if (me) {
+      Account.now = null;
+      UI.toast(`Tài khoản ${me.user} đang mở ở một cửa sổ khác`, 'red');
+    }
+    await this.guest();
+    S = readSave();
+    if (UI.panel === 'menu') UI.openMenu();
+  },
+  init() {
+    try {
+      this.slot = sessionStorage.getItem(SAVE_KEY + '-slot') || '';
+    } catch {
+      /* trình duyệt chặn lưu trữ */
+    }
+  },
+};
+
+/**
+ * Máy chủ giữ tài khoản và tiến trình để chơi tiếp trên mọi máy (địa chỉ ở CLOUD). Bản lưu trong trình duyệt vẫn luôn là bản đang chơi, máy chủ chỉ giữ bản sao:
+ * mất mạng thì chơi bình thường, có mạng lại thì gửi lên. Bỏ trống CLOUD.url thì game chạy như không có máy chủ.
+ */
+const Cloud = {
+  state: '',
+  at: 0,
+  wait: 0,
+  clash: null,
+  gifts: [],
+  news: {},
+  admin: false,
+  sending: null,
+  again: false,
+  ready: Promise.resolve(), // state: ok, busy, offline, moved (đang mở ở máy khác), login, locked, old, bad
+  get on() {
+    return !!(CLOUD.url && CLOUD.key);
+  },
+  get acc() {
+    const a = Account.me;
+    return this.on && a?.cloud ? a : null;
+  },
+  /** Sự kiện nhân kinh nghiệm do trang quản lý đặt. */
+  get boost() {
+    return clamp(Number(this.news.boost?.xp) || 1, 1, 10);
+  },
+  get closed() {
+    return this.news.closed?.on && !this.admin ? this.news.closed : null;
+  },
+  /** Đang phải chờ người chơi chọn mới lưu tiếp lên máy chủ được. */
+  get halted() {
+    return !!this.clash || this.state === 'moved';
+  },
+  set(state) {
+    this.state = state;
+    if (UI.panel === 'menu' || UI.panel === 'pause') UI.paintSaved();
+  },
+
+  async call(name, args = {}, keepalive = false) {
+    const r = await fetch(`${CLOUD.url}/rest/v1/rpc/sb_${name}`, {
+        method: 'POST',
+        headers: { apikey: CLOUD.key, 'content-type': 'application/json' },
+        body: JSON.stringify(args),
+        keepalive,
+        signal: AbortSignal.timeout?.(CLOUD.wait * 1000),
+      }),
+      d = await r.json();
+    if (!r.ok) throw new Error(d.message || String(r.status));
+    return d;
+  },
+  /** Phiên đăng nhập của một tài khoản trên máy này; chỉ nhớ qua lần mở sau khi người chơi chọn "nhớ đăng nhập". */
+  token(id) {
+    const key = `${SAVE_KEY}-phien@${id}`;
+    try {
+      return sessionStorage.getItem(key) || localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  },
+  keepToken(id, token, remember) {
+    const key = `${SAVE_KEY}-phien@${id}`;
+    try {
+      sessionStorage.removeItem(key);
+      localStorage.removeItem(key);
+      if (token) (remember ? localStorage : sessionStorage).setItem(key, token);
+    } catch {
+      /* trình duyệt chặn lưu trữ */
+    }
+  },
+  /** Tin đi kèm mỗi lần nói chuyện với máy chủ: quà đang chờ, thông báo, sự kiện. */
+  hear(r) {
+    const had = this.gifts.length,
+      boost = this.boost;
+    if (r.news) this.news = r.news;
+    if (r.admin !== undefined) this.admin = !!r.admin;
+    if (r.gifts) this.gifts = r.gifts.filter((g) => Object.keys(g.goods).some(isGoods));
+    if (UI.mode !== 'menu') {
+      if (this.gifts.length > had) UI.toast('Bạn có quà! Nhấn P rồi chọn Nhận quà', 'gold');
+      if (this.boost !== boost)
+        UI.toast(this.boost > 1 ? `Sự kiện: kinh nghiệm nhân ${this.boost}` : 'Sự kiện nhân kinh nghiệm đã hết');
+    }
+  },
+
+  /** Mở game: lấy thông báo, và nếu tài khoản đang đăng nhập đã chơi ở máy khác thì lấy tiến trình mới nhất về. */
+  async wake() {
+    if (!this.on) return;
+    const { acc } = this,
+      token = acc && this.token(acc.id);
+    try {
+      if (!token) {
+        if (acc) this.set('login');
+        this.hear({ news: await this.call('hello') });
+        return;
+      }
+      const r = await this.call('load', { p_token: token, p_rev: acc.rev || 0, p_mark: acc.mark });
+      if (r.bad) this.refuse(r);
+      else {
+        this.hear(r);
+        await this.settle(acc.id, r);
+      }
+    } catch {
+      if (acc) this.set('offline');
+    } finally {
+      if (UI.panel === 'menu') UI.openMenu();
+    }
+  },
+  refuse(r) {
+    if (r.why === 'login' && this.acc) this.keepToken(this.acc.id, null);
+    this.set(r.why === 'login' || r.why === 'locked' ? r.why : 'bad');
+  },
+  /** So bản trên máy chủ với bản trong máy: mine (máy này mới hơn hoặc bằng), theirs (máy chủ mới hơn), clash (cả hai nơi đều đã chơi thêm). Đoạn chưa kịp gửi mà ngắn hơn hai nhịp gửi thì không đáng hỏi. */
+  weigh(acc, r) {
+    const mine = Account.saved(acc.id);
+    if (!r.rev) return 'mine';
+    if (!mine?.buildings) return 'theirs';
+    if (r.rev === acc.rev || (r.brief?.mark && r.brief.mark === acc.mark)) return 'mine';
+    return stamp(mine) - (acc.sent || 0) > CLOUD.every * 2000 ? 'clash' : 'theirs';
+  },
+  async settle(id, r) {
+    const acc = Account.list.find((a) => a.id === id),
+      how = this.weigh(acc, r);
+    if (r.save?.ver > SAVE_VER) {
+      this.set('old');
+      return;
+    }
+    if (how === 'theirs') this.adopt(id, r);
+    else if (how === 'clash') {
+      this.clash = r;
+      this.set('clash');
+    } else {
+      Account.patch(id, { rev: r.rev });
+      if (Account.saved(id) && stamp(Account.saved(id)) !== acc.sent) await this.push();
+      else this.good();
+    }
+  },
+  /** Thay bản trong máy bằng bản lấy từ máy chủ. */
+  adopt(id, r) {
+    try {
+      localStorage.setItem(Account.key(id), JSON.stringify(r.save));
+    } catch {
+      this.set('bad');
+      return;
+    }
+    Account.patch(id, { rev: r.rev, sent: stamp(r.save) });
+    if (Account.now === id) S = readSave();
+    this.good();
+  },
+  good() {
+    this.at = Date.now();
+    this.set('ok');
+  },
+
+  /** Gửi bản lưu trong trình duyệt lên máy chủ. last: trang sắp đóng, trình duyệt chỉ cho gửi nốt gói nhỏ. Trả về true khi máy chủ đã giữ bản mới nhất. */
+  push({ force = false, last = false } = {}) {
+    const { acc } = this,
+      token = acc && this.token(acc.id),
+      save = acc && Account.saved(acc.id);
+    this.wait = 0;
+    if (
+      !acc ||
+      !save ||
+      Coop.twin ||
+      Seat.shut ||
+      this.state === 'old' ||
+      (this.state === 'moved' && !force) ||
+      (this.clash && !force)
+    )
+      return Promise.resolve(false);
+    if (!token) {
+      this.set('login');
+      return Promise.resolve(false);
+    }
+    if (!force && stamp(save) === acc.sent) {
+      this.good();
+      return Promise.resolve(true);
+    }
+    if (this.sending && !last) {
+      this.again = true;
+      return this.sending;
+    }
+    const body = { p_token: token, p_save: save, p_rev: acc.rev || 0, p_force: force, p_mark: acc.mark };
+    if (last && JSON.stringify(body).length > 60000) return Promise.resolve(false);
+    this.set('busy');
+    const work = this.call('save', body, last)
+      .then((r) => {
+        if (r.why === 'clash') {
+          this.clash = { rev: r.brief.rev, brief: r.brief };
+          this.set('clash');
+          if (UI.mode !== 'menu' && !UI.blocking()) UI.openClash();
+          return false;
+        }
+        if (r.why === 'moved') {
+          this.set('moved');
+          if (UI.mode !== 'menu' && !UI.blocking()) UI.openMoved();
+          return false;
+        }
+        if (r.bad) {
+          this.refuse(r);
+          return false;
+        }
+        Account.patch(acc.id, { rev: r.rev, sent: stamp(save) });
+        this.clash = null;
+        this.hear(r);
+        this.good();
+        return true;
+      })
+      .catch(() => {
+        this.set('offline');
+        return false;
+      })
+      .finally(() => {
+        this.sending = null;
+        if (this.again) {
+          this.again = false;
+          this.push();
+        }
+      });
+    this.sending = work;
+    return work;
+  },
+  /** Trong lúc chơi: cứ CLOUD.every giây gửi một lần. */
+  tick(dt) {
+    if (!this.acc || (this.wait += dt) < (this.halted ? 1 : CLOUD.every)) return;
+    if (!this.halted) {
+      this.push();
+      return;
+    }
+    this.wait = 0;
+    if (!UI.blocking()) {
+      if (this.clash) UI.openClash();
+      else UI.openMoved();
+    }
+  },
+  /** Người chơi chọn một trong hai tiến trình khác nhau. */
+  async choose(mine) {
+    const { acc, clash } = this;
+    if (mine) return this.push({ force: true });
+    try {
+      const r = clash.save
+        ? clash
+        : await this.call('load', { p_token: this.token(acc.id), p_rev: -1, p_mark: acc.mark });
+      if (r.bad || !r.save) {
+        this.refuse(r);
+        return false;
+      }
+      this.clash = null;
+      this.adopt(acc.id, r);
+      return true;
+    } catch {
+      this.set('offline');
+      return false;
+    }
+  },
+  /** Tài khoản đã được mở ở máy khác mà người chơi muốn chơi tiếp ở đây: lấy bản mới nhất về. */
+  async back() {
+    const { acc } = this;
+    try {
+      const r = await this.call('load', { p_token: this.token(acc.id), p_rev: acc.rev || 0, p_mark: acc.mark });
+      if (r.bad) {
+        this.refuse(r);
+        return false;
+      }
+      this.state = '';
+      this.hear(r);
+      await this.settle(acc.id, r);
+      return true;
+    } catch {
+      this.set('offline');
+      return false;
+    }
+  },
+  /** Nhận hết quà đang chờ; máy chủ chỉ phát mỗi món một lần. */
+  async take() {
+    const got = {},
+      token = this.acc && this.token(this.acc.id);
+    if (!token) return got;
+    for (const g of [...this.gifts]) {
+      const r = await this.call('take', { p_token: token, p_gift: g.id });
+      this.gifts = this.gifts.filter((k) => k !== g);
+      if (!r.bad)
+        for (const [id, n] of Object.entries(r.goods))
+          if (isGoods(id)) {
+            gain(id, n);
+            got[id] = (got[id] || 0) + n;
+          }
+    }
+    saveGame();
+    this.push();
+    return got;
+  },
+};
+/** Món mà bản game này biết: phòng khi trang quản lý tặng món của bản mới hơn. */
+const isGoods = (id) =>
+  Object.hasOwn(COINS, id) || Object.hasOwn(ITEMS, id) || (id.startsWith('deco:') && Object.hasOwn(DECOR, id.slice(5)));
+
+/** Lần ghi gần nhất vào trình duyệt, để báo cho người chơi. */
+const Saved = {
+  at: 0,
+  ok: true,
+  /** Dòng chữ nhỏ dưới nút Lưu tiến trình. */
+  line() {
+    if (Coop.twin || Seat.shut) return 'Cửa sổ này dùng chung tiến trình với cửa sổ kia nên không lưu';
+    if (!this.ok) return 'Trình duyệt này đang chặn lưu trữ';
+    const { acc } = Cloud,
+      here = this.at ? `Đã lưu ${clockText(this.at)}` : 'Tự lưu vài giây một lần';
+    if (!acc) return here + (Account.me ? ', chỉ có trên máy này' : ', chưa có tài khoản nên chỉ nằm trên máy này');
+    return (
+      {
+        ok: `Đã lưu lên máy chủ ${clockText(Cloud.at)}`,
+        busy: 'Đang gửi lên máy chủ…',
+        offline: 'Chưa tới được máy chủ, tạm lưu trên máy này',
+        moved: 'Tài khoản đang mở ở máy khác, tạm lưu trên máy này',
+        login: 'Tạm lưu trên máy này, cần đăng nhập lại',
+        locked: 'Tài khoản đang bị khóa',
+        old: 'Máy chủ có tiến trình từ bản game mới hơn, hãy tải lại trang',
+        clash: 'Có hai tiến trình khác nhau, cần chọn một',
+      }[Cloud.state] || here
+    );
+  },
+};
 
 /* ===== 10A. RUỘNG ĐỒNG ===== */
 
@@ -24455,10 +25171,33 @@ class World {
     return list;
   }
 
-  enter() {
+  /** Chỗ đang đứng, để mở game lại thì vào đúng đó. Trong phó bản thì tính là đứng trước cửa hang; đã gục thì không nhớ. */
+  spot() {
+    const pl = this.stage.player;
+    if (pl.dead || pl.away || this.lost) return null;
+    const p = this.room >= 0 && this.portals[this.room];
+    return {
+      x: Math.round(p ? p.x : pl.x),
+      y: Math.round(p ? p.y + 26 : pl.y),
+      hp: Math.ceil(pl.hp),
+      before: this.before,
+      gold: this.gold,
+    };
+  }
+  /** Vào lại chuyến phiêu lưu dở dang: máu và số đồ đã nhặt từ lửa trại gần nhất vẫn tính như lúc thoát. */
+  back({ hp, before, gold }, away) {
+    const pl = this.stage.player;
+    this.before = before || this.before;
+    this.gold = gold || 0;
+    pl.hp = clamp(Math.round(hp + (pl.maxHp * away) / 600), 1, pl.maxHp);
+    this.enter(true);
+    pl.invincible = KEEP.safe;
+  }
+  /** again: đang vào lại chuyến cũ nên không tính là một chuyến mới. */
+  enter(again = false) {
     UI.setMode('level');
     Hero.refreshLook();
-    S.stats.trip = stat('trip') + 1;
+    if (!again) S.stats.trip = stat('trip') + 1;
     this.song = this.chapter.song;
     Sound.play(this.song);
     this.announce();
@@ -24646,6 +25385,7 @@ class World {
     if (Input.take('craft')) UI.openCraft();
     if (Input.take('wiki')) UI.openWiki();
     if (Input.take('sheet')) UI.openStats();
+    if (Input.take('save')) Game.keep();
     if (Input.take('pause')) UI.openPause();
   }
   /** Quái, đạn, sóng. Máy khách chỉ dựng lại quái theo tin của chủ phòng, còn trúng đòn hay không thì mỗi máy tự xét. */
@@ -25940,8 +26680,8 @@ const Coop = {
     });
     return link;
   },
-  /** Chủ phòng: xin mã 5 ký tự ở máy chủ ghép nối rồi chờ bạn. */
-  openRoom(code = roomCode()) {
+  /** Chủ phòng: xin mã 5 ký tự ở máy chủ ghép nối rồi chờ bạn. again: đang mở lại phòng cũ, được thử thêm bấy nhiêu lần. */
+  openRoom(code = roomCode(), again = 0) {
     this.leave();
     this.role = 'host';
     this.room = code;
@@ -25974,6 +26714,11 @@ const Coop = {
         }
       },
       onError: (why) => {
+        if (why === 'taken' && again > 0) {
+          this.set('opening', 'Phòng cũ chưa đóng hẳn, đang thử lại…');
+          this.retry = setTimeout(() => this.openRoom(code, again - 1), 5000);
+          return;
+        } // mở lại phòng cũ: máy chủ có thể giữ mã thêm khoảng một phút
         if (why === 'taken') this.openRoom();
         else if (why === 'offline') {
           this.broker = null;
@@ -25986,22 +26731,29 @@ const Coop = {
       },
     });
   },
-  /** Khách: gửi thư mời tới phòng có mã code. */
-  joinRoom(code) {
+  /** Khách: gửi thư mời tới phòng có mã code. until: phòng chưa mở thì cứ chờ và thử lại tới lúc đó. */
+  joinRoom(code, until = 0) {
     this.leave();
+    this.hope = until > Date.now();
     this.role = 'guest';
     this.room = code;
     this.set('joining');
     const link = (this.trying = this.newLink('guest'));
     let broker = null;
-    const fail = (note) => {
+    const fail = (note, why) => {
       if (this.trying !== link) return;
       clearTimeout(this.timer);
       this.trying = null;
       broker?.close();
       this.broker = null;
       link.end();
+      if (why === 'missing' && until > Date.now()) {
+        this.set('joining');
+        this.retry = setTimeout(() => this.joinRoom(code, until), 4000);
+        return;
+      }
       this.role = null;
+      this.hope = false;
       this.set('off', note);
     };
     this.timer = setTimeout(
@@ -26033,6 +26785,7 @@ const Coop = {
               why === 'missing'
                 ? `Không thấy phòng ${code}. Kiểm tra lại mã, và nhớ là người tạo phòng phải đang mở game.`
                 : 'Không tới được máy chủ ghép nối. Hãy kiểm tra mạng, hoặc dùng mã dài.',
+              why,
             ),
         });
       })
@@ -26161,14 +26914,20 @@ const Coop = {
       'welcome',
       { world: S.world, clock: S.clock, at: pl.away || pl.dead ? null : [Math.round(pl.x), Math.round(pl.y)] },
     ]);
+    this.remember();
     Sound.sfx('portal');
     UI.toast(`${m.name} đã vào phòng!`, 'gold');
     this.set('on');
     Hero.refreshLook();
     UI.refresh();
   },
+  /** Nhớ phòng này để lần sau hai người chơi tiếp bằng một nút ở menu. */
+  remember() {
+    if (this.room) S.duo = { room: this.room, role: this.role, name: this.mate.name, at: Date.now() };
+  },
   /** Khách nhận bản sao thế giới của chủ phòng và xuất hiện ngay cạnh bạn. */
   welcome(d) {
+    this.remember();
     this.own = S.world;
     S.world = { ...newWorld(), ...d.world };
     S.clock = d.clock;
@@ -26407,6 +27166,14 @@ const Coop = {
     bye() {
       this.drop('bye');
     },
+    save() {
+      if (saveGame()) {
+        Cloud.push();
+        Sound.sfx('shard');
+        UI.toast(`${this.mate.name} đã lưu tiến trình, máy bạn cũng đã lưu`, 'gold');
+        UI.paintSaved();
+      }
+    },
     swing(angle, side, tool, big, slow) {
       this.mate.swing = { time: 0, angle, side, tool, big, slow };
       this.world?.hear('swing', this.mate);
@@ -26557,6 +27324,8 @@ const Coop = {
   /** Chủ động rời hoặc đóng phòng. */
   leave() {
     clearTimeout(this.timer);
+    clearTimeout(this.retry);
+    this.hope = false;
     this.broker?.close();
     this.broker = null;
     if (this.on) {
@@ -26590,7 +27359,7 @@ function deviceId() {
     const key = SAVE_KEY + '-may';
     let id = localStorage.getItem(key);
     if (!id) localStorage.setItem(key, (id = Math.random().toString(36).slice(2)));
-    return `${id}/${Account.now || ''}`;
+    return `${id}/${Account.now || Seat.slot}`;
   } catch {
     return Math.random();
   }
@@ -27481,6 +28250,7 @@ const UI = {
     act('#btn-bag', () => this.openBag());
     act('#btn-craft', () => this.openCraft());
     act('#btn-wiki', () => this.openWiki());
+    act('#btn-save', () => Game.keep());
     act('#btn-shop', () => this.openShop());
     this.chips.gems.addEventListener('click', (e) => {
       e.currentTarget.blur();
@@ -28160,7 +28930,8 @@ const UI = {
       ),
     );
   },
-  toggles() {
+  /** Hai hàng nút nhỏ ở cuối menu và bảng tạm dừng. back: bảng quay về sau khi xem hướng dẫn. */
+  toggles(back) {
     const make = (key, label) => {
       const b = this.button(
         '',
@@ -28181,7 +28952,15 @@ const UI = {
       paint();
       return b;
     };
-    return [el('div', { class: 'row' }, make('music', 'Nhạc'), make('sfx', 'Âm thanh')), this.fullButton()];
+    return [
+      el(
+        'div',
+        { class: 'row' },
+        this.button('Hướng dẫn', () => this.openHelp(back), 'small'),
+        this.fullButton(),
+      ),
+      el('div', { class: 'row' }, make('music', 'Nhạc'), make('sfx', 'Âm thanh')),
+    ];
   },
 
   /** Nút toàn màn hình. Trình duyệt không cho (iPhone) hoặc đã mở từ màn hình chính thì không hiện. */
@@ -28215,34 +28994,77 @@ const UI = {
   },
 
   openMenu() {
+    if (Cloud.clash) {
+      this.openClash();
+      return;
+    }
     const has = !!S,
       me = Account.me,
-      start = () => (has ? Game.resume() : Game.newGame()),
+      go = (then) => Game.whenReady(() => (S ? Game.resume(then) : Game.newGame(then))),
       fresh = () =>
-        has
-          ? this.confirm(
-              'Chơi mới sẽ xóa thị trấn và nhân vật hiện tại. Bạn chắc chứ?',
-              'Xóa và chơi mới',
-              () => Game.newGame(),
-              { danger: true },
-            )
-          : Game.newGame();
+        this.confirm(
+          'Chơi mới sẽ xóa thị trấn và nhân vật hiện tại. Bạn chắc chứ?',
+          'Xóa và chơi mới',
+          () => Game.whenReady(() => Game.newGame()),
+          { danger: true },
+        );
+    const again = has && (!me || MENU.restart > 0) && this.button(MENU.fresh, fresh),
+      { duo } = S || {},
+      pair = duo && KEEP.duo > 0 && Date.now() - duo.at < KEEP.duo * 864e5,
+      coop = this.button(pair ? 'Phòng khác' : 'Chơi cùng bạn', () => go(() => this.openCoop()));
     this.open(
       'menu',
       false,
-      el('h1', {}, el('span', {}, 'PIXEL'), ' ', el('span', {}, 'IDLE')),
-      el('p', { class: 'tag' }, 'Phiêu lưu và xây thành phố'),
+      el(
+        'h1',
+        { style: `--fit:${Math.min(1, 9 / Math.max(TITLE.top.length, TITLE.low.length * 0.68, 1)).toFixed(3)}` },
+        el('span', {}, TITLE.top),
+        ' ',
+        el('span', {}, TITLE.low),
+      ),
+      el('p', { class: 'tag' }, TITLE.tag, TITLE.version && el('small', {}, `Bản ${TITLE.version}`)),
+      this.newsBox(),
       this.accountStrip(),
-      this.button(me ? MENU.begin : has ? MENU.resume : MENU.fresh, start, 'main', { 'data-first': '' }),
-      has && (!me || MENU.restart > 0) && this.button(MENU.fresh, fresh),
-      this.button('Chơi cùng bạn', () => {
-        const then = () => this.openCoop();
-        if (has) Game.resume(then);
-        else Game.newGame(then);
-      }),
-      this.button('Hướng dẫn', () => this.openHelp(() => this.openMenu())),
-      this.toggles(),
+      this.button(me ? MENU.begin : has ? MENU.resume : MENU.fresh, () => go(), 'main', { 'data-first': '' }),
+      pair && this.button(`Chơi tiếp cùng ${duo.name}`, () => go(() => this.rejoin(duo))),
+      pair && again ? el('div', { class: 'row' }, again, coop) : [again, coop],
+      this.toggles(() => this.openMenu()),
     );
+  },
+  /** Mở lại phòng lần trước: chủ phòng dùng đúng mã cũ, khách thì chờ phòng mở. */
+  rejoin({ room, role }) {
+    if (role === 'host') Coop.openRoom(room, 12);
+    else Coop.joinRoom(room, Date.now() + KEEP.hope * 60000);
+    this.openCoop();
+  },
+  /** Thông báo và sự kiện do trang quản lý đặt. */
+  newsBox() {
+    const { news, closed } = Cloud.news,
+      lines = [
+        closed?.on && (closed.text || 'Game đang bảo trì, bạn quay lại sau nhé.'),
+        Cloud.boost > 1 && `Sự kiện: kinh nghiệm nhân ${Cloud.boost}!`,
+        news?.text,
+      ].filter(Boolean);
+    return (
+      lines.length > 0 &&
+      el(
+        'div',
+        { class: 'bulletin' + (closed?.on ? ' shut' : '') },
+        lines.map((t) => el('p', {}, t)),
+      )
+    );
+  },
+  /** Nút lưu kèm dòng cho biết lần lưu gần nhất. */
+  saver() {
+    return el(
+      'div',
+      { class: 'saver' },
+      this.button('Lưu tiến trình', () => Game.keep()),
+      el('small', { class: 'saved', role: 'status' }, Saved.line()),
+    );
+  },
+  paintSaved() {
+    for (const n of document.querySelectorAll('.saved')) setText(n, Saved.line());
   },
   /**
    * Hỏi lại trước khi làm: hộp nhỏ nằm trên bảng đang mở, bấm Thôi thì bảng cũ vẫn còn nguyên.
@@ -28353,6 +29175,7 @@ const UI = {
         row('O', 'Cửa hàng: ruộng, hạt giống, vàng, nguyên liệu'),
         row('H', 'Bảng thuộc tính, hoặc bấm vào chân dung'),
         row('V', 'Nhìn toàn cảnh thị trấn, hoặc lăn chuột'),
+        row('U', 'Lưu tiến trình. Game cũng tự lưu vài giây một lần và khi bạn thoát ra'),
         row('T N', 'Xổ ra, thu gọn nhóm nút góc phải; bảng nhiệm vụ bên trái'),
         row('P Esc', 'Tạm dừng, chơi cùng bạn'),
       ),
@@ -28384,7 +29207,12 @@ const UI = {
       el(
         'p',
         {},
-        `Tài khoản: tạo ở menu chính, mỗi người một mật khẩu và một tiến trình riêng. Tài khoản nằm trong trình duyệt của máy này; muốn chơi tiếp ở máy khác thì lưu ra file rồi nhập file bên đó. Đổi tên nhân vật trong Bảng thuộc tính: ${RENAME.free > 1 ? RENAME.free + ' lần' : 'lần'} đầu miễn phí, sau đó ${RENAME.cost} vàng mỗi lần.`,
+        `Lưu tiến trình: thoát giữa chuyến phiêu lưu thì lần sau vào lại đúng chỗ đang đứng. Chơi hai người thì một người bấm lưu là cả hai máy cùng lưu; lần sau cả hai bấm "Chơi tiếp cùng" ở menu chính để về lại phòng cũ.`,
+      ),
+      el(
+        'p',
+        {},
+        `Tài khoản: tạo ở menu chính, mỗi người một mật khẩu và một tiến trình riêng. ${Cloud.on ? 'Tiến trình được giữ trên máy chủ, đăng nhập ở máy nào cũng chơi tiếp được.' : 'Tài khoản nằm trong trình duyệt của máy này; muốn chơi tiếp ở máy khác thì lưu ra file rồi nhập file bên đó.'} Đổi tên nhân vật trong Bảng thuộc tính: ${RENAME.free > 1 ? RENAME.free + ' lần' : 'lần'} đầu miễn phí, sau đó ${RENAME.cost} vàng mỗi lần.`,
       ),
       el(
         'p',
@@ -28409,6 +29237,8 @@ const UI = {
       el('h2', {}, Coop.on ? `Đang chơi cùng ${Coop.mate.name}` : 'Tạm dừng'),
       Coop.on && el('p', {}, 'Chơi hai người thì trò chơi vẫn chạy khi mở bảng này.'),
       this.button('Tiếp tục', () => this.close(), 'main'),
+      Cloud.gifts.length > 0 && this.button(`Nhận quà (${Cloud.gifts.length})`, () => this.openGifts()),
+      this.saver(),
       this.button(Coop.stage === 'off' ? 'Chơi cùng bạn' : 'Phòng chơi chung', () => {
         this.openCoop();
       }),
@@ -28426,13 +29256,12 @@ const UI = {
                 { danger: true },
               ),
         ),
-      this.button('Hướng dẫn', () => this.openHelp(() => this.openPause())),
-      this.toggles(),
+      this.toggles(() => this.openPause()),
       !lv &&
         this.button(Account.me ? `Tài khoản: ${Account.me.user}` : 'Tạo tài khoản để giữ tiến trình', () =>
           Account.me ? this.openAccount(() => this.openPause()) : this.openSignup(() => this.openPause()),
         ),
-      !lv && this.button('Về menu chính', () => Game.toMenu()),
+      this.button('Lưu và về menu chính', () => Game.toMenu()),
     );
   },
 
@@ -29845,6 +30674,7 @@ const UI = {
           () => {
             const away = c.guest && inWorld;
             c.leave();
+            S.duo = null;
             if (away) Game.toCity();
             else this.openCoop();
           },
@@ -29879,16 +30709,23 @@ const UI = {
           {},
           c.role === 'host'
             ? 'Hai bạn đang ở trong thế giới của bạn. Cột sáng, lửa trại và nhiệm vụ của chương được tính cho cả hai.'
-            : `Hai bạn đang ở trong thế giới của ${c.mate.name}. Đồ nhặt được là của bạn; pha lê, lửa trại và nhiệm vụ của chương cũng tính cho bạn.`,
+            : `Hai bạn đang ở trong thế giới của ${c.mate.name}. Đồ nhặt được là của bạn; cột sáng, lửa trại và nhiệm vụ của chương cũng tính cho bạn.`,
         ),
         row?.here &&
           this.button(`Tới chỗ ${c.mate.name}`, () => this.joinMate(), near ? 'main' : '', { disabled: !near }),
         row?.here && !near && inWorld && el('small', {}, row.dead ? '' : 'Hãy đứng cạnh một lửa trại để dịch chuyển'),
+        this.saver(),
         quit(c.role === 'host' ? 'Đóng phòng' : 'Rời phòng'),
       );
     } else if (c.stage === 'waiting' || c.stage === 'opening') {
       body.push(
-        el('p', {}, 'Gửi mã này cho người muốn chơi cùng. Họ mở game, chọn "Chơi cùng bạn" rồi nhập mã.'),
+        el(
+          'p',
+          {},
+          S.duo && S.duo.room === c.room
+            ? `Đây là phòng lần trước. ${S.duo.name} mở game rồi bấm "Chơi tiếp cùng ${heroName()}" là vào được, hoặc nhập mã này.`
+            : 'Gửi mã này cho người muốn chơi cùng. Họ mở game, chọn "Chơi cùng bạn" rồi nhập mã.',
+        ),
         el(
           'div',
           { class: 'code', 'aria-label': 'Mã phòng' },
@@ -29906,8 +30743,24 @@ const UI = {
       );
     } else if (c.stage === 'joining')
       body.push(
-        el('p', { class: 'busy' }, c.role === 'guest' && c.room ? `Đang vào phòng ${c.room}…` : 'Đang nối hai máy…'),
-        quit('Thôi'),
+        el(
+          'p',
+          { class: 'busy' },
+          c.hope
+            ? `Đang chờ ${S.duo?.name || 'chủ phòng'} mở lại phòng ${c.room}…`
+            : c.role === 'guest' && c.room
+              ? `Đang vào phòng ${c.room}…`
+              : 'Đang nối hai máy…',
+        ),
+        c.hope && el('p', { class: 'note' }, 'Bạn cứ chơi tiếp trong lúc chờ, phòng mở là tự chuyển sang.'),
+        c.hope
+          ? el(
+              'div',
+              { class: 'row' },
+              this.button('Chơi tiếp', () => this.close(), 'main'),
+              quit('Thôi'),
+            )
+          : quit('Thôi'),
       );
     else if (c.stage === 'letter') {
       const host = c.role === 'host',
@@ -29958,7 +30811,7 @@ const UI = {
         el(
           'p',
           {},
-          'Hai máy, mỗi người một nhân vật, cùng phiêu lưu trong thế giới của người tạo phòng. Người kia cũng cần mở file game này trên máy của họ.',
+          'Hai máy, mỗi người một nhân vật, cùng phiêu lưu trong thế giới của người tạo phòng. Người kia cũng cần mở game này trên máy của họ.',
         ),
         el(
           'div',
@@ -30014,14 +30867,18 @@ const UI = {
       'parted',
       false,
       el('h2', {}, bye ? `${name} đã đóng phòng` : 'Mất kết nối'),
-      el('p', {}, `${bye ? '' : `Không còn nối được với máy của ${name}. `}Mọi thứ bạn nhặt được vẫn nằm trong balo.`),
+      el(
+        'p',
+        {},
+        `${bye ? '' : `Không còn nối được với máy của ${name}. `}Mọi thứ bạn nhặt được vẫn nằm trong balo và đã được lưu.`,
+      ),
       !bye &&
         room &&
         this.button(
           `Vào lại phòng ${room}`,
           () => {
             this.openCoop();
-            Coop.joinRoom(room);
+            Coop.joinRoom(room, Date.now() + KEEP.hope * 60000);
           },
           'main',
         ),
@@ -31529,6 +32386,22 @@ Object.assign(UI, {
   accountStrip() {
     const me = Account.me,
       line = !S ? 'Chưa bắt đầu' : heroName() === me?.user ? `Cấp ${S.lv}` : `${heroName()}, cấp ${S.lv}`;
+    const { acc, state } = Cloud,
+      note =
+        !Cloud.on || !me
+          ? ''
+          : !acc
+            ? 'Chỉ có trên máy này'
+            : {
+                ok: 'Đã khớp với máy chủ',
+                busy: 'Đang lấy tiến trình…',
+                offline: 'Chưa tới được máy chủ',
+                moved: 'Đang mở ở máy khác',
+                login: 'Cần đăng nhập lại',
+                locked: 'Tài khoản đang bị khóa',
+                old: 'Hãy tải lại trang để dùng bản game mới',
+              }[state],
+      again = me && Cloud.on && (!acc || state === 'login');
     return el(
       'div',
       { class: 'strip' },
@@ -31540,17 +32413,17 @@ Object.assign(UI, {
           'span',
           {},
           el('b', {}, me ? me.user : 'Khách'),
-          el('small', {}, me ? line : S ? line : 'Mỗi người một tài khoản'),
+          el('small', {}, me ? line : S ? line : 'Đã có tài khoản thì đăng nhập'),
+          note && el('small', { class: 'sync' }, note),
         ),
         me && this.button('Tài khoản', () => this.openAccount(() => this.openMenu()), 'small'),
       ),
-      !me &&
+      (!me || again) &&
         el(
           'div',
           { class: 'row' },
-          Account.list.length > 0 && this.button('Đăng nhập', () => this.openLogin(), 'small'),
-          this.button('Tạo tài khoản', () => this.openSignup(() => this.openMenu()), 'small'),
-          !Account.list.length && this.button('Nhập từ file', () => this.pickFile(), 'small'),
+          this.button(!me || acc ? 'Đăng nhập' : 'Đưa lên máy chủ', () => this.openLogin(me?.user), 'small'),
+          !me && this.button('Tạo tài khoản', () => this.openSignup(() => this.openMenu()), 'small'),
         ),
     );
   },
@@ -31629,6 +32502,7 @@ Object.assign(UI, {
     return fields;
   },
 
+  /** Màn đăng nhập: chọn nhanh tài khoản đã có trên máy, hoặc gõ tên tài khoản tạo ở nơi khác. */
   openLogin(user = '') {
     const back = () => this.openMenu(),
       cards = Account.read().map((a) => {
@@ -31648,7 +32522,16 @@ Object.assign(UI, {
         );
       });
     this.form('account', 'Đăng nhập', back, {
-      intro: cards.length > 0 && el('div', { class: 'people' }, cards),
+      intro:
+        cards.length > 0
+          ? el('div', { class: 'people' }, cards)
+          : el(
+              'p',
+              {},
+              Cloud.on
+                ? 'Dùng tài khoản đã tạo trước đó, ở máy nào cũng được.'
+                : 'Tài khoản tạo ở máy khác thì chọn "Nhập từ file sao lưu" ở dưới.',
+            ),
       rows: [
         ['user', 'Tên đăng nhập', { value: user, maxlength: ACCOUNT.user[1], autocomplete: 'username' }],
         ['pass', 'Mật khẩu', { type: 'password', maxlength: ACCOUNT.pass[1], autocomplete: 'current-password' }],
@@ -31659,7 +32542,7 @@ Object.assign(UI, {
         const bad = await Account.login(v.user, v.pass, v.remember);
         if (!bad) {
           this.returnTo = null;
-          this.toast(`Chào ${heroName()}!`, 'gold');
+          if (!Cloud.clash) this.toast(S ? `Chào ${heroName()}!` : `Chào ${Account.me.user}!`, 'gold');
           this.openMenu();
         }
         return bad;
@@ -31733,7 +32616,9 @@ Object.assign(UI, {
       foot: el(
         'p',
         { class: 'note' },
-        'Tài khoản và tiến trình nằm trong trình duyệt của máy này, không gửi đi đâu. Mật khẩu được mã hóa một chiều nên không ai đọc lại được.',
+        Cloud.on
+          ? 'Tên đăng nhập và tiến trình được giữ trên máy chủ của game để bạn chơi tiếp ở máy khác. Mật khẩu được mã hóa một chiều nên không ai đọc lại được.'
+          : 'Tài khoản và tiến trình nằm trong trình duyệt của máy này, không gửi đi đâu. Mật khẩu được mã hóa một chiều nên không ai đọc lại được.',
       ),
     });
   },
@@ -31812,20 +32697,17 @@ Object.assign(UI, {
     }
     this.returnTo = back;
     if (this.mode !== 'menu') saveGame();
-    const leave = () => {
-      if (this.mode === 'menu') {
-        Account.logout();
-        this.returnTo = null;
-        this.openMenu();
-      } else {
-        Coop.leave();
-        saveGame();
-        Game.swap(() => {
-          Account.logout();
-          this.returnTo = null;
-          Game.showMenu();
-        });
+    const leave = async () => {
+      if (this.leaving) return;
+      this.leaving = true;
+      this.returnTo = null;
+      await Game.quit();
+      try {
+        await Account.logout();
+      } finally {
+        this.leaving = false;
       }
+      this.openMenu();
     };
     this.open(
       'account',
@@ -31852,10 +32734,13 @@ Object.assign(UI, {
       ),
       ACCOUNT.reveal > 0 && this.button('Xem mã khôi phục', () => this.openReveal(again), 'small'),
       this.button('Đăng xuất', leave, 'main', { 'data-first': '' }),
+      Cloud.acc && el('small', { class: 'saved' }, Saved.line()),
       el(
         'p',
         { class: 'note' },
-        'Tài khoản nằm trong trình duyệt của máy này. Muốn chơi ở máy khác: lưu ra file, chép file sang máy kia rồi chọn "Nhập từ file". Nên lưu ra file trước khi xóa dữ liệu trình duyệt.',
+        Cloud.acc
+          ? 'Đăng nhập bằng tài khoản này ở máy nào cũng chơi tiếp được. Lưu ra file nếu muốn giữ thêm một bản cho riêng mình.'
+          : 'Tài khoản nằm trong trình duyệt của máy này. Muốn chơi ở máy khác: lưu ra file, chép file sang máy kia, chọn Đăng nhập rồi "Nhập từ file sao lưu". Nên lưu ra file trước khi xóa dữ liệu trình duyệt.',
       ),
       this.mode === 'menu' &&
         el(
@@ -31904,7 +32789,7 @@ Object.assign(UI, {
       intro: el(
         'p',
         {},
-        `Xóa tài khoản ${me.user} cùng toàn bộ tiến trình trên máy này. Việc này không lấy lại được, trừ khi bạn đã lưu ra file.`,
+        `Xóa tài khoản ${me.user} cùng toàn bộ tiến trình ${me.cloud ? 'trên máy chủ và trên máy này' : 'trên máy này'}. Việc này không lấy lại được, trừ khi bạn đã lưu ra file.`,
       ),
       rows: [['pass', 'Mật khẩu', { type: 'password', maxlength: ACCOUNT.pass[1], autocomplete: 'current-password' }]],
       yes: 'Xóa tài khoản',
@@ -31914,10 +32799,10 @@ Object.assign(UI, {
           this.confirm(
             `Xóa hẳn tài khoản ${me.user}?`,
             'Xóa hẳn',
-            () => {
-              Account.remove(me.id);
+            async () => {
+              const no = await Account.remove(me.id, v.pass);
               this.returnTo = null;
-              this.toast(`Đã xóa tài khoản ${me.user}`);
+              this.toast(no || `Đã xóa tài khoản ${me.user}`, no ? 'red' : '');
               this.openMenu();
             },
             { danger: true },
@@ -31931,7 +32816,7 @@ Object.assign(UI, {
   saveFile() {
     if (this.mode !== 'menu') saveGame();
     const url = URL.createObjectURL(new Blob([Account.pack()], { type: 'application/json' })),
-      a = el('a', { href: url, download: `pixel-idle-${Account.me.user}-${today()}.json` });
+      a = el('a', { href: url, download: `sealbound-${Account.me.user}-${today()}.json` });
     document.body.append(a);
     a.click();
     a.remove();
@@ -31979,10 +32864,10 @@ Object.assign(UI, {
         if (!(await Account.opens(d.account.pass, v.pass))) return 'Sai mật khẩu.';
         const old = Account.find(user),
           now = old && Account.peek(old.id),
-          put = () => {
-            const bad = Account.store(d);
+          put = async () => {
+            const bad = (await Account.store(d)) || (Cloud.on ? await Account.login(user, v.pass, true) : '');
             this.returnTo = null;
-            this.toast(bad || `Chào ${heroName()}!`, bad ? 'red' : 'gold');
+            if (!Cloud.clash) this.toast(bad || `Chào ${heroName()}!`, bad ? 'red' : 'gold');
             this.openMenu();
           };
         if (old)
@@ -31992,10 +32877,115 @@ Object.assign(UI, {
             put,
             { danger: true },
           );
-        else put();
+        else await put();
         return '';
       },
     });
+  },
+
+  /** Cùng một tài khoản nhưng hai nơi đều đã chơi thêm: người chơi chọn giữ bản nào. */
+  openClash() {
+    const { clash } = Cloud,
+      mine = Account.saved(Account.now) || {},
+      { brief } = clash,
+      card = (title, name, lv, at, yes, keep, cls) =>
+        el(
+          'div',
+          { class: 'side' },
+          el('b', {}, title),
+          el('span', {}, `${name || 'Lữ khách'}, cấp ${lv || 1}`),
+          el('small', {}, `Chơi ${clockText(at)}`),
+          this.button(yes, () => pick(keep), cls),
+        );
+    const pick = async (keep) => {
+        if (!keep) await Game.quit();
+        const done = await Cloud.choose(keep);
+        if (!done) {
+          this.toast(Saved.line(), 'red');
+          return;
+        }
+        this.toast('Đã chọn xong, từ giờ cả hai nơi dùng chung tiến trình này', 'gold');
+        this.returnTo = null;
+        if (this.mode === 'menu') this.openMenu();
+        else this.close();
+      },
+      newer = stamp(mine) > brief.at;
+    this.open(
+      'clash',
+      false,
+      el('h2', {}, 'Có hai tiến trình khác nhau'),
+      el(
+        'p',
+        {},
+        `Tài khoản ${Account.me.user} đã được chơi ở nơi khác trong lúc máy này chưa gửi kịp. Bạn muốn chơi tiếp bản nào?`,
+      ),
+      el(
+        'div',
+        { class: 'duo' },
+        card('Trên máy này', mine.name, mine.lv, stamp(mine), 'Giữ bản này', true, newer ? 'main' : ''),
+        card('Trên máy chủ', brief.name, brief.lv, brief.at, 'Lấy bản này', false, newer ? '' : 'main'),
+      ),
+      el('p', { class: 'note' }, 'Bản không được chọn sẽ bị thay thế.'),
+    );
+  },
+  /** Tài khoản vừa được mở ở máy khác: máy này thôi gửi tiến trình lên cho tới khi người chơi quay lại. */
+  openMoved() {
+    const here = async () => {
+      await Game.quit();
+      const done = await Cloud.back();
+      if (!done) this.toast(Saved.line(), 'red');
+      this.openMenu();
+    };
+    this.open(
+      'clash',
+      false,
+      el('h2', {}, 'Tài khoản đang mở ở máy khác'),
+      el(
+        'p',
+        {},
+        `${Account.me.user} vừa được mở ở một máy khác nên máy này tạm ngừng lưu lên máy chủ. Muốn chơi ở đây thì lấy tiến trình mới nhất về, máy kia sẽ dừng lại.`,
+      ),
+      this.button('Chơi tiếp ở đây', here, 'main'),
+      this.button('Về menu chính', () => Game.toMenu()),
+    );
+  },
+  /** Quà do trang quản lý gửi. */
+  openGifts() {
+    const list = Cloud.gifts;
+    if (!list.length) {
+      this.close();
+      return;
+    }
+    let busy = false;
+    const take = async () => {
+      if (busy) return;
+      busy = true;
+      let got = {};
+      try {
+        got = await Cloud.take();
+      } catch {
+        this.toast('Chưa tới được máy chủ, hãy thử lại', 'red');
+      }
+      if (Object.keys(got).length) {
+        Sound.sfx('win');
+        this.toast(listOf(got), 'gold');
+      }
+      this.close();
+    };
+    this.open(
+      'gifts',
+      true,
+      el('h2', {}, list.length > 1 ? `Bạn có ${list.length} món quà!` : 'Bạn có quà!'),
+      list.map((g) =>
+        el(
+          'div',
+          { class: 'parcel' },
+          g.note && el('p', {}, g.note),
+          this.loot(Object.fromEntries(Object.entries(g.goods).filter(([id]) => isGoods(id)))),
+        ),
+      ),
+      this.button('Nhận quà', take, 'main', { 'data-first': '' }),
+    );
   },
 
   /* ----- Đổi tên ----- */
@@ -32887,9 +33877,12 @@ const Game = {
     Object.keys(VFX).forEach((k, i) => setTimeout(() => fxArt(k), 500 + i * 60));
     Sound.sfxOn = settings.sfx;
     Sound.musicOn = settings.music;
+    document.title = `${TITLE.top} ${TITLE.low}: ${TITLE.tag}`;
     deviceId();
     this.keepAlive();
     this.showMenu();
+    Seat.ready = Seat.start();
+    Cloud.ready = Seat.ready.then(() => Cloud.wake());
     requestAnimationFrame((t) => {
       this.last = t;
       this.frame(t);
@@ -32943,7 +33936,74 @@ const Game = {
   toMenu() {
     Coop.leave();
     saveGame();
+    Cloud.push();
     this.swap(() => this.showMenu());
+  },
+  /** Rời màn đang chơi về menu, xong mới làm việc tiếp theo: dùng khi sắp đổi sang bản lưu khác. */
+  async quit() {
+    if (UI.mode === 'menu') return;
+    Coop.leave();
+    saveGame();
+    await new Promise((r) => {
+      this.swap(() => {
+        this.showMenu();
+        r();
+      });
+    });
+  },
+  /** Từ menu vào game: chờ tìm xong chỗ ghi và lấy xong tiến trình mới nhất, tối đa vài giây. */
+  async whenReady(go) {
+    if (this.holding) return;
+    this.holding = true;
+    let done = false;
+    const all = Promise.all([Seat.ready, Cloud.ready]).then(() => {
+        done = true;
+      }),
+      rest = (ms) =>
+        Promise.race([
+          all,
+          new Promise((r) => {
+            setTimeout(r, ms);
+          }),
+        ]);
+    await rest(50);
+    if (!done) {
+      UI.toast('Đang lấy tiến trình mới nhất…');
+      await rest(5000);
+    }
+    this.holding = false;
+    if (Cloud.clash) UI.openClash();
+    else if (Cloud.state === 'moved') UI.openMoved();
+    else if (Cloud.closed) UI.toast(Cloud.closed.text || 'Game đang bảo trì, bạn quay lại sau nhé', 'red');
+    else go();
+  },
+  /** Người chơi bấm Lưu tiến trình: ghi ngay, gửi lên máy chủ nếu tài khoản có, và báo cho máy bạn cùng lưu. */
+  async keep() {
+    if (!S || UI.mode === 'menu') return;
+    if (!saveGame()) {
+      Sound.sfx('deny');
+      UI.toast(Saved.line(), 'red');
+      return;
+    }
+    Coop.send(['save']);
+    Sound.sfx('shard');
+    const up = Cloud.acc && !Cloud.halted && (await Cloud.push());
+    if (Cloud.halted) {
+      if (!UI.blocking()) {
+        if (Cloud.clash) UI.openClash();
+        else UI.openMoved();
+      }
+      return;
+    }
+    UI.toast(
+      Coop.on
+        ? `Đã lưu tiến trình của bạn và ${Coop.mate.name}`
+        : up || !Cloud.acc
+          ? 'Đã lưu tiến trình'
+          : 'Đã lưu trên máy này, chưa tới được máy chủ',
+      'gold',
+    );
+    UI.paintSaved();
   },
   toCity() {
     this.travel(() => {
@@ -32976,15 +34036,22 @@ const Game = {
   },
   resume(then) {
     this.swap(() => {
-      Hero.recover((Date.now() - S.time) / 1000);
-      const info = Economy.offline();
+      const away = Math.max(0, (Date.now() - S.time) / 1000),
+        { spot } = S;
+      Hero.recover(away);
+      const info = Economy.offline(),
+        goods = info && Object.keys(info.waiting).length > 0;
       Market.tick();
       S.time = Date.now();
       UI.close();
-      this.scene = new City();
-      this.scene.enter();
+      const there = spot && Number.isFinite(spot.x + spot.y + spot.hp) && unlocked(chapterAt(spot.x, spot.y).id);
+      this.scene = there ? new World(HUB.id, spot) : new City();
+      if (there) this.scene.back(spot, away);
+      else this.scene.enter(); // thoát giữa chuyến phiêu lưu thì vào lại đúng chỗ đó
       if (then) then();
-      else if (info && Object.keys(info.waiting).length) UI.openOffline(info);
+      else if (goods && !there) UI.openOffline(info);
+      else if (Cloud.gifts.length) UI.openGifts();
+      if (goods && there) UI.toast('Công trình ở thị trấn đang giữ hàng chờ nhận');
     });
   },
   autoPause() {
@@ -33018,10 +34085,11 @@ const Game = {
           Field.remind(now);
         }
       }
-      if (this.saveClock > 8) {
+      if (this.saveClock > KEEP.every) {
         this.saveClock = 0;
         saveGame();
       }
+      Cloud.tick(dt);
     }
     // Chơi hai người thì không dừng được: thế giới chung vẫn chạy khi mở bảng hoặc khi mình đang ở thị trấn
     const shared = Coop.on && !this.busy ? Coop.world : null;
@@ -33082,6 +34150,7 @@ const Game = {
     addEventListener('pagehide', () => {
       if (S && UI.mode !== 'menu') saveGame();
       Coop.leave();
+      Cloud.push({ last: true });
     });
   },
   render(alpha) {

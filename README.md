@@ -1,9 +1,10 @@
-# Pixel Idle
+# Sealbound Pixel Idle
 
 Game pixel nhìn từ trên xuống, chơi ngay trên trình duyệt: phiêu lưu qua sáu vùng đất, hạ Boss, trồng trọt và xây thị trấn của riêng bạn. Chơi một mình hoặc cùng một người bạn qua mạng.
 
 - Máy tính: WASD hoặc phím mũi tên để đi, xem đủ phím trong mục Hướng dẫn của game.
 - Điện thoại: cần gạt và các nút hiện sẵn trên màn hình. Thêm trang vào màn hình chính để mở như một ứng dụng.
-- Tiến trình lưu trong trình duyệt của bạn. Tạo tài khoản trong game rồi lưu ra file để mang sang máy khác.
+- Game tự lưu vài giây một lần, hoặc nhấn U. Thoát giữa chuyến phiêu lưu thì lần sau vào lại đúng chỗ đang đứng.
+- Chơi hai người: lần sau cả hai bấm "Chơi tiếp cùng" ở menu chính để về lại phòng cũ.
 
-Toàn bộ game nằm trong `index.html` (Canvas và JavaScript thuần, hình vẽ bằng code). Phông chữ Handjet, giấy phép SIL OFL 1.1.
+Toàn bộ game nằm trong `index.html` (Canvas và JavaScript thuần, hình vẽ bằng code). Thư mục `quan-ly` là trang dành cho người quản lý, cần tài khoản có quyền. Phông chữ Handjet, giấy phép SIL OFL 1.1.
