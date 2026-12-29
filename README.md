@@ -1,0 +1,9 @@
+# Pixel Idle
+
+Game pixel nhìn từ trên xuống, chơi ngay trên trình duyệt: phiêu lưu qua sáu vùng đất, hạ Boss, trồng trọt và xây thị trấn của riêng bạn. Chơi một mình hoặc cùng một người bạn qua mạng.
+
+- Máy tính: WASD hoặc phím mũi tên để đi, xem đủ phím trong mục Hướng dẫn của game.
+- Điện thoại: cần gạt và các nút hiện sẵn trên màn hình. Thêm trang vào màn hình chính để mở như một ứng dụng.
+- Tiến trình lưu trong trình duyệt của bạn. Tạo tài khoản trong game rồi lưu ra file để mang sang máy khác.
+
+Toàn bộ game nằm trong `index.html` (Canvas và JavaScript thuần, hình vẽ bằng code). Phông chữ Handjet, giấy phép SIL OFL 1.1.
