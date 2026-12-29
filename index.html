@@ -4620,7 +4620,7 @@ body[data-panel='bag'] #hotbar button {
 <div id="veil"></div>
 <div id="boot" role="status"><b>SEALBOUND <i>PIXEL IDLE</i></b><div><i></i></div><span>Đang mở game...</span></div>
 
-<script>
+<script type="text/plain" id="ma-game">
 'use strict';
 /* =====================================================================
    SEALBOUND PIXEL IDLE - Phiêu lưu và xây thành phố
@@ -5552,7 +5552,7 @@ const ACCOUNT = { max: 8, user: [3, 16], pass: [8, 40], rounds: 150000, tries: 5
 /** Đổi tên nhân vật: free lần đầu không mất tiền, sau đó mỗi lần tốn cost vàng. */
 const RENAME = { free: 1, cost: 200, max: 16 };
 /** Tựa game hiện ở menu chính và trên thẻ trình duyệt. */
-const TITLE = { top: 'SEALBOUND', low: 'PIXEL IDLE', tag: 'Phiêu lưu và xây thành phố', version: '0.6.3' };
+const TITLE = { top: 'SEALBOUND', low: 'PIXEL IDLE', tag: 'Phiêu lưu và xây thành phố', version: '0.6.4' };
 /** Lưu tiến trình. every: tự lưu sau bấy nhiêu giây; safe: vào lại giữa chuyến phiêu lưu thì mấy giây đầu không trúng đòn; duo: nhớ phòng chơi chung gần nhất trong bấy nhiêu ngày; hope: khách chờ chủ phòng mở lại tối đa bấy nhiêu phút. */
 const KEEP = { every: 8, safe: 3, duo: 30, hope: 10 };
 /** Máy chủ tài khoản. url, key: địa chỉ và khóa công khai, để trống thì tài khoản chỉ nằm trên từng máy; every: số giây giữa hai lần gửi tiến trình lên; wait: chờ máy chủ trả lời tối đa bấy nhiêu giây. */
@@ -33770,492 +33770,36 @@ Object.assign(UI, {
 
 /* ===== THÔNG SỐ CHỈNH TỪ TRANG QUẢN LÝ ===== */
 
-/**
- * Danh mục thông số mà trang quản lý trên web được phép đổi. Con số trong code là mặc định; máy chủ chỉ giữ những số khác mặc định.
- * Mỗi ô: [đường dẫn, tên, ít nhất, nhiều nhất, { int, k: nhân khi hiện ra, unit }]. Ô lạ hoặc ngoài khoảng thì game bỏ qua hoặc kéo về trong khoảng.
- */
+/** Số mới được thay vào code lúc mở game (đoạn NẠP GAME cuối trang). Ở đây chỉ canh xem có bản mới hơn không: đang ở menu thì nạp lại ngay, đang chơi thì báo rồi chờ về menu. */
 const Tune = {
-  key: SAVE_KEY + '-thong-so',
-  base: null,
-  /** Những con số đứng riêng, không nằm trong bảng nào. */
-  lone: {
-    DAY_LENGTH: [
-      () => DAY_LENGTH,
-      (v) => {
-        DAY_LENGTH = v;
-      },
-    ],
-    SEED_BACK: [
-      () => SEED_BACK,
-      (v) => {
-        SEED_BACK = v;
-      },
-    ],
-    HURRY: [
-      () => HURRY,
-      (v) => {
-        HURRY = v;
-      },
-    ],
-    TICKET_GEMS: [
-      () => TICKET_GEMS,
-      (v) => {
-        TICKET_GEMS = v;
-      },
-    ],
-    FUEL_CHANCE: [
-      () => FUEL_CHANCE,
-      (v) => {
-        FUEL_CHANCE = v;
-      },
-    ],
-    ESTONE_CHANCE: [
-      () => ESTONE_CHANCE,
-      (v) => {
-        ESTONE_CHANCE = v;
-      },
-    ],
-    NODE_REGROW: [
-      () => NODE_REGROW,
-      (v) => {
-        NODE_REGROW = v;
-      },
-    ],
-    FOE_RETURN: [
-      () => FOE_RETURN,
-      (v) => {
-        FOE_RETURN = v;
-      },
-    ],
-    ELITE_RETURN: [
-      () => ELITE_RETURN,
-      (v) => {
-        ELITE_RETURN = v;
-      },
-    ],
-    BOSS_RETURN: [
-      () => BOSS_RETURN,
-      (v) => {
-        BOSS_RETURN = v;
-      },
-    ],
+  next: 0,
+  hear(v) {
+    v = Number(v) || 0;
+    if (window.soDangDung === undefined || v === window.soDangDung || v === this.next) return;
+    this.next = v;
+    if (UI.mode !== 'menu') UI.toast('Game vừa được chỉnh thông số. Về menu chính để dùng số mới.', 'gold');
   },
-  roots: {
-    DIAL,
-    HERO,
-    XP_CURVE,
-    FOES,
-    GOLEM,
-    ELITE,
-    SIGHT,
-    TOOL_POWER,
-    ITEMS,
-    CROPS,
-    MOUNTS,
-    SUMMON,
-    SHOP,
-    TASK_GIFT,
-    CLEAR_GIFT,
-    QUEST_GIFT,
-    BEACON,
-    RESCUE,
-    CROWD,
-  },
-  spot(path) {
-    const keys = path.split('.'),
-      last = keys.pop();
-    let o = this.roots;
-    for (const k of keys) o = o?.[k];
-    return [o, last];
-  },
-  get(path) {
-    if (this.lone[path]) return this.lone[path][0]();
-    const [o, k] = this.spot(path);
-    return o?.[k];
-  },
-  put(path, v) {
-    if (this.lone[path]) this.lone[path][1](v);
-    else {
-      const [o, k] = this.spot(path);
-      o[k] = v;
-    }
-  },
-
-  /** Các nhóm ô. part: { title, note, items } hoặc { title, note, cols, rows }. */
-  book() {
-    const times = { unit: 'lần' },
-      pct = { k: 100, unit: '%' },
-      sec = { unit: 'giây' },
-      int = { int: true },
-      big = 1e6;
-    const grid = (at, ids, cols, nameOf = (id) => ITEMS[id].name) => ({
-      cols: cols.map((c) => c[1]),
-      rows: ids.map((id) => ({
-        name: nameOf(id),
-        pic: ITEMS[id] && at === 'ITEMS' ? id : '',
-        cells: cols.map(([k, name, lo, hi, more]) =>
-          typeof this.get(`${at}.${id}.${k}`) === 'number'
-            ? [`${at}.${id}.${k}`, `${nameOf(id)}, ${name.toLowerCase()}`, lo, hi, more]
-            : null,
-        ),
-      })),
-    });
-    const kinds = (...k) =>
-        Object.keys(ITEMS).filter((id) => k.includes(ITEMS[id].kind) && !ITEMS[id].crop && !ITEMS[id].seed),
-      price = ['price', 'Giá bán', 0, big, int],
-      beasts = (boss) => Object.keys(FOES).filter((id) => !!FOES[id].boss === boss);
-    const foeCols = [
-        ['hp', 'Máu', 1, big, int],
-        ['dmg', 'Sát thương', 0, 1e4, int],
-        ['speed', 'Tốc độ', 0, 200],
-        ['xp', 'Kinh nghiệm', 0, 1e5, int],
-      ],
-      coin = (c) => Object.keys(c.cost)[0],
-      coinName = { gold: 'vàng', gems: 'gem' };
-    return [
-      {
-        id: 'hero',
-        name: 'Nhân vật',
-        parts: [
-          {
-            title: 'Hệ số nhân của nhân vật',
-            note: '1 là như bình thường, 1,5 là mạnh thêm một nửa, 0,5 là còn một nửa.',
-            items: [
-              ['DIAL.hp', 'Máu', 0.1, 20, times],
-              ['DIAL.st', 'Thể lực', 0.1, 20, times],
-              ['DIAL.dmg', 'Sát thương', 0.1, 50, times],
-              ['DIAL.speed', 'Tốc độ chạy', 0.3, 2.5, times],
-            ],
-          },
-          {
-            title: 'Lên cấp',
-            items: [
-              ['XP_CURVE.base', 'Kinh nghiệm để lên cấp 2', 5, 1e5, int],
-              ['XP_CURVE.step', 'Mỗi cấp sau cần thêm', 0, 1e5, int],
-              ['XP_CURVE.curve', 'Cấp cao cần thêm nhiều hơn', 0, 1000],
-            ],
-          },
-          {
-            title: 'Thể lực tốn mỗi việc',
-            items: [
-              ['HERO.cost.work', 'Chặt, cuốc, đào, câu', 0, 100, int],
-              ['HERO.cost.pick', 'Nhặt đồ dưới đất', 0, 100, int],
-              ['HERO.cost.kill', 'Hạ quái', 0, 100, int],
-            ],
-          },
-          {
-            title: 'Lướt và ra đòn',
-            items: [
-              ['HERO.dashCooldown', 'Chờ lướt lại', 0.1, 10, sec],
-              ['HERO.swingCooldown', 'Nghỉ giữa hai nhát', 0.1, 5, sec],
-              ['HERO.shootCooldown', 'Nghỉ giữa hai mũi tên', 0.1, 5, sec],
-              ['HERO.waterSlow', 'Tốc độ khi lội nước', 0.1, 1, pct],
-            ],
-          },
-        ],
-      },
-      {
-        id: 'foes',
-        name: 'Quái và Boss',
-        parts: [
-          {
-            title: 'Hệ số nhân cho mọi quái',
-            note: 'Áp dụng cho quái thường, tinh anh và năm Boss đầu. Golem Đá chỉnh riêng ở dưới. Quái đang đứng sẵn giữ số cũ, con mọc lại mới theo số mới.',
-            items: [
-              ['DIAL.foeHp', 'Máu', 0.05, 50, times],
-              ['DIAL.foeDmg', 'Sát thương', 0, 50, times],
-              ['DIAL.foeGold', 'Vàng rơi', 0, 50, times],
-            ],
-          },
-          {
-            title: 'Quái tinh anh so với quái thường',
-            items: [
-              ['ELITE.hp', 'Máu', 0.1, 50, times],
-              ['ELITE.dmg', 'Sát thương', 0.1, 50, times],
-              ['ELITE.xp', 'Kinh nghiệm', 0, 50, times],
-              ['ELITE.gold', 'Vàng', 0, 50, times],
-            ],
-          },
-          {
-            title: 'Xuất hiện và tầm nhìn',
-            note: 'Tầm nhìn tính bằng điểm ảnh, một ô đất là 16.',
-            items: [
-              ['FOE_RETURN', 'Quái thường trở lại sau', 5, 36000, sec],
-              ['ELITE_RETURN', 'Tinh anh trở lại sau', 5, 36000, sec],
-              ['BOSS_RETURN', 'Boss trở lại sau', 6e4, 6048e5, { k: 1 / 6e4, unit: 'phút' }],
-              ['SIGHT.foe', 'Quái thấy bạn từ', 10, 400, int],
-              ['SIGHT.boss', 'Boss thấy bạn từ', 50, 1000, int],
-            ],
-          },
-          {
-            title: 'Đồ hiếm quái thường rơi',
-            items: [
-              ['FUEL_CHANCE', 'Nhiên liệu bí mật', 0, 1, pct],
-              ['ESTONE_CHANCE', 'Đá cường hóa', 0, 1, pct],
-            ],
-          },
-          {
-            title: 'Từng loại quái, số ở cấp 1',
-            note: 'Quái cấp cao hơn thì máu, sát thương, kinh nghiệm tự tăng theo.',
-            ...grid('FOES', beasts(false), foeCols, (id) => FOES[id].name),
-          },
-          { title: 'Từng Boss, số ở cấp 1', ...grid('FOES', beasts(true), foeCols, (id) => FOES[id].name) },
-          {
-            title: 'Golem Đá',
-            items: [
-              ['GOLEM.hp', 'Máu', 1, 1e7, int],
-              ['GOLEM.touch', 'Sát thương khi chạm', 0, 1e4, int],
-              ['GOLEM.wave', 'Sát thương sóng đất', 0, 1e4, int],
-              ['GOLEM.rock', 'Sát thương đá rơi', 0, 1e4, int],
-              ['GOLEM.xp', 'Kinh nghiệm', 0, big, int],
-              ['GOLEM.gold', 'Vàng', 0, big, int],
-            ],
-          },
-        ],
-      },
-      {
-        id: 'items',
-        name: 'Vật phẩm',
-        parts: [
-          {
-            title: 'Vũ khí',
-            ...grid('ITEMS', kinds('weapon'), [
-              ['dmg', 'Sát thương', 0, 1e4, int],
-              ['dur', 'Độ bền', 1, 1e5, int],
-              price,
-            ]),
-          },
-          {
-            title: 'Mũ, áo, giày',
-            ...grid('ITEMS', kinds('helmet', 'armor', 'boots'), [['def', 'Giáp', 0, 1e4, int], price]),
-          },
-          { title: 'Dụng cụ', ...grid('ITEMS', kinds('tool'), [['dur', 'Độ bền', 1, 1e5, int], price]) },
-          {
-            title: 'Thức ăn',
-            ...grid('ITEMS', kinds('food'), [
-              ['hp', 'Hồi máu', 0, 1e4, int],
-              ['st', 'Hồi thể lực', 0, 1e4, int],
-              price,
-            ]),
-          },
-          { title: 'Nguyên liệu, đồ dùng', ...grid('ITEMS', kinds('material', 'use'), [price]) },
-          {
-            title: 'Thú cưỡi',
-            ...grid('MOUNTS', Object.keys(MOUNTS), [
-              ['speed', 'Chạy nhanh thêm', 0, 2, pct],
-              ['lv', 'Cấp cần có', 1, MAX_LEVEL, int],
-            ]),
-          },
-        ],
-      },
-      {
-        id: 'land',
-        name: 'Khai thác, ruộng đồng',
-        parts: [
-          {
-            title: 'Khai thác',
-            note: 'Cây, đá, quặng có 120 máu. Lực 40 thì ba nhát là đổ.',
-            items: [
-              ['TOOL_POWER.0', 'Lực tay không', 1, 1000, int],
-              ['TOOL_POWER.1', 'Lực dụng cụ gỗ', 1, 1000, int],
-              ['TOOL_POWER.2', 'Lực dụng cụ sắt', 1, 1000, int],
-              ['TOOL_POWER.3', 'Lực dụng cụ vàng', 1, 1000, int],
-              ['TOOL_POWER.4', 'Lực dụng cụ kim cương', 1, 1000, int],
-              ['NODE_REGROW', 'Cây, đá, quặng mọc lại sau', 5000, 864e5, { k: 1 / 1000, unit: 'giây' }],
-            ],
-          },
-          {
-            title: 'Cây trồng',
-            note: 'Ruộng đã gieo giữ giờ chín cũ.',
-            ...grid(
-              'CROPS',
-              Object.keys(CROPS),
-              [
-                ['lv', 'Mở ở cấp', 1, MAX_LEVEL, int],
-                ['time', 'Chín sau (phút)', 0.1, 10080],
-                ['cost', 'Giá hạt', 0, big, int],
-                ['price', 'Giá bán', 0, big, int],
-                ['n', 'Số thu', 1, 100, int],
-                ['xp', 'Kinh nghiệm', 0, 1e5, int],
-              ],
-              (id) => CROPS[id].name,
-            ),
-          },
-          {
-            title: 'Gặt và chín ngay',
-            items: [
-              ['SEED_BACK', 'Cơ hội nhặt lại hạt', 0, 1, pct],
-              ['HURRY', '1 gem bớt được', 10, 864e2, { k: 1 / 60, unit: 'phút' }],
-            ],
-          },
-        ],
-      },
-      {
-        id: 'shop',
-        name: 'Cửa hàng, triệu hồi',
-        parts: [
-          {
-            title: 'Tỉ lệ triệu hồi',
-            sum: 100,
-            note: 'Bốn bậc phải cộng lại đúng 100%.',
-            items: Object.keys(SUMMON.tiers).map((t) => [`SUMMON.tiers.${t}.chance`, SUMMON.tiers[t].name, 0, 1, pct]),
-          },
-          {
-            title: 'Vé và quà',
-            items: [
-              ['TICKET_GEMS', 'Giá một vé (gem)', 1, big, int],
-              ['SUMMON.sure', 'Chắc có Sử thi trong (lượt)', 1, 1000, int],
-              ['SUMMON.petBack', 'Trùng thú cưng đổi thành (gem)', 0, big, int],
-              ['SHOP.daily', 'Gem tặng mỗi ngày', 0, big, int],
-            ],
-          },
-          {
-            title: 'Giá hàng trong Cửa hàng',
-            items: SHOP.goods.map((g, i) => [
-              `SHOP.goods.${i}.cost.${coin(g)}`,
-              `${g.n} ${ITEMS[g.id].name} (${coinName[coin(g)]})`,
-              0,
-              big,
-              int,
-            ]),
-          },
-          {
-            title: 'Đổi gem lấy vàng',
-            items: SHOP.gold.flatMap((g, i) => [
-              [`SHOP.gold.${i}.n`, `${g.name}: số vàng`, 1, 1e7, int],
-              [`SHOP.gold.${i}.gems`, `${g.name}: giá gem`, 1, big, int],
-            ]),
-          },
-        ],
-      },
-      {
-        id: 'gifts',
-        name: 'Phần thưởng',
-        parts: [
-          {
-            title: 'Mỗi nhiệm vụ của chương',
-            items: [
-              ['TASK_GIFT.gold', 'Vàng ở chương 1', 0, big, int],
-              ['TASK_GIFT.more', 'Vàng thêm mỗi chương sau', 0, big, int],
-              ['TASK_GIFT.gems', 'Gem', 0, big, int],
-              ['TASK_GIFT.xp', 'Kinh nghiệm, tính theo một cấp', 0, 10, pct],
-              ['TASK_GIFT.stamina', 'Thể lực', 0, 1e4, int],
-            ],
-          },
-          {
-            title: 'Hạ Boss lần đầu',
-            items: [
-              ['CLEAR_GIFT.gems', 'Gem', 0, big, int],
-              ['CLEAR_GIFT.ticket', 'Vé triệu hồi', 0, 1000, int],
-            ],
-          },
-          {
-            title: 'Bảng nhiệm vụ',
-            items: [
-              ['QUEST_GIFT.gold', 'Vàng', 0, big, int],
-              ['QUEST_GIFT.more', 'Vàng thêm theo thứ tự việc', 0, big, int],
-              ['QUEST_GIFT.gems', 'Gem', 0, big, int],
-              ['QUEST_GIFT.bread', 'Bánh mì', 0, 99, int],
-              ['QUEST_GIFT.xp', 'Kinh nghiệm', 0, big, int],
-              ['QUEST_GIFT.xpLevel', 'Kinh nghiệm thêm theo cấp', 0, 1e4, int],
-            ],
-          },
-          {
-            title: 'Cột ánh sáng',
-            items: [
-              ['BEACON.gems', 'Gem mỗi cột', 0, big, int],
-              ['BEACON.last', 'Gem cột cuối của vùng', 0, big, int],
-              ['BEACON.xp', 'Kinh nghiệm mỗi cột', 0, big, int],
-              ['BEACON.more', 'Kinh nghiệm thêm mỗi chương sau', 0, big, int],
-            ],
-          },
-        ],
-      },
-      {
-        id: 'world',
-        name: 'Thế giới, hai người',
-        parts: [
-          { title: 'Ngày đêm', items: [['DAY_LENGTH', 'Một ngày trong game dài', 30, 864e2, sec]] },
-          {
-            title: 'Chơi cùng bạn',
-            items: [
-              ['CROWD.foe', 'Máu quái khi có hai người', 0.1, 20, times],
-              ['CROWD.boss', 'Máu Boss khi có hai người', 0.1, 20, times],
-              ['RESCUE.wait', 'Nằm chờ cứu tối đa', 1, 600, sec],
-              ['RESCUE.time', 'Đứng cạnh bao lâu thì cứu được', 0.1, 60, sec],
-              ['RESCUE.near', 'Khoảng cách cứu (điểm ảnh)', 5, 200, int],
-            ],
-          },
-        ],
-      },
-    ];
-  },
-  /** Mọi ô, trải phẳng. */
-  dials() {
-    return this.book().flatMap((g) =>
-      g.parts.flatMap((p) => p.items || p.rows.flatMap((r) => r.cells.filter(Boolean))),
-    );
-  },
-
-  /** Đặt lại toàn bộ thông số: có trong want thì theo want, không có thì về mặc định. */
-  apply(want) {
-    if (!this.base)
-      this.base = this.dials().map(([path, , lo, hi, more]) => ({
-        path,
-        lo,
-        hi,
-        int: !!more?.int,
-        own: this.get(path),
-      }));
-    want = want && typeof want === 'object' ? want : {};
-    const odds = this.base.filter((d) => /^SUMMON\.tiers/.test(d.path)),
-      whole =
-        Math.abs(odds.reduce((n, d) => n + (Number.isFinite(want[d.path]) ? want[d.path] : d.own), 0) - 1) < 0.001;
-    let moved = false;
-    for (const d of this.base) {
-      let v =
-        Object.hasOwn(want, d.path) && Number.isFinite(want[d.path]) && (whole || !odds.includes(d))
-          ? clamp(want[d.path], d.lo, d.hi)
-          : d.own;
-      if (d.int && v !== d.own) v = Math.round(v);
-      if (v !== this.get(d.path)) {
-        this.put(d.path, v);
-        moved = true;
-      }
-    }
-    if (!moved) return false;
-    for (const [id, c] of Object.entries(CROPS)) {
-      ITEMS[id].price = c.price;
-      Object.assign(ITEMS[seedOf(id)], seedNote(c));
-    }
-    const pl = Game.scene?.stage?.player;
-    if (S && pl) {
-      const k = Hero.stats(),
-        full = pl.hp / pl.maxHp;
-      pl.maxHp = k.maxHp;
-      pl.hp = Math.min(k.maxHp, Math.ceil(full * k.maxHp));
-      pl.maxSt = k.maxSt;
-      S.st = Math.min(S.st, k.maxSt);
-    }
-    return true;
-  },
-  /** Máy chủ vừa báo thông số: dùng ngay và nhớ lại cho lần mở không có mạng. */
-  hear(want) {
-    this.apply(want);
+  tick() {
+    if (
+      !this.next ||
+      UI.mode !== 'menu' ||
+      UI.panel !== 'menu' ||
+      UI.asking ||
+      Coop.on ||
+      Cloud.sending ||
+      Game.busy ||
+      Game.holding
+    )
+      return;
+    const v = String(this.next);
+    this.next = 0;
     try {
-      if (want && Object.keys(want).length) localStorage.setItem(this.key, JSON.stringify(want));
-      else localStorage.removeItem(this.key);
+      if (sessionStorage.getItem('sealbound-nap') === v) return;
+      sessionStorage.setItem('sealbound-nap', v);
     } catch {
-      /* trình duyệt chặn lưu trữ */
+      return;
     }
-  },
-  recall() {
-    if (!Cloud.on) return;
-    try {
-      this.apply(JSON.parse(localStorage.getItem(this.key)));
-    } catch {
-      /* bản nhớ hỏng thì dùng số mặc định */
-    }
+    window.location.reload();
   },
 };
 
@@ -34419,7 +33963,7 @@ const Game = {
     Sound.musicOn = settings.music;
     document.title = `${TITLE.top} ${TITLE.low}: ${TITLE.tag}`;
     deviceId();
-    Tune.recall();
+    setInterval(() => Tune.tick(), 1500);
     this.keepAlive();
     this.showMenu();
     Seat.ready = Seat.start();
@@ -34731,6 +34275,204 @@ warmUp().then(() => {
   $('#boot').classList.add('gone');
   setTimeout(() => $('#boot').remove(), 400);
 });
+</script>
+<script>
+/* ===== NẠP GAME =====
+   Code game nằm trong khối ma-game ở trên. Đoạn này hỏi máy chủ xem trang quản lý có đổi thông số nào không, thay vào rồi mới chạy.
+   Không có mạng thì dùng số nhận lần trước; số mới làm game lỗi thì chạy bằng số gốc. */
+/**
+ * Thay các con số, câu chữ mà trang quản lý đã đổi vào code game. Mỗi chỗ sửa: i vị trí, b chữ đứng trước, o cũ, n mới, a chữ đứng sau, t là chữ nằm giữa hai dấu \`.
+ * Chỉ nhận dữ liệu thuần (số, chữ, bảng), không nhận lệnh, nên không ai chèn được code lạ qua đường này. Chỗ nào không còn khớp thì bỏ qua.
+ */
+function vaSo(code, list) {
+  const word =
+    /\s+|'(?:[^'\\<\n]|\\[^\n])*'|"(?:[^"\\<\n]|\\[^\n])*"|\d+(?:\.\d+)?(?:e[-+]?\d+)?(?![\w$.])|\.\.\.|\(\) =>|(?:chance|randInt|pick)\(|[[\]{},:)-]|(?:true|false|null)(?![\w$])|[A-Za-z_$][\w$]*(?=\s*:)/y;
+  const data = (t) => {
+    word.lastIndex = 0;
+    while (word.lastIndex < t.length) if (!word.test(t)) return false;
+    return true;
+  };
+  const text = (t) => /^(?:[^`\\$<]|\\[\\`$n]|\$(?!\{|$))*$/.test(t);
+  /** Mọi đoạn chữ nằm giữa hai dấu ` trong code. */
+  const quotes = () => {
+    const out = [],
+      deep = [],
+      part = /\/\/[^\n]*|\/\*[\s\S]*?\*\/|'(?:[^'\\\n]|\\[\s\S])*'|"(?:[^"\\\n]|\\[\s\S])*"|[\w$]+|\s+|[\s\S]/y,
+      rule = /\/(?:[^/\\[\n]|\\.|\[(?:[^\]\\\n]|\\.)*\])+\/[a-z]*/y,
+      body = /(?:[^`\\$]|\\[\s\S]|\$(?!\{))*/y;
+    let i = 0,
+      last = '';
+    const inside = () => {
+      body.lastIndex = i;
+      body.test(code);
+      out.push([i, body.lastIndex]);
+      i = body.lastIndex;
+      if (code[i] === '`') {
+        i++;
+        last = '`';
+      } else {
+        i += 2;
+        deep.push(0);
+        last = '{';
+      }
+    };
+    while (i < code.length) {
+      if (
+        code[i] === '/' &&
+        !'/*'.includes(code[i + 1]) &&
+        (/^[(,=:[!&|?{};+\-*%<>~^]?$/.test(last) || /^(?:return|typeof|case|in|of)$/.test(last))
+      ) {
+        rule.lastIndex = i;
+        if (rule.test(code)) {
+          i = rule.lastIndex;
+          last = 'x';
+          continue;
+        }
+      }
+      part.lastIndex = i;
+      part.test(code);
+      const w = code.slice(i, part.lastIndex);
+      i = part.lastIndex;
+      if (/^(?:\s|\/[/*])/.test(w)) continue;
+      last = w;
+      if (w === '`') inside();
+      else if (deep.length && w === '{') deep[deep.length - 1]++;
+      else if (deep.length && w === '}') {
+        if (deep[deep.length - 1]) deep[deep.length - 1]--;
+        else {
+          deep.pop();
+          inside();
+        }
+      }
+    }
+    return out;
+  };
+  const shut = code.indexOf('const CLOUD = {'),
+    open = code.indexOf('}', shut),
+    cuts = [],
+    bad = [];
+  let marks = null;
+  for (const e of list) {
+    const all = e.b + e.o + e.a;
+    let p = Number.isInteger(e.i) && code.startsWith(all, e.i - e.b.length) ? e.i - e.b.length : -1;
+    if (p < 0) {
+      p = code.indexOf(all);
+      if (p >= 0 && code.indexOf(all, p + 1) >= 0) p = -1;
+    }
+    const from = p + e.b.length,
+      to = from + e.o.length,
+      fine =
+        p >= 0 &&
+        (to < shut || from > open) &&
+        (e.t
+          ? text(e.n) && (marks ||= quotes()).some(([x, y]) => x <= from && to <= y)
+          : data(e.n) &&
+            (data(e.o) || (e.n[0] === '[' && /^[A-Z][A-Z\d_]*(?:\.\w+)*$/.test(e.o) && /[\s,;}\]]/.test(code[to]))));
+    if (fine) cuts.push([from, to, e]);
+    else bad.push(e);
+  }
+  cuts.sort((x, y) => x[0] - y[0] || x[1] - y[1]);
+  let out = '',
+    at = 0;
+  for (const [from, to, e] of cuts) {
+    if (from < at) {
+      bad.push(e);
+      continue;
+    }
+    out += code.slice(at, from) + e.n;
+    at = to;
+  }
+  return { code: out + code.slice(at), bad };
+}
+
+(() => {
+  const box = document.getElementById('ma-game');
+  if (!box) return;
+  const code = box.textContent,
+    KEY = 'sealbound-chinh-so',
+    cloud = /const CLOUD = \{([^}]*)\}/.exec(code)?.[1] || '',
+    at = (k) => new RegExp(`\\b${k}: '([^']*)'`).exec(cloud)?.[1] || '';
+  let kept = null,
+    gone = false;
+  try {
+    kept = JSON.parse(localStorage.getItem(KEY));
+  } catch {
+    /* bản nhớ hỏng thì bỏ */
+  }
+  const keep = (d) => {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(d));
+    } catch {
+      /* trình duyệt chặn lưu trữ */
+    }
+  };
+  const run = (text) => {
+    let bad = null;
+    const hear = (e) => {
+        bad ||= e.error || e;
+      },
+      s = document.createElement('script');
+    addEventListener('error', hear);
+    s.textContent = text;
+    document.body.append(s);
+    removeEventListener('error', hear);
+    return bad;
+  };
+  const start = () => {
+    if (gone) return;
+    gone = true;
+    const url = at('url');
+    window.soDangDung = (url && kept?.v) || 0;
+    if (!url || !kept?.edits?.length || kept.off) {
+      run(code);
+      return;
+    }
+    let bad = null;
+    const off = () => keep({ ...kept, off: true }),
+      hear = (e) => {
+        bad ||= e.reason || e.error || e;
+      };
+    addEventListener('error', hear);
+    addEventListener('unhandledrejection', hear);
+    try {
+      bad = run(vaSo(code, kept.edits).code);
+    } catch (e) {
+      bad = new SyntaxError(e.message);
+    }
+    if (bad) {
+      off();
+      if (bad instanceof SyntaxError) run(code);
+      else location.reload();
+      return;
+    }
+    setTimeout(() => {
+      removeEventListener('error', hear);
+      removeEventListener('unhandledrejection', hear);
+      if (bad && document.getElementById('boot')) {
+        off();
+        location.reload();
+      }
+    }, 5000); // mở mãi không xong vì số mới: quay về số gốc
+  };
+  if (!at('url')) {
+    start();
+    return;
+  }
+  setTimeout(start, 2500);
+  fetch(`${at('url')}/rest/v1/rpc/sb_tune`, {
+    method: 'POST',
+    headers: { apikey: at('key'), 'content-type': 'application/json' },
+    body: JSON.stringify({ p_v: kept?.v || 0 }),
+  })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((d) => {
+      if (!Array.isArray(d?.edits) || d.v === kept?.v) return;
+      keep(d);
+      if (!gone) kept = d;
+    })
+    .catch(() => {})
+    .then(start);
+})();
 </script>
 </body>
 </html>
