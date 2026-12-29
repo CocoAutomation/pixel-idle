@@ -5757,7 +5757,7 @@ const ACCOUNT = { max: 8, user: [3, 16], pass: [8, 40], rounds: 150000, tries: 5
 /** Đổi tên nhân vật: free lần đầu không mất tiền, sau đó mỗi lần tốn cost vàng. */
 const RENAME = { free: 1, cost: 200, max: 16 };
 /** Tựa game hiện ở menu chính và trên thẻ trình duyệt. */
-const TITLE = { top: 'SEALBOUND', low: 'PIXEL IDLE', tag: 'Phiêu lưu và xây thành phố', version: '0.7.1' };
+const TITLE = { top: 'SEALBOUND', low: 'PIXEL IDLE', tag: 'Phiêu lưu và xây thành phố', version: '0.7.2' };
 /** Lưu tiến trình. every: tự lưu sau bấy nhiêu giây; safe: vào lại giữa chuyến phiêu lưu thì mấy giây đầu không trúng đòn; duo: nhớ phòng chơi chung gần nhất trong bấy nhiêu ngày; hope: khách chờ chủ phòng mở lại tối đa bấy nhiêu phút. */
 const KEEP = { every: 8, safe: 3, duo: 30, hope: 10 };
 /** Máy chủ tài khoản. url, key: địa chỉ và khóa công khai, để trống thì tài khoản chỉ nằm trên từng máy; every: số giây giữa hai lần gửi tiến trình lên; wait: chờ máy chủ trả lời tối đa bấy nhiêu giây. */
@@ -5767,8 +5767,8 @@ const CLOUD = {
   every: 60,
   wait: 9,
 };
-/** Chơi đôi. direct: chờ hai máy nối thẳng tối đa mấy giây rồi đi vòng qua máy chủ của game; khi đi vòng thì cứ every giây gửi tin một lần, và chiếu người bạn trễ lag mili giây cho mượt. */
-const JOIN = { direct: 6, every: 0.12, lag: 260 };
+/** Chơi đôi. find: nhập mã rồi thì tìm phòng tối đa mấy giây; direct: chờ hai máy nối thẳng tối đa mấy giây rồi đi vòng qua máy chủ của game; khi đi vòng thì cứ every giây gửi tin một lần, và chiếu người bạn trễ lag mili giây cho mượt. */
+const JOIN = { find: 20, direct: 6, every: 0.12, lag: 260 };
 /** Hai nút chọn chế độ chơi ở menu chính. full: 1 là hiện nút Toàn màn hình. */
 const MENU = { solo: 'Chơi đơn', duo: 'Chơi đôi', full: 1 };
 /** Các cuộc phiêu lưu: mỗi cuộc có thị trấn, nhân vật và bản đồ riêng, chơi đơn hay chơi đôi đều dùng chung danh sách này. max: mỗi người tạo tối đa mấy cuộc (nhiều nhất là 3); name: tên dài tối đa mấy chữ. */
@@ -30352,32 +30352,48 @@ class Broker {
 /**
  * Phòng trên máy chủ của game: một kênh phát tin (Supabase Realtime) mang tên mã phòng, ai ở trong kênh cũng nghe được.
  * Mỗi tin có from (máy gửi), to (máy nhận, bỏ trống là cho cả phòng) và k (loại tin).
+ * Thẻ bị che thì trình duyệt hãm đồng hồ, máy chủ tưởng máy đã tắt và đóng phòng: vì vậy mọi việc theo giờ nằm trong pulse(), do Worker gõ nhịp (Game.keepAlive).
  */
 class Hall {
-  constructor(code, me, role, { onReady, onLetter, onError, onDetour }) {
+  constructor(code, me, role, { onReady, onHere, onLetter, onError, onDetour }) {
     Object.assign(this, {
       topic: 'realtime:' + NET.room + code,
       me,
       role,
       onReady,
+      onHere,
       onLetter,
       onError,
       onDetour,
       tries: 0,
       ref: 1,
       ready: false,
+      met: false,
       joined: false,
       done: false,
     });
-    this.connect();
+    this.beat = setInterval(() => this.pulse(), 500);
+    navigator.locks
+      ?.request(
+        'sealbound-phong',
+        { mode: 'shared' },
+        () =>
+          new Promise((r) => {
+            if (this.done) r();
+            else this.free = r;
+          }),
+      )
+      .catch(() => {});
+    this.connect(); // giữ khoá để trình duyệt không cho thẻ này ngủ
   }
   connect() {
     this.joined = false;
     this.ref = 1;
+    this.redial = 0;
+    this.due = performance.now() + 9000;
     const ws = (this.ws = new WebSocket(
-        `${CLOUD.url.replace(/^http/, 'ws')}/realtime/v1/websocket?apikey=${CLOUD.key}&vsn=1.0.0`,
-      )),
-      slow = setTimeout(() => ws.close(), 9000);
+      `${CLOUD.url.replace(/^http/, 'ws')}/realtime/v1/websocket?apikey=${CLOUD.key}&vsn=1.0.0`,
+    ));
     ws.onopen = () =>
       this.raw(this.topic, 'phx_join', {
         config: { broadcast: { self: false, ack: false }, presence: { key: '' }, private: false },
@@ -30389,7 +30405,9 @@ class Hall {
       } catch {
         return;
       }
-      if (m.topic !== this.topic || this.done) return;
+      if (this.done || ws !== this.ws) return;
+      if (this.joined) this.due = performance.now() + 45000;
+      if (m.topic !== this.topic) return;
       if (m.event === 'broadcast') this.hear(m.payload?.payload);
       else if (m.event === 'phx_close' || m.event === 'phx_error') ws.close();
       else if (m.event === 'phx_reply' && m.ref === '1') {
@@ -30397,37 +30415,85 @@ class Hall {
           ws.close();
           return;
         }
-        clearTimeout(slow);
         this.joined = true;
         this.tries = 0;
-        clearInterval(this.beat);
-        this.beat = setInterval(() => this.raw('phoenix', 'heartbeat', {}), 20000);
+        this.ping = performance.now();
+        this.due = this.ping + 45000;
         if (!this.ready) this.enter();
       }
     };
     ws.onclose = () => {
-      clearTimeout(slow);
-      clearInterval(this.beat);
-      const was = this.joined;
-      this.joined = false;
-      if (this.done) return;
-      if (!was && this.tries++ > 1) this.fail('offline');
-      else this.again = setTimeout(() => this.connect(), 1000);
+      if (ws === this.ws) this.lost();
     };
   }
-  /** Chủ phòng hỏi xem mã đã có ai dùng chưa; khách thì gõ cửa ngay, không ai trả lời là phòng chưa mở. */
+  lost() {
+    const was = this.joined;
+    this.joined = false;
+    if (this.done) return;
+    if (!was && this.tries++ > 1) this.fail('offline');
+    else this.redial = performance.now() + (was ? 100 : 1000);
+  }
+  /** Bỏ đường cũ, kể cả khi nó còn tưởng là đang mở, rồi gọi lại. */
+  hang() {
+    const ws = this.ws;
+    this.ws = { readyState: 3, close() {} };
+    ws.onclose = ws.onmessage = null;
+    ws.close();
+    this.lost();
+  }
+  pulse() {
+    if (this.done) return;
+    const now = performance.now();
+    if (this.redial) {
+      if (now > this.redial) this.connect();
+      return;
+    }
+    if (now > this.due) {
+      this.hang();
+      return;
+    }
+    if (!this.joined) return;
+    if (now - this.ping > 20000) {
+      this.ping = now;
+      this.raw('phoenix', 'heartbeat', {});
+    }
+    if (this.opens && now > this.opens) {
+      this.opens = 0;
+      this.ready = true;
+      this.onReady();
+    }
+    if (this.role === 'guest' && !this.met) {
+      if (now > this.until) this.fail('missing');
+      else if (now > this.knock) {
+        this.knock = now + 2500;
+        this.onReady();
+      }
+    }
+  }
+  /** Vừa quay lại game: điện thoại có thể đã cắt mạng lúc ngủ, nên hỏi thử máy chủ, 2,5 giây không trả lời thì gọi lại. */
+  wake() {
+    if (this.done || this.redial) {
+      this.redial &&= 1;
+      return;
+    }
+    if (this.joined) {
+      this.ping = performance.now();
+      this.raw('phoenix', 'heartbeat', {});
+      this.due = Math.min(this.due, this.ping + 2500);
+    }
+    this.pulse();
+  }
+  /** Chủ phòng hỏi xem mã đã có ai dùng chưa; khách thì gõ cửa vài giây một lần, quá JOIN.find giây không ai trả lời là phòng chưa mở. */
   enter() {
     if (this.role === 'guest') {
       this.ready = true;
-      this.wait = setTimeout(() => this.fail('missing'), 3500);
+      this.knock = performance.now() + 2500;
+      this.until = performance.now() + JOIN.find * 1000;
       this.onReady();
       return;
     }
     this.put({ k: 'claim' });
-    this.wait = setTimeout(() => {
-      this.ready = true;
-      this.onReady();
-    }, 700);
+    this.opens = performance.now() + 700;
   }
   hear(d) {
     if (!d || typeof d !== 'object' || !d.from || d.from === this.me || (d.to && d.to !== this.me)) return;
@@ -30442,7 +30508,10 @@ class Hall {
         this.onLetter(d.from, d, 'OFFER');
       }
     } else if (host ? d.k === 'detour' || d.k === 'data' || d.k === 'end' : d.to) {
-      clearTimeout(this.wait);
+      if (!host && !this.met) {
+        this.met = true;
+        this.onHere?.();
+      }
       if (d.k === 'ANSWER') this.onLetter(d.from, d, 'ANSWER');
       else if (d.k !== 'here') this.onDetour(d);
     }
@@ -30474,8 +30543,7 @@ class Hall {
   close() {
     this.done = true;
     clearInterval(this.beat);
-    clearTimeout(this.again);
-    clearTimeout(this.wait);
+    this.free?.();
     this.ws.close();
   }
 }
@@ -30495,8 +30563,15 @@ class Detour {
       late: null,
       last: '',
       at: 0,
+      out: 0,
     });
-    this.beat = setInterval(() => this.flush(), Math.max(50, JOIN.every * 1000));
+    this.beat = setInterval(() => this.pulse(), 40);
+  }
+  pulse() {
+    const now = performance.now();
+    if (now - this.out < Math.max(50, JOIN.every * 1000) - 15) return;
+    this.out = now;
+    this.flush();
   }
   /** Vị trí (fast) chỉ giữ bản mới nhất; đứng yên thì thưa bớt. */
   send(data, fast = false) {
@@ -30874,10 +30949,9 @@ const Coop = {
       this.hope = false;
       this.set('off', note);
     };
-    this.timer = setTimeout(
-      () => fail('Không nối được tới máy kia. Hãy thử lại, hoặc thử đổi mạng (ví dụ dùng 4G thay cho Wi-Fi).'),
-      25000,
-    );
+    const slow = () =>
+      fail('Không nối được tới máy kia. Hãy thử lại, hoặc thử đổi mạng (ví dụ dùng 4G thay cho Wi-Fi).');
+    this.timer = setTimeout(slow, 25000 + JOIN.find * 1000);
     link
       .invite()
       .then(() => {
@@ -30891,8 +30965,13 @@ const Coop = {
           link.end();
           this.broker.put({ k: 'detour' });
         };
-        this.soon = setTimeout(() => this.detour?.(), JOIN.direct * 1000);
         this.broker = this.door(code, 'guest', {
+          onHere: () => {
+            if (this.turn !== turn) return;
+            clearTimeout(this.timer);
+            this.timer = setTimeout(slow, 25000);
+            this.soon = setTimeout(() => this.detour?.(), JOIN.direct * 1000);
+          },
           onReady: () =>
             this.broker.letter('OFFER', NET.room + code, link.pc.localDescription, { v: NET.version, me: this.me }),
           onLetter: (from, d) => {
@@ -30906,7 +30985,7 @@ const Coop = {
               );
               return;
             }
-            if (this.trying === link)
+            if (this.trying === link && link.pc.signalingState === 'have-local-offer')
               link.finish(d.sdp).catch(() => {
                 if (this.detour) this.detour();
                 else fail('Không đọc được thư trả lời của máy kia, hãy thử lại.');
@@ -30915,7 +30994,7 @@ const Coop = {
           onError: (why) =>
             fail(
               why === 'missing'
-                ? `Không thấy phòng ${code}. Kiểm tra lại mã, và nhớ là người tạo phòng phải đang mở game.`
+                ? `Không thấy phòng ${code}. Kiểm tra lại mã, và nhờ người tạo phòng mở lại màn hình game rồi thử lại.`
                 : 'Không tới được máy chủ ghép nối. Hãy kiểm tra mạng, hoặc dùng mã dài.',
               why,
             ),
@@ -34930,7 +35009,11 @@ const UI = {
         ),
         c.stage === 'waiting' ? copy(c.room) : el('p', { class: 'note' }, 'Đang xin mã phòng…'),
         c.stage === 'waiting' &&
-          el('p', { class: 'note' }, 'Cứ chơi tiếp trong lúc chờ, phòng vẫn mở. Có người vào game sẽ báo.'),
+          el(
+            'p',
+            { class: 'note' },
+            'Cứ chơi tiếp trong lúc chờ, phòng vẫn mở. Có người vào game sẽ báo. Dùng điện thoại thì gửi mã xong hãy quay lại game ngay, vì ở ứng dụng khác game bị tạm ngủ.',
+          ),
         el(
           'div',
           { class: 'row' },
@@ -38812,10 +38895,23 @@ const Game = {
       const w = new Worker(
         URL.createObjectURL(new Blob(['setInterval(() => postMessage(0), 40)'], { type: 'text/javascript' })),
       );
-      w.onmessage = () => this.catchUp();
+      w.onmessage = () => {
+        Coop.broker?.pulse?.();
+        Coop.link?.pulse?.();
+        this.catchUp();
+      };
     } catch {
       /* không có Worker: bạn chỉ thấy khựng khi mình ẩn thẻ */
     }
+    for (const [who, what] of [
+      [document, 'visibilitychange'],
+      [document, 'resume'],
+      [window, 'pageshow'],
+      [window, 'online'],
+    ])
+      who.addEventListener(what, () => {
+        if (!document.hidden) Coop.broker?.wake?.();
+      });
     addEventListener('pagehide', () => {
       if (S && UI.mode !== 'menu') saveGame();
       Coop.leave();

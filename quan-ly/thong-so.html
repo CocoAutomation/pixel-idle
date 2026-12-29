@@ -1150,7 +1150,7 @@ const GROUPS = [
         items: [
           P('CROWD.foe', 'Nhân máu quái với'), P('CROWD.boss', 'Nhân máu Boss với'), P('RESCUE.wait', 'Nằm chờ cứu tối đa', { unit: 'giây' }),
           P('RESCUE.time', 'Đứng cạnh bao lâu thì cứu được', { unit: 'giây' }), P('RESCUE.near', 'Khoảng cách cứu'),
-          P('JOIN.direct', 'Chờ nối thẳng tối đa', { unit: 'giây', min: 2, max: 15, note: 'Quá lâu thì tự đi vòng qua máy chủ' }),
+          P('JOIN.find', 'Nhập mã rồi tìm phòng tối đa', { unit: 'giây', min: 5, max: 60 }), P('JOIN.direct', 'Chờ nối thẳng tối đa', { unit: 'giây', min: 2, max: 15, note: 'Quá lâu thì tự đi vòng qua máy chủ' }),
           P('JOIN.every', 'Đi vòng: gửi tin mỗi', { unit: 'giây', min: 0.08, max: 0.5, note: 'Nhỏ hơn thì mượt hơn nhưng tốn hạn mức máy chủ' }), P('JOIN.lag', 'Đi vòng: hình người bạn trễ', { unit: 'mili giây', min: 150, max: 800 }),
         ],
       },
