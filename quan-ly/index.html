@@ -97,15 +97,25 @@ const chapterText = (n) => (n > 0 ? `Xong chương ${n}` : 'Chương 1');
 
 /* ----- Nói chuyện với máy chủ ----- */
 const Server = {
-  url: '', key: '', version: '', token: sessionStorage.getItem('sealbound-quan-ly'), user: '',
+  url: '', key: '', version: '', token: sessionStorage.getItem('sealbound-quan-ly'),
   /** Địa chỉ máy chủ nằm sẵn trong game, trang này đọc lại từ đó để chỉ phải khai báo một chỗ. */
   async find() {
     const text = await (await fetch('../index.html', { cache: 'no-cache' })).text(), cloud = /const CLOUD = \{([^}]*)\}/.exec(text)?.[1] || '', get = (k, from) => new RegExp(`${k}: '([^']*)'`).exec(from)?.[1] || '';
     this.url = get('url', cloud); this.key = get('key', cloud); this.version = get('version', /const TITLE = \{([^}]*)\}/.exec(text)?.[1] || '');
   },
-  async call(name, args = {}) {
-    let r; try { r = await fetch(`${this.url}/rest/v1/rpc/sb_${name}`, { method: 'POST', headers: { apikey: this.key, 'content-type': 'application/json' }, body: JSON.stringify(args) }); } catch { throw new Error('Không tới được máy chủ, hãy kiểm tra mạng.'); }
-    const d = await r.json().catch(() => ({})); if (r.ok) return d; if (d.message === 'login') { this.forget(); showLogin('Phiên đăng nhập đã hết, hãy đăng nhập lại.'); } throw new Error({ login: 'Phiên đăng nhập đã hết, hãy đăng nhập lại.', admin: 'Tài khoản này không có quyền quản lý.' }[d.message] || `Máy chủ báo lỗi: ${d.message || r.status}`);
+  async call(name, args = {}, pass = '') {
+    let r; try { r = await fetch(`${this.url}/rest/v1/rpc/sb_${name}`, { method: 'POST', headers: { apikey: this.key, 'content-type': 'application/json', ...(pass && { authorization: `Bearer ${pass}` }) }, body: JSON.stringify(args) }); } catch { throw new Error('Không tới được máy chủ, hãy kiểm tra mạng.'); }
+    const d = await r.json().catch(() => ({})); if (r.ok) return d; if (d.message === 'login') { this.forget(); showLogin('Phiên đăng nhập đã hết, hãy đăng nhập lại.'); } throw new Error({ login: 'Phiên đăng nhập đã hết, hãy đăng nhập lại.', admin: 'Địa chỉ Gmail này không có quyền quản lý.' }[d.message] || `Máy chủ báo lỗi: ${d.message || r.status}`);
+  },
+  /** Nhờ máy chủ gửi link đăng nhập về hộp thư. Link quay lại đúng trang này. */
+  async mail(email) {
+    let r; try { r = await fetch(`${this.url}/auth/v1/otp?redirect_to=${encodeURIComponent(location.origin + location.pathname)}`, { method: 'POST', headers: { apikey: this.key, 'content-type': 'application/json' }, body: JSON.stringify({ email, create_user: true }) }); } catch { throw new Error('Không tới được máy chủ, hãy kiểm tra mạng.'); }
+    if (r.ok) return; const d = await r.json().catch(() => ({}));
+    throw new Error(r.status === 429 ? 'Vừa gửi thư rồi. Hãy tìm thư đó trong Gmail, hoặc chờ rồi thử lại (mỗi giờ chỉ gửi được vài thư).' : `Không gửi được thư tới địa chỉ này (${d.error_code || d.code || r.status}).`);
+  },
+  /** Vừa bấm link trong thư: đổi lấy phiên quản lý 8 giờ, rồi bỏ ngay phiên của hộp thư vì không cần tới nữa. */
+  async arrive(pass) {
+    try { const r = await this.call('admin_enter', {}, pass); this.keep(r.token); } finally { fetch(`${this.url}/auth/v1/logout`, { method: 'POST', headers: { apikey: this.key, authorization: `Bearer ${pass}` } }).catch(() => {}); }
   },
   /** Việc của ban quản lý: máy chủ tự kiểm tra quyền ở từng lần gọi. */
   async admin(name, args = {}) { const d = await this.call('admin_' + name, { p_token: this.token, ...args }); if (d?.bad) throw new Error(d.bad); return d; },
@@ -136,16 +146,16 @@ async function open(to, ...args) {
 
 /* ----- Đăng nhập ----- */
 function showLogin(message = '') {
-  document.body.className = 'out'; $('#leave').hidden = true; $('#who').textContent = ''; const user = el('input', { autocomplete: 'username', autocapitalize: 'off', spellcheck: 'false', required: true }), pass = el('input', { type: 'password', autocomplete: 'current-password', required: true }), warn = el('p', { class: 'bad', role: 'alert', hidden: !message }, message), go = el('button', { class: 'main' }, 'Đăng nhập');
+  document.body.className = 'out'; $('#leave').hidden = true; $('#who').textContent = ''; const mail = el('input', { type: 'email', autocomplete: 'email', autocapitalize: 'off', spellcheck: 'false', required: true }), warn = el('p', { class: 'bad', role: 'alert', hidden: !message }, message), go = el('button', { class: 'main' }, 'Gửi link đăng nhập');
   const send = async (e) => {
-    e.preventDefault(); go.disabled = true; warn.hidden = true;
-    try { const r = await Server.call('login', { p_user: user.value.trim(), p_pass: pass.value.normalize('NFC') }); if (r.bad) throw new Error(r.bad); if (!r.admin) { Server.call('logout', { p_token: r.token }).catch(() => {}); throw new Error('Tài khoản này chưa có quyền quản lý.'); } Server.keep(r.token); Server.user = r.user; enter(); } catch (err) { warn.textContent = err.message; warn.hidden = false; go.disabled = false; }
+    e.preventDefault(); go.disabled = true; warn.hidden = true; const to = mail.value.trim();
+    try { await Server.mail(to); show(el('section', { class: 'stack' }, el('h1', { style: 'margin:0' }, 'Hãy mở Gmail'), el('p', {}, `Đã gửi link đăng nhập tới ${to}. Bấm link trong thư là vào trang quản lý, mỗi link dùng được một lần.`), el('p', { class: 'note' }, 'Không thấy thư thì tìm trong mục Thư rác.'), el('div', {}, el('button', { onclick: () => showLogin() }, 'Quay lại')))); } catch (err) { warn.textContent = err.message; warn.hidden = false; go.disabled = false; }
   };
-  show(el('section', {}, el('form', { class: 'stack', onsubmit: send }, el('h1', { style: 'margin:0' }, 'Đăng nhập quản lý'), el('p', { class: 'note' }, 'Dùng tài khoản trong game đã được cấp quyền quản lý.'), field('Tên đăng nhập', user), field('Mật khẩu', pass), warn, el('div', { class: 'row' }, go, el('a', { class: 'button', href: '../' }, 'Về trang chơi game')))));
-  user.focus();
+  show(el('section', {}, el('form', { class: 'stack', onsubmit: send }, el('h1', { style: 'margin:0' }, 'Đăng nhập quản lý'), el('p', { class: 'note' }, 'Nhập Gmail của người quản lý, link đăng nhập sẽ được gửi về đó. Tài khoản chơi game không dùng ở đây.'), field('Gmail', mail), warn, el('div', { class: 'row' }, go, el('a', { class: 'button', href: '../' }, 'Về trang chơi game')))));
+  mail.focus();
 }
 function enter() {
-  document.body.className = ''; $('#leave').hidden = false; $('#who').textContent = Server.user; $('#nav').replaceChildren(...Object.entries(PAGES).map(([k, [name]]) => el('button', { 'data-page': k, onclick: () => open(k) }, name))); open('home');
+  document.body.className = ''; $('#leave').hidden = false; $('#who').textContent = 'Quản lý'; $('#nav').replaceChildren(...Object.entries(PAGES).map(([k, [name]]) => el('button', { 'data-page': k, onclick: () => open(k) }, name))); open('home');
 }
 
 /* ----- Tổng quan ----- */
@@ -223,13 +233,15 @@ async function showNews() {
 async function showLog() { const list = await Server.admin('log'); return [el('h1', {}, 'Nhật ký'), el('section', {}, list.length ? el('div', { class: 'table' }, el('table', {}, el('thead', {}, el('tr', {}, ['Lúc', 'Người làm', 'Việc', 'Với ai'].map((t) => el('th', {}, t)))), el('tbody', {}, list.map((l) => el('tr', {}, el('td', {}, when(l.at)), el('td', {}, l.admin), el('td', { style: 'white-space:normal' }, l.what.startsWith('Tặng quà ') ? l.what.replace(/(\d+) ([a-z0-9_:]+)/g, (_, n, id) => `${num(n)} ${itemName(id)}`) : l.what), el('td', {}, l.who || '')))))) : el('p', { class: 'note' }, 'Chưa có việc nào.'))]; }
 
 /* ----- Mở trang ----- */
-$('#leave').addEventListener('click', () => { Server.call('logout', { p_token: Server.token }).catch(() => {}); Server.forget(); turn++; showLogin(); });
+$('#leave').addEventListener('click', () => { Server.call('admin_leave', { p_token: Server.token }).catch(() => {}); Server.forget(); turn++; showLogin(); });
 (async () => {
+  const back = new URLSearchParams(location.hash.slice(1)); if (location.hash) history.replaceState(null, '', location.pathname);   // khóa trong link không được nằm lại trên thanh địa chỉ
   try { await Server.find(); } catch { show(el('section', { class: 'stack' }, el('h1', { style: 'margin:0' }, 'Hãy mở trang này trên web'), el('p', { class: 'note' }, 'Trang quản lý cần nằm cạnh game trên web, không mở thẳng từ file trong máy được.'))); return; }
   $('#where').textContent = Server.version ? `Bản ${Server.version}` : '';
   if (!Server.url) { show(el('section', { class: 'stack' }, el('h1', { style: 'margin:0' }, 'Chưa nối máy chủ'), el('p', { class: 'note' }, 'Game đang chạy không có máy chủ nên tài khoản và tiến trình nằm trên từng máy của người chơi, trang này chưa có gì để quản lý. Nối máy chủ xong thì trang tự hoạt động.'), el('div', {}, el('a', { class: 'button', href: '../' }, 'Về trang chơi game')))); return; }
-  if (!Server.token) { showLogin(); return; }
-  try { const r = await Server.call('load', { p_token: Server.token, p_rev: -1 }); if (r.bad || !r.admin) { Server.forget(); showLogin(r.why === 'login' ? '' : r.bad || ''); return; } Server.user = r.user || ''; enter(); } catch (e) { show(el('section', { class: 'stack' }, el('p', { class: 'bad' }, e.message), el('div', {}, el('button', { onclick: () => location.reload() }, 'Thử lại')))); }
+  if (back.get('access_token')) { try { await Server.arrive(back.get('access_token')); } catch (e) { Server.forget(); showLogin(e.message); return; } }
+  if (back.get('error')) { showLogin('Link đăng nhập đã hết hạn hoặc đã dùng rồi, hãy gửi link mới.'); return; }
+  if (Server.token) enter(); else showLogin();
 })();
 </script>
 </body>
