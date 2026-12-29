@@ -4647,7 +4647,7 @@ body[data-panel='bag'] #hotbar button {
 const TILE = 16; // cạnh một ô, tính bằng pixel gốc
 const STEP = 1 / 60; // deltaTime cố định: mọi logic chạy đúng 60 bước/giây
 const MAX_STEPS = 5; // số bước bù tối đa mỗi khung hình khi máy bị khựng
-const DAY_LENGTH = 500; // một ngày trong game dài bao nhiêu giây
+let DAY_LENGTH = 500; // một ngày trong game dài bao nhiêu giây
 
 // Loại ô địa hình
 const GROUND = 0,
@@ -5404,7 +5404,7 @@ function rollGems(kind) {
 const CLEAR_GIFT = { gems: 100, ticket: 1 }; // thưởng lần đầu hạ Boss của mỗi chương
 
 /** Cột triệu hồi. Mỗi lượt tốn 1 vé; chances cộng lại bằng 1; trong một bậc, món nào cũng có cơ hội như nhau. */
-const TICKET_GEMS = 100;
+let TICKET_GEMS = 100;
 const SUMMON = {
   sure: 10, // chắc chắn có Sử thi trở lên trong 10 lượt
   tiers: {
@@ -5552,7 +5552,7 @@ const ACCOUNT = { max: 8, user: [3, 16], pass: [8, 40], rounds: 150000, tries: 5
 /** Đổi tên nhân vật: free lần đầu không mất tiền, sau đó mỗi lần tốn cost vàng. */
 const RENAME = { free: 1, cost: 200, max: 16 };
 /** Tựa game hiện ở menu chính và trên thẻ trình duyệt. */
-const TITLE = { top: 'SEALBOUND', low: 'PIXEL IDLE', tag: 'Phiêu lưu và xây thành phố', version: '0.6.2' };
+const TITLE = { top: 'SEALBOUND', low: 'PIXEL IDLE', tag: 'Phiêu lưu và xây thành phố', version: '0.6.3' };
 /** Lưu tiến trình. every: tự lưu sau bấy nhiêu giây; safe: vào lại giữa chuyến phiêu lưu thì mấy giây đầu không trúng đòn; duo: nhớ phòng chơi chung gần nhất trong bấy nhiêu ngày; hope: khách chờ chủ phòng mở lại tối đa bấy nhiêu phút. */
 const KEEP = { every: 8, safe: 3, duo: 30, hope: 10 };
 /** Máy chủ tài khoản. url, key: địa chỉ và khóa công khai, để trống thì tài khoản chỉ nằm trên từng máy; every: số giây giữa hai lần gửi tiến trình lên; wait: chờ máy chủ trả lời tối đa bấy nhiêu giây. */
@@ -5700,6 +5700,11 @@ const CROPS = {
   },
 };
 const seedOf = (id) => id + '_seed';
+/** Phần của túi hạt đi theo số liệu cây trồng. */
+const seedNote = (c) => ({
+  price: Math.max(1, Math.round(c.cost / 2)),
+  text: `Gieo xuống mảnh ruộng trống, chín sau ${c.time < 60 ? c.time + ' phút' : String(Math.round(c.time / 6) / 10).replace('.', ',') + ' giờ'}.`,
+});
 for (const [id, c] of Object.entries(CROPS)) {
   ITEMS[id] = {
     id,
@@ -5714,8 +5719,7 @@ for (const [id, c] of Object.entries(CROPS)) {
     name: `Hạt ${c.name.toLowerCase()}`,
     kind: 'material',
     seed: id,
-    price: Math.max(1, Math.round(c.cost / 2)),
-    text: `Gieo xuống mảnh ruộng trống, chín sau ${c.time < 60 ? c.time + ' phút' : String(c.time / 60).replace('.', ',') + ' giờ'}.`,
+    ...seedNote(c),
   };
 }
 /** Mảnh ruộng 2x2 ô, mua trong Cửa hàng. Mảnh sau đắt hơn mảnh trước; cứ lên 2 cấp thì được mua thêm một mảnh. */
@@ -5730,8 +5734,8 @@ const PLOT = {
 };
 const plotLimit = () => Math.min(PLOT.max, PLOT.first + Math.floor(S.lv / 2));
 const plotPrice = (n) => Math.round((20 * 1.15 ** n) / 5) * 5;
-const SEED_BACK = 0.4; // cơ hội nhặt lại một hạt khi gặt
-const HURRY = 600; // chín ngay: 1 gem cho mỗi 10 phút còn lại
+let SEED_BACK = 0.4; // cơ hội nhặt lại một hạt khi gặt
+let HURRY = 600; // chín ngay: 1 gem cho mỗi 10 phút còn lại
 
 /**
  * Kỹ năng học ở Trại huấn luyện, chia hai nhánh. Mỗi nhánh là lưới 3 cột x 4 bậc.
@@ -15832,6 +15836,8 @@ const Input = {
 
 /* ===== 7. NGƯỜI CHƠI ===== */
 
+/** Hệ số nhân chung, 1 là như bình thường; trang quản lý trên web chỉnh được. */
+const DIAL = { hp: 1, st: 1, dmg: 1, speed: 1, foeHp: 1, foeDmg: 1, foeGold: 1 };
 const HERO = {
   jump: 152,
   jump2: 142,
@@ -17121,17 +17127,16 @@ const FOES = {
     bits: ['#ffffff', '#b8d4ee'],
   },
 };
-const FUEL_CHANCE = 0.12,
+let FUEL_CHANCE = 0.12,
   ESTONE_CHANCE = 0.05; // tỉ lệ quái thường rơi Nhiên liệu bí mật và Đá cường hóa
 /** Chỉ số tăng theo cấp: nhân với chỉ số ở cấp 1. */
 const growth = (lv) => {
-  const u = lv - 1;
-  return {
-    hp: 1 + u * 0.28 + u * u * 0.0015,
-    dmg: 1 + u * 0.18 + u * u * 0.0006,
-    xp: 1 + u * 0.14,
-    gold: 1 + u * 0.12,
-  };
+  const u = lv - 1,
+    k = { hp: 1 + u * 0.28 + u * u * 0.0015, dmg: 1 + u * 0.18 + u * u * 0.0006, xp: 1 + u * 0.14, gold: 1 + u * 0.12 };
+  k.hp *= DIAL.foeHp;
+  k.dmg *= DIAL.foeDmg;
+  k.gold *= DIAL.foeGold;
+  return k;
 };
 /** Quái tinh anh: cùng loài nhưng mạnh hơn hẳn, có hào quang và bắn thêm một chùm đạn. */
 const ELITE = {
@@ -17186,7 +17191,7 @@ class Foe {
     this.def = def;
     this.r = def.r;
     this.elite = elite;
-    this.hp = this.maxHp = Math.round(def.hp * k.hp * more.hp);
+    this.hp = this.maxHp = Math.max(1, Math.round(def.hp * k.hp * more.hp));
     this.dmg = Math.round(def.dmg * k.dmg * more.dmg);
     this.xp = Math.round(def.xp * k.xp * more.xp);
     this.rich = k.gold * more.gold;
@@ -18366,7 +18371,7 @@ const Hero = {
       (1 + Economy.level('forge') * 0.025) *
       (1 + perk('power')) *
       (pet === 'pet_fox' ? 1.12 : pet === 'pet_dragon' ? 1.2 : 1);
-    return {
+    const k = {
       strength: Math.floor(strength),
       agility,
       energy,
@@ -18380,6 +18385,11 @@ const Hero = {
       hunter: perk('hunter'),
       dash: HERO.dashCooldown * (1 - perk('swift') * 2),
     };
+    k.maxHp = Math.max(1, Math.round(k.maxHp * DIAL.hp));
+    k.maxSt = Math.max(1, Math.round(k.maxSt * DIAL.st));
+    k.damage = Math.round(k.damage * DIAL.dmg);
+    k.speed *= DIAL.speed;
+    return k;
   },
   /** Giáp giảm sát thương theo tỉ lệ, không bao giờ về 0. */
   reduce(damage) {
@@ -22882,7 +22892,10 @@ const Cloud = {
   hear(r) {
     const had = this.gifts.length,
       boost = this.boost;
-    if (r.news) this.news = r.news;
+    if (r.news) {
+      this.news = r.news;
+      Tune.hear(r.news.tune);
+    }
     if (r.admin !== undefined) this.admin = !!r.admin;
     if (r.gifts) this.gifts = r.gifts.filter((g) => Object.keys(g.goods).some(isGoods));
     if (UI.mode !== 'menu') {
@@ -24355,7 +24368,7 @@ const bossName = (ch) => (CHAPTERS[ch].boss === 'golem' ? 'Golem Đá' : FOES[CH
 /** Cổng vào các chương, nằm trên ranh giới với đồng cỏ. Chương 1 mở sẵn, các chương sau có phong ấn. */
 const GATES = GATE_AT.map(([x, y], ch) => ({ ch, x, y })),
   GATE_HALF = 2; // lối qua cổng rộng năm ô
-const NODE_REGROW = 180 * 1000,
+let NODE_REGROW = 180 * 1000,
   FOE_RETURN = 80,
   ELITE_RETURN = 180,
   BOSS_RETURN = 0.5 * 3600 * 1000;
@@ -33755,6 +33768,497 @@ Object.assign(UI, {
   },
 });
 
+/* ===== THÔNG SỐ CHỈNH TỪ TRANG QUẢN LÝ ===== */
+
+/**
+ * Danh mục thông số mà trang quản lý trên web được phép đổi. Con số trong code là mặc định; máy chủ chỉ giữ những số khác mặc định.
+ * Mỗi ô: [đường dẫn, tên, ít nhất, nhiều nhất, { int, k: nhân khi hiện ra, unit }]. Ô lạ hoặc ngoài khoảng thì game bỏ qua hoặc kéo về trong khoảng.
+ */
+const Tune = {
+  key: SAVE_KEY + '-thong-so',
+  base: null,
+  /** Những con số đứng riêng, không nằm trong bảng nào. */
+  lone: {
+    DAY_LENGTH: [
+      () => DAY_LENGTH,
+      (v) => {
+        DAY_LENGTH = v;
+      },
+    ],
+    SEED_BACK: [
+      () => SEED_BACK,
+      (v) => {
+        SEED_BACK = v;
+      },
+    ],
+    HURRY: [
+      () => HURRY,
+      (v) => {
+        HURRY = v;
+      },
+    ],
+    TICKET_GEMS: [
+      () => TICKET_GEMS,
+      (v) => {
+        TICKET_GEMS = v;
+      },
+    ],
+    FUEL_CHANCE: [
+      () => FUEL_CHANCE,
+      (v) => {
+        FUEL_CHANCE = v;
+      },
+    ],
+    ESTONE_CHANCE: [
+      () => ESTONE_CHANCE,
+      (v) => {
+        ESTONE_CHANCE = v;
+      },
+    ],
+    NODE_REGROW: [
+      () => NODE_REGROW,
+      (v) => {
+        NODE_REGROW = v;
+      },
+    ],
+    FOE_RETURN: [
+      () => FOE_RETURN,
+      (v) => {
+        FOE_RETURN = v;
+      },
+    ],
+    ELITE_RETURN: [
+      () => ELITE_RETURN,
+      (v) => {
+        ELITE_RETURN = v;
+      },
+    ],
+    BOSS_RETURN: [
+      () => BOSS_RETURN,
+      (v) => {
+        BOSS_RETURN = v;
+      },
+    ],
+  },
+  roots: {
+    DIAL,
+    HERO,
+    XP_CURVE,
+    FOES,
+    GOLEM,
+    ELITE,
+    SIGHT,
+    TOOL_POWER,
+    ITEMS,
+    CROPS,
+    MOUNTS,
+    SUMMON,
+    SHOP,
+    TASK_GIFT,
+    CLEAR_GIFT,
+    QUEST_GIFT,
+    BEACON,
+    RESCUE,
+    CROWD,
+  },
+  spot(path) {
+    const keys = path.split('.'),
+      last = keys.pop();
+    let o = this.roots;
+    for (const k of keys) o = o?.[k];
+    return [o, last];
+  },
+  get(path) {
+    if (this.lone[path]) return this.lone[path][0]();
+    const [o, k] = this.spot(path);
+    return o?.[k];
+  },
+  put(path, v) {
+    if (this.lone[path]) this.lone[path][1](v);
+    else {
+      const [o, k] = this.spot(path);
+      o[k] = v;
+    }
+  },
+
+  /** Các nhóm ô. part: { title, note, items } hoặc { title, note, cols, rows }. */
+  book() {
+    const times = { unit: 'lần' },
+      pct = { k: 100, unit: '%' },
+      sec = { unit: 'giây' },
+      int = { int: true },
+      big = 1e6;
+    const grid = (at, ids, cols, nameOf = (id) => ITEMS[id].name) => ({
+      cols: cols.map((c) => c[1]),
+      rows: ids.map((id) => ({
+        name: nameOf(id),
+        pic: ITEMS[id] && at === 'ITEMS' ? id : '',
+        cells: cols.map(([k, name, lo, hi, more]) =>
+          typeof this.get(`${at}.${id}.${k}`) === 'number'
+            ? [`${at}.${id}.${k}`, `${nameOf(id)}, ${name.toLowerCase()}`, lo, hi, more]
+            : null,
+        ),
+      })),
+    });
+    const kinds = (...k) =>
+        Object.keys(ITEMS).filter((id) => k.includes(ITEMS[id].kind) && !ITEMS[id].crop && !ITEMS[id].seed),
+      price = ['price', 'Giá bán', 0, big, int],
+      beasts = (boss) => Object.keys(FOES).filter((id) => !!FOES[id].boss === boss);
+    const foeCols = [
+        ['hp', 'Máu', 1, big, int],
+        ['dmg', 'Sát thương', 0, 1e4, int],
+        ['speed', 'Tốc độ', 0, 200],
+        ['xp', 'Kinh nghiệm', 0, 1e5, int],
+      ],
+      coin = (c) => Object.keys(c.cost)[0],
+      coinName = { gold: 'vàng', gems: 'gem' };
+    return [
+      {
+        id: 'hero',
+        name: 'Nhân vật',
+        parts: [
+          {
+            title: 'Hệ số nhân của nhân vật',
+            note: '1 là như bình thường, 1,5 là mạnh thêm một nửa, 0,5 là còn một nửa.',
+            items: [
+              ['DIAL.hp', 'Máu', 0.1, 20, times],
+              ['DIAL.st', 'Thể lực', 0.1, 20, times],
+              ['DIAL.dmg', 'Sát thương', 0.1, 50, times],
+              ['DIAL.speed', 'Tốc độ chạy', 0.3, 2.5, times],
+            ],
+          },
+          {
+            title: 'Lên cấp',
+            items: [
+              ['XP_CURVE.base', 'Kinh nghiệm để lên cấp 2', 5, 1e5, int],
+              ['XP_CURVE.step', 'Mỗi cấp sau cần thêm', 0, 1e5, int],
+              ['XP_CURVE.curve', 'Cấp cao cần thêm nhiều hơn', 0, 1000],
+            ],
+          },
+          {
+            title: 'Thể lực tốn mỗi việc',
+            items: [
+              ['HERO.cost.work', 'Chặt, cuốc, đào, câu', 0, 100, int],
+              ['HERO.cost.pick', 'Nhặt đồ dưới đất', 0, 100, int],
+              ['HERO.cost.kill', 'Hạ quái', 0, 100, int],
+            ],
+          },
+          {
+            title: 'Lướt và ra đòn',
+            items: [
+              ['HERO.dashCooldown', 'Chờ lướt lại', 0.1, 10, sec],
+              ['HERO.swingCooldown', 'Nghỉ giữa hai nhát', 0.1, 5, sec],
+              ['HERO.shootCooldown', 'Nghỉ giữa hai mũi tên', 0.1, 5, sec],
+              ['HERO.waterSlow', 'Tốc độ khi lội nước', 0.1, 1, pct],
+            ],
+          },
+        ],
+      },
+      {
+        id: 'foes',
+        name: 'Quái và Boss',
+        parts: [
+          {
+            title: 'Hệ số nhân cho mọi quái',
+            note: 'Áp dụng cho quái thường, tinh anh và năm Boss đầu. Golem Đá chỉnh riêng ở dưới. Quái đang đứng sẵn giữ số cũ, con mọc lại mới theo số mới.',
+            items: [
+              ['DIAL.foeHp', 'Máu', 0.05, 50, times],
+              ['DIAL.foeDmg', 'Sát thương', 0, 50, times],
+              ['DIAL.foeGold', 'Vàng rơi', 0, 50, times],
+            ],
+          },
+          {
+            title: 'Quái tinh anh so với quái thường',
+            items: [
+              ['ELITE.hp', 'Máu', 0.1, 50, times],
+              ['ELITE.dmg', 'Sát thương', 0.1, 50, times],
+              ['ELITE.xp', 'Kinh nghiệm', 0, 50, times],
+              ['ELITE.gold', 'Vàng', 0, 50, times],
+            ],
+          },
+          {
+            title: 'Xuất hiện và tầm nhìn',
+            note: 'Tầm nhìn tính bằng điểm ảnh, một ô đất là 16.',
+            items: [
+              ['FOE_RETURN', 'Quái thường trở lại sau', 5, 36000, sec],
+              ['ELITE_RETURN', 'Tinh anh trở lại sau', 5, 36000, sec],
+              ['BOSS_RETURN', 'Boss trở lại sau', 6e4, 6048e5, { k: 1 / 6e4, unit: 'phút' }],
+              ['SIGHT.foe', 'Quái thấy bạn từ', 10, 400, int],
+              ['SIGHT.boss', 'Boss thấy bạn từ', 50, 1000, int],
+            ],
+          },
+          {
+            title: 'Đồ hiếm quái thường rơi',
+            items: [
+              ['FUEL_CHANCE', 'Nhiên liệu bí mật', 0, 1, pct],
+              ['ESTONE_CHANCE', 'Đá cường hóa', 0, 1, pct],
+            ],
+          },
+          {
+            title: 'Từng loại quái, số ở cấp 1',
+            note: 'Quái cấp cao hơn thì máu, sát thương, kinh nghiệm tự tăng theo.',
+            ...grid('FOES', beasts(false), foeCols, (id) => FOES[id].name),
+          },
+          { title: 'Từng Boss, số ở cấp 1', ...grid('FOES', beasts(true), foeCols, (id) => FOES[id].name) },
+          {
+            title: 'Golem Đá',
+            items: [
+              ['GOLEM.hp', 'Máu', 1, 1e7, int],
+              ['GOLEM.touch', 'Sát thương khi chạm', 0, 1e4, int],
+              ['GOLEM.wave', 'Sát thương sóng đất', 0, 1e4, int],
+              ['GOLEM.rock', 'Sát thương đá rơi', 0, 1e4, int],
+              ['GOLEM.xp', 'Kinh nghiệm', 0, big, int],
+              ['GOLEM.gold', 'Vàng', 0, big, int],
+            ],
+          },
+        ],
+      },
+      {
+        id: 'items',
+        name: 'Vật phẩm',
+        parts: [
+          {
+            title: 'Vũ khí',
+            ...grid('ITEMS', kinds('weapon'), [
+              ['dmg', 'Sát thương', 0, 1e4, int],
+              ['dur', 'Độ bền', 1, 1e5, int],
+              price,
+            ]),
+          },
+          {
+            title: 'Mũ, áo, giày',
+            ...grid('ITEMS', kinds('helmet', 'armor', 'boots'), [['def', 'Giáp', 0, 1e4, int], price]),
+          },
+          { title: 'Dụng cụ', ...grid('ITEMS', kinds('tool'), [['dur', 'Độ bền', 1, 1e5, int], price]) },
+          {
+            title: 'Thức ăn',
+            ...grid('ITEMS', kinds('food'), [
+              ['hp', 'Hồi máu', 0, 1e4, int],
+              ['st', 'Hồi thể lực', 0, 1e4, int],
+              price,
+            ]),
+          },
+          { title: 'Nguyên liệu, đồ dùng', ...grid('ITEMS', kinds('material', 'use'), [price]) },
+          {
+            title: 'Thú cưỡi',
+            ...grid('MOUNTS', Object.keys(MOUNTS), [
+              ['speed', 'Chạy nhanh thêm', 0, 2, pct],
+              ['lv', 'Cấp cần có', 1, MAX_LEVEL, int],
+            ]),
+          },
+        ],
+      },
+      {
+        id: 'land',
+        name: 'Khai thác, ruộng đồng',
+        parts: [
+          {
+            title: 'Khai thác',
+            note: 'Cây, đá, quặng có 120 máu. Lực 40 thì ba nhát là đổ.',
+            items: [
+              ['TOOL_POWER.0', 'Lực tay không', 1, 1000, int],
+              ['TOOL_POWER.1', 'Lực dụng cụ gỗ', 1, 1000, int],
+              ['TOOL_POWER.2', 'Lực dụng cụ sắt', 1, 1000, int],
+              ['TOOL_POWER.3', 'Lực dụng cụ vàng', 1, 1000, int],
+              ['TOOL_POWER.4', 'Lực dụng cụ kim cương', 1, 1000, int],
+              ['NODE_REGROW', 'Cây, đá, quặng mọc lại sau', 5000, 864e5, { k: 1 / 1000, unit: 'giây' }],
+            ],
+          },
+          {
+            title: 'Cây trồng',
+            note: 'Ruộng đã gieo giữ giờ chín cũ.',
+            ...grid(
+              'CROPS',
+              Object.keys(CROPS),
+              [
+                ['lv', 'Mở ở cấp', 1, MAX_LEVEL, int],
+                ['time', 'Chín sau (phút)', 0.1, 10080],
+                ['cost', 'Giá hạt', 0, big, int],
+                ['price', 'Giá bán', 0, big, int],
+                ['n', 'Số thu', 1, 100, int],
+                ['xp', 'Kinh nghiệm', 0, 1e5, int],
+              ],
+              (id) => CROPS[id].name,
+            ),
+          },
+          {
+            title: 'Gặt và chín ngay',
+            items: [
+              ['SEED_BACK', 'Cơ hội nhặt lại hạt', 0, 1, pct],
+              ['HURRY', '1 gem bớt được', 10, 864e2, { k: 1 / 60, unit: 'phút' }],
+            ],
+          },
+        ],
+      },
+      {
+        id: 'shop',
+        name: 'Cửa hàng, triệu hồi',
+        parts: [
+          {
+            title: 'Tỉ lệ triệu hồi',
+            sum: 100,
+            note: 'Bốn bậc phải cộng lại đúng 100%.',
+            items: Object.keys(SUMMON.tiers).map((t) => [`SUMMON.tiers.${t}.chance`, SUMMON.tiers[t].name, 0, 1, pct]),
+          },
+          {
+            title: 'Vé và quà',
+            items: [
+              ['TICKET_GEMS', 'Giá một vé (gem)', 1, big, int],
+              ['SUMMON.sure', 'Chắc có Sử thi trong (lượt)', 1, 1000, int],
+              ['SUMMON.petBack', 'Trùng thú cưng đổi thành (gem)', 0, big, int],
+              ['SHOP.daily', 'Gem tặng mỗi ngày', 0, big, int],
+            ],
+          },
+          {
+            title: 'Giá hàng trong Cửa hàng',
+            items: SHOP.goods.map((g, i) => [
+              `SHOP.goods.${i}.cost.${coin(g)}`,
+              `${g.n} ${ITEMS[g.id].name} (${coinName[coin(g)]})`,
+              0,
+              big,
+              int,
+            ]),
+          },
+          {
+            title: 'Đổi gem lấy vàng',
+            items: SHOP.gold.flatMap((g, i) => [
+              [`SHOP.gold.${i}.n`, `${g.name}: số vàng`, 1, 1e7, int],
+              [`SHOP.gold.${i}.gems`, `${g.name}: giá gem`, 1, big, int],
+            ]),
+          },
+        ],
+      },
+      {
+        id: 'gifts',
+        name: 'Phần thưởng',
+        parts: [
+          {
+            title: 'Mỗi nhiệm vụ của chương',
+            items: [
+              ['TASK_GIFT.gold', 'Vàng ở chương 1', 0, big, int],
+              ['TASK_GIFT.more', 'Vàng thêm mỗi chương sau', 0, big, int],
+              ['TASK_GIFT.gems', 'Gem', 0, big, int],
+              ['TASK_GIFT.xp', 'Kinh nghiệm, tính theo một cấp', 0, 10, pct],
+              ['TASK_GIFT.stamina', 'Thể lực', 0, 1e4, int],
+            ],
+          },
+          {
+            title: 'Hạ Boss lần đầu',
+            items: [
+              ['CLEAR_GIFT.gems', 'Gem', 0, big, int],
+              ['CLEAR_GIFT.ticket', 'Vé triệu hồi', 0, 1000, int],
+            ],
+          },
+          {
+            title: 'Bảng nhiệm vụ',
+            items: [
+              ['QUEST_GIFT.gold', 'Vàng', 0, big, int],
+              ['QUEST_GIFT.more', 'Vàng thêm theo thứ tự việc', 0, big, int],
+              ['QUEST_GIFT.gems', 'Gem', 0, big, int],
+              ['QUEST_GIFT.bread', 'Bánh mì', 0, 99, int],
+              ['QUEST_GIFT.xp', 'Kinh nghiệm', 0, big, int],
+              ['QUEST_GIFT.xpLevel', 'Kinh nghiệm thêm theo cấp', 0, 1e4, int],
+            ],
+          },
+          {
+            title: 'Cột ánh sáng',
+            items: [
+              ['BEACON.gems', 'Gem mỗi cột', 0, big, int],
+              ['BEACON.last', 'Gem cột cuối của vùng', 0, big, int],
+              ['BEACON.xp', 'Kinh nghiệm mỗi cột', 0, big, int],
+              ['BEACON.more', 'Kinh nghiệm thêm mỗi chương sau', 0, big, int],
+            ],
+          },
+        ],
+      },
+      {
+        id: 'world',
+        name: 'Thế giới, hai người',
+        parts: [
+          { title: 'Ngày đêm', items: [['DAY_LENGTH', 'Một ngày trong game dài', 30, 864e2, sec]] },
+          {
+            title: 'Chơi cùng bạn',
+            items: [
+              ['CROWD.foe', 'Máu quái khi có hai người', 0.1, 20, times],
+              ['CROWD.boss', 'Máu Boss khi có hai người', 0.1, 20, times],
+              ['RESCUE.wait', 'Nằm chờ cứu tối đa', 1, 600, sec],
+              ['RESCUE.time', 'Đứng cạnh bao lâu thì cứu được', 0.1, 60, sec],
+              ['RESCUE.near', 'Khoảng cách cứu (điểm ảnh)', 5, 200, int],
+            ],
+          },
+        ],
+      },
+    ];
+  },
+  /** Mọi ô, trải phẳng. */
+  dials() {
+    return this.book().flatMap((g) =>
+      g.parts.flatMap((p) => p.items || p.rows.flatMap((r) => r.cells.filter(Boolean))),
+    );
+  },
+
+  /** Đặt lại toàn bộ thông số: có trong want thì theo want, không có thì về mặc định. */
+  apply(want) {
+    if (!this.base)
+      this.base = this.dials().map(([path, , lo, hi, more]) => ({
+        path,
+        lo,
+        hi,
+        int: !!more?.int,
+        own: this.get(path),
+      }));
+    want = want && typeof want === 'object' ? want : {};
+    const odds = this.base.filter((d) => /^SUMMON\.tiers/.test(d.path)),
+      whole =
+        Math.abs(odds.reduce((n, d) => n + (Number.isFinite(want[d.path]) ? want[d.path] : d.own), 0) - 1) < 0.001;
+    let moved = false;
+    for (const d of this.base) {
+      let v =
+        Object.hasOwn(want, d.path) && Number.isFinite(want[d.path]) && (whole || !odds.includes(d))
+          ? clamp(want[d.path], d.lo, d.hi)
+          : d.own;
+      if (d.int && v !== d.own) v = Math.round(v);
+      if (v !== this.get(d.path)) {
+        this.put(d.path, v);
+        moved = true;
+      }
+    }
+    if (!moved) return false;
+    for (const [id, c] of Object.entries(CROPS)) {
+      ITEMS[id].price = c.price;
+      Object.assign(ITEMS[seedOf(id)], seedNote(c));
+    }
+    const pl = Game.scene?.stage?.player;
+    if (S && pl) {
+      const k = Hero.stats(),
+        full = pl.hp / pl.maxHp;
+      pl.maxHp = k.maxHp;
+      pl.hp = Math.min(k.maxHp, Math.ceil(full * k.maxHp));
+      pl.maxSt = k.maxSt;
+      S.st = Math.min(S.st, k.maxSt);
+    }
+    return true;
+  },
+  /** Máy chủ vừa báo thông số: dùng ngay và nhớ lại cho lần mở không có mạng. */
+  hear(want) {
+    this.apply(want);
+    try {
+      if (want && Object.keys(want).length) localStorage.setItem(this.key, JSON.stringify(want));
+      else localStorage.removeItem(this.key);
+    } catch {
+      /* trình duyệt chặn lưu trữ */
+    }
+  },
+  recall() {
+    if (!Cloud.on) return;
+    try {
+      this.apply(JSON.parse(localStorage.getItem(this.key)));
+    } catch {
+      /* bản nhớ hỏng thì dùng số mặc định */
+    }
+  },
+};
+
 /* ===== 13. VÒNG LẶP CHÍNH ===== */
 
 /** Khung nhìn: vẽ ở độ phân giải thấp rồi phóng to theo bội số nguyên để pixel luôn sắc nét. */
@@ -33915,6 +34419,7 @@ const Game = {
     Sound.musicOn = settings.music;
     document.title = `${TITLE.top} ${TITLE.low}: ${TITLE.tag}`;
     deviceId();
+    Tune.recall();
     this.keepAlive();
     this.showMenu();
     Seat.ready = Seat.start();
