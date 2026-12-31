@@ -581,6 +581,7 @@ const KEY_NAMES = {
   tiers: 'bậc', fan: 'chùm đạn', lobs: 'số đá ném', rolls: 'khoảng số gem', lean: 'độ nghiêng', touch: 'chạm', wave: 'sóng', rock: 'đá',
   ticket: 'vé', estone: 'đá cường hóa', cooldown: 'hồi chiêu', plus: 'cường hóa', r: 'cỡ thân',
   art: 'kiểu vẽ', size: 'cỡ', frames: 'số khung', fps: 'khung mỗi giây', tone: 'màu', glow: 'tự sáng', under: 'nằm dưới chân',
+  sex: 'giới tính', by: 'cách mở khóa', skill: 'kỹ năng', about: 'giới thiệu', hit: 'sát thương', wait: 'hồi chiêu', far: 'tầm', heal: 'hồi máu',
   swim: 'qua nước không chậm', seat: 'độ cao chỗ ngồi',
 };
 
@@ -611,6 +612,26 @@ const SHAPES = {
 /** Các khóa của một bảng trong game kèm tên tiếng Việt, cho ô chọn. */
 const optionsOf = (at, names) => () => M.keys(at).map((id) => [id, names[id] || id]);
 const TONES = { options: optionsOf('FX_TONES', TONE_NAMES) };
+
+/** Nhân vật chơi được: tên trong danh mục, và các ô nhập của kỹ năng. */
+const HERO_NAMES = {
+  wanderer: 'Lữ Khách (nam, nữ)', farmer: 'Bác Nông Phu', herbalist: 'Cô Hái Thuốc', hunter: 'Thợ Săn', miner: 'Cô Thợ Mỏ', chef: 'Đầu Bếp', ninja: 'Nữ Ninja', pirate: 'Hải Tặc', frost: 'Pháp Sư Băng',
+  santa: 'Ông Già Noel', rose: 'Nữ Hiệp Sĩ Hoa Hồng', ronin: 'Lão Kiếm Sĩ', phoenix: 'Vu Nữ Phượng Hoàng', dragon: 'Long Nữ', sun: 'Thánh Kỵ Sĩ Mặt Trời',
+};
+const HERO_RANK_NAMES = { gray: 'Xám', green: 'Lục', blue: 'Lam', purple: 'Tím', red: 'Đỏ', gold: 'Vàng' };
+const HERO_WAYS = {
+  '': 'Có sẵn', harvest: 'Gặt ruộng (lần)', fog: 'Khám phá bản đồ (mảng)', ore: 'Khai thác quặng (quặng)', catch: 'Câu cá (con)', elite: 'Hạ quái tinh anh (con)', people: 'Dân thị trấn (người)', slimeKing: 'Hạ Vua Slime (lần)',
+  scorpionKing: 'Hạ Vua Bọ Cạp (lần)', snowKing: 'Hạ Vua Tuyết (lần)', golem: 'Hạ Golem Đá (lần)', heroes: 'Có nhân vật khác (nhân vật)', buy: 'Mua bằng hồng ngọc (viên)',
+};
+const SEC = { min: 0, max: 600, unit: 'giây' }, FAR = { min: 0.5, max: 20, unit: 'ô' }, NUM = { int: true, min: 1, max: 20 };
+/** Các ô của một kỹ năng bấm phím; more ghi đè tên cho đúng nghĩa của kỹ năng đó. */
+const SKILL_FIELDS = {
+  hit: ['Sát thương mỗi đòn', { ...PCT, min: 0 }], n: ['Số lần', NUM], heal: ['Hồi máu', PCT], st: ['Hồi thể lực', { min: 0, max: 200 }], time: ['Kéo dài', SEC], far: ['Tầm', FAR], block: ['Chặn được, tính theo máu tối đa', PCT],
+  burn: ['Cháy mỗi giây', PCT], dmg: ['Thêm sát thương', PCT], speed: ['Chạy nhanh hơn', PCT], fire: ['Sát thương lửa xanh', { ...PCT, min: 0 }], wait: ['Thời gian hồi', { ...SEC, min: 1 }],
+};
+const skillOf = (id, name, keys, more = {}) => keys.split(' ').concat('wait').map((k) => P(`HERO_SKILL.${id}.${k}`, `${name}: ${(more[k] || SKILL_FIELDS[k][0]).toLowerCase()}`, SKILL_FIELDS[k][1]));
+const giftOf = (id, name, list) => Object.entries(list).map(([k, label]) => { const [text, o] = [].concat(label); return P(`HERO_GIFT.${id}.${k}`, `${name}: ${text}`, o ? { ...label[1] } : PCT); });
+const heroPart = (id, ...items) => ({ kind: 'set', title: HERO_NAMES[id], items: items.flat() });
 
 const GROUPS = [
   {
@@ -703,6 +724,48 @@ const GROUPS = [
           P('newSave.res.wood', 'Gỗ'), P('newSave.res.stone', 'Đá'), P('newSave.res.copper', 'Quặng đồng'), P('newSave.res.iron', 'Quặng sắt'),
           P('newSave.lv', 'Cấp nhân vật', { int: true, min: 1 }), P('newSave.st', 'Thể lực'),
         ],
+      },
+    ],
+  },
+  {
+    id: 'champ', name: 'Đội hình, avatar', icon: 'champ:ronin',
+    parts: [
+      {
+        kind: 'set', title: 'Giới tính và đổi nhân vật',
+        items: [P('HERO_RULE.sexCost', 'Giá đổi giới tính trong game', { int: true, min: 0, unit: 'vàng', note: 'Lần chọn đầu khi vào game luôn miễn phí' })],
+      },
+      { kind: 'switches', title: 'Nơi đổi nhân vật', paths: { 'HERO_RULE.town': ['Chỉ đổi nhân vật được ở thị trấn', 'Tắt thì đổi được cả khi đang phiêu lưu'] } },
+      {
+        kind: 'set', title: 'Buff theo bậc hiếm', note: 'Cộng vào sát thương, máu tối đa và thể lực tối đa của nhân vật đang chơi.',
+        items: Object.entries(HERO_RANK_NAMES).map(([id, name]) => P('HERO_BUFF.' + id, 'Bậc ' + name, { ...PCT, min: 0, max: 10 })),
+      },
+      {
+        kind: 'grid', at: 'CHAMPS', title: 'Nhân vật và điều kiện mở khóa', rowName: { ...HERO_NAMES, wanderer: 'Lữ Khách Nam', wandereress: 'Lữ Khách Nữ' },
+        note: 'Mở khóa nhân vật là có luôn avatar và khung viền. Người đã mở khóa rồi thì giữ nguyên khi bạn đổi điều kiện. Nam hay nữ và bậc hiếm gắn với hình vẽ nên không đổi ở đây.',
+        cols: [
+          ['name', 'Tên', 'text'], ['by', 'Cách mở khóa', 'pick', { options: () => Object.entries(HERO_WAYS) }], ['n', 'Số lượng', 'num', { int: true, min: 0 }], ['lv', 'Cấp cần có', 'num', { int: true, min: 1 }],
+          ['skill.0', 'Kỹ năng tự có', 'text'], ['skill.1', 'Kỹ năng phím R', 'text'], ['skill.2', 'Kỹ năng phím Y', 'text'], ['about', 'Lời giới thiệu', 'long'],
+        ],
+      },
+      heroPart('wanderer', giftOf('wanderer', 'Chân Đi Muôn Dặm', { xp: 'thêm kinh nghiệm' }), skillOf('wanderer_r', 'Hít Một Hơi', 'heal st')),
+      heroPart('farmer', giftOf('farmer', 'Mát Tay', { twice: 'cơ hội gặt gấp đôi' }), skillOf('farmer_r', 'Bù Nhìn Rơm', 'time far', { far: 'Tầm dụ quái' })),
+      heroPart('herbalist', giftOf('herbalist', 'Thuốc Hay', { food: 'đồ ăn hồi thêm máu' }), skillOf('herbalist_r', 'Vòng Thảo Dược', 'heal time far', { heal: 'Hồi máu mỗi giây', far: 'Bán kính' })),
+      heroPart('hunter', giftOf('hunter', 'Mắt Diều Hâu', { bow: 'cung mạnh hơn', far: 'cung bắn xa hơn' }), skillOf('hunter_r', 'Mưa Tên', 'hit n far', { hit: 'Sát thương mỗi mũi', n: 'Số mũi tên', far: 'Bán kính' })),
+      heroPart('miner', giftOf('miner', 'Mạch Quặng', { dig: 'đập đá mạnh hơn', more: 'cơ hội thêm một món' }), skillOf('miner_r', 'Thuốc Nổ', 'hit far', { hit: 'Sát thương', far: 'Bán kính nổ' })),
+      heroPart('chef', giftOf('chef', 'Bếp Trưởng', { twice: 'cơ hội nấu một được hai' }), skillOf('chef_r', 'Chảo Nóng', 'hit time far', { hit: 'Sát thương', time: 'Làm choáng' })),
+      heroPart('ninja', giftOf('ninja', 'Bước Chân Mèo', { hide: 'quái phát hiện muộn hơn', dash: 'lướt hồi nhanh hơn' }), skillOf('ninja_r', 'Phi Tiêu Gió', 'hit n far', { hit: 'Sát thương mỗi chiếc', n: 'Số phi tiêu' })),
+      heroPart('pirate', giftOf('pirate', 'Mùi Kho Báu', { gold: 'quái rơi thêm vàng' }), skillOf('pirate_r', 'Đại Bác', 'hit n far', { hit: 'Sát thương mỗi quả', n: 'Số quả đạn', far: 'Bán kính nổ' })),
+      heroPart('frost', giftOf('frost', 'Hơi Lạnh', { slow: 'làm quái chậm', time: ['kéo dài', SEC] }), skillOf('frost_r', 'Bão Tuyết', 'hit time far', { hit: 'Sát thương', time: 'Đóng băng', far: 'Bán kính' })),
+      heroPart('santa', giftOf('santa', 'Quà Cho Bé Ngoan', { box: 'cơ hội quái rơi hộp quà' }), skillOf('santa_r', 'Ném Quà', 'hit n heal far', { hit: 'Sát thương mỗi hộp', n: 'Số hộp quà', heal: 'Mỗi hộp hồi máu', far: 'Bán kính nổ' })),
+      heroPart('rose', giftOf('rose', 'Giáp Gai', { thorn: 'phản sát thương cận chiến' }), skillOf('rose_r', 'Lá Chắn Hoa Hồng', 'block time hit far', { hit: 'Sát thương khi nổ', far: 'Bán kính nổ' })),
+      heroPart('ronin', giftOf('ronin', 'Tâm Tịnh', { crit: 'thêm chí mạng', third: 'nhát thứ ba mạnh hơn' }), skillOf('ronin_r', 'Rút Kiếm', 'hit far', { hit: 'Sát thương', far: 'Lướt xa' }), skillOf('ronin_y', 'Nghìn Nhát Trăng Bạc', 'hit n far', { hit: 'Sát thương mỗi nhát', n: 'Số nhát', far: 'Bán kính' })),
+      heroPart('phoenix', giftOf('phoenix', 'Tro Tàn Tái Sinh', { back: 'máu khi đứng dậy', wait: ['dùng lại sau', { min: 10, unit: 'giây' }] }), skillOf('phoenix_r', 'Lông Vũ Lửa', 'hit n burn time far', { hit: 'Sát thương mỗi chiếc', n: 'Số lông vũ', time: 'Cháy trong' }), skillOf('phoenix_y', 'Phượng Hoàng Giáng Thế', 'hit heal far', { hit: 'Sát thương', far: 'Bán kính' })),
+      heroPart('dragon', giftOf('dragon', 'Vảy Rồng', { guard: 'giảm sát thương nhận vào' }), skillOf('dragon_r', 'Long Trảo', 'hit n far', { hit: 'Sát thương mỗi nhát', n: 'Số nhát cào' }), skillOf('dragon_y', 'Hóa Rồng', 'time dmg speed fire far', { far: 'Tầm lửa xanh' })),
+      heroPart('sun', giftOf('sun', 'Hào Quang Bình Minh', { heal: 'hồi máu mỗi giây khi giao chiến' }), skillOf('sun_r', 'Thương Ánh Sáng', 'hit far', { hit: 'Sát thương' }), skillOf('sun_y', 'Mặt Trời Phán Quyết', 'hit time', { hit: 'Sát thương', time: 'Bất tử' })),
+      {
+        kind: 'grid', at: 'FX_FILMS', title: 'Hiệu ứng kỹ năng', noIcon: true, note: 'Tốc độ phát của các hiệu ứng lấy từ pixelfx (giấy phép MIT).',
+        rowName: { nova: 'Bão Tuyết', boom: 'Vụ nổ', flamering: 'Vòng lửa Phượng Hoàng', claw: 'Long Trảo', spin: 'Nghìn Nhát Trăng Bạc', bloomring: 'Vòng Thảo Dược', roseshield: 'Lá Chắn Hoa Hồng', rebirth: 'Phượng Hoàng Giáng Thế', smite: 'Mặt Trời Phán Quyết' },
+        cols: [['fps', 'Khung mỗi giây', 'num', { min: 1, max: 60 }], ['glow', 'Tự sáng ban đêm', 'bool'], ['under', 'Nằm dưới chân', 'bool']],
       },
     ],
   },
@@ -1234,7 +1297,7 @@ const GROUPS = [
         names: {
           buy: ['Mua hàng', 'Cửa hàng, hạt giống, mảnh ruộng, đổi gem'], sell: ['Bán hàng', 'Bày bán ở Chợ và gỡ hàng về'], drop: ['Vứt bỏ', 'Vứt đồ trong balo, phá công trình, cất đồ trang trí'],
           gift: ['Tặng đồ', 'Đưa đồ cho bạn chơi cùng'], build: ['Xây dựng', 'Đặt công trình và đồ trang trí'], upgrade: ['Nâng cấp công trình'], craft: ['Chế tác, nấu ăn'],
-          repair: ['Tu sửa'], plus: ['Cường hóa trang bị'], learn: ['Học kỹ năng'], summon: ['Triệu hồi'], hurry: ['Trả gem cho cây chín ngay'], rename: ['Đổi tên'], clear: ['Dọn cây, đá trong thị trấn'],
+          repair: ['Tu sửa'], plus: ['Cường hóa trang bị'], learn: ['Học kỹ năng'], summon: ['Triệu hồi'], hurry: ['Trả gem cho cây chín ngay'], rename: ['Đổi tên'], sex: ['Đổi giới tính nhân vật'], hero: ['Mua nhân vật bằng hồng ngọc'], clear: ['Dọn cây, đá trong thị trấn'],
         },
       },
     ],
@@ -2114,7 +2177,7 @@ const PARTS = {
 const line = (name, control, unit = '', note = '') =>
   h('div', { className: 'line' }, h('span', { className: 'lab' }, name, note && h('small', {}, note)), h('span', { className: 'unit' }, control, unit && h('i', {}, unit)));
 const cards = (ids, make) => ids.length > 0 && h('div', { className: 'cards' }, ids.map((id) => h('article', { className: 'card' }, make(id))));
-const iconFor = (at, id) => (at === 'DECOR' ? 'deco:' + id : at === 'FURNITURE' ? 'home:' + id : at === 'SKILLS' ? 'skill:' + id : at === 'BUILDINGS' ? 'b:' + id : ['FOES', 'BOOK_FOES'].includes(at) ? 'foe:' + id : ['NODE_TYPES', 'BOOK_NODES'].includes(at) ? 'node:' + id : id);
+const iconFor = (at, id) => (at === 'CHAMPS' ? 'champ:' + id : at === 'DECOR' ? 'deco:' + id : at === 'FURNITURE' ? 'home:' + id : at === 'SKILLS' ? 'skill:' + id : at === 'BUILDINGS' ? 'b:' + id : ['FOES', 'BOOK_FOES'].includes(at) ? 'foe:' + id : ['NODE_TYPES', 'BOOK_NODES'].includes(at) ? 'node:' + id : id);
 
 /** Bảng số liệu theo cấp 1 đến 10. Dãy dùng chung với công trình khác thì phải tách riêng mới sửa được ở đây. */
 function levelTable(rows) {
@@ -2336,6 +2399,7 @@ function go(view, keep = false) {
 
 /** Nhóm chứa một địa chỉ, để đếm số thay đổi ở cột trái. */
 const HOME = [
+  [/^(CHAMPS|HERO_(BUFF|RULE|GIFT|SKILL)|FX_FILMS)\b/, 'champ'],
   [/^(HERO|FIGHT|ARMOR_WEAR|WEAPON_STYLE|MAX_LEVEL|XP_CURVE|newSave|~(Hero|Player|xpNeed|collectItem))/, 'hero'], [/^(ITEMS|BAG_SIZE|STACK|MOUNTS|PET_GIFT|~Pet)/, 'items'], [/^(RECIPES|PLUS_|REPAIR_|~plusCost)/, 'craft'],
   [/^(ROAD|TOWN_PATH|PLENTY|TERRACES|RIVERS|SCENIC|CAMPFIRE)\b/, 'land'], [/^(TITLE|KEEP|CLOUD|ADVENTURE|MUSIC)\b/, 'title'], [/^(FOES|SIGHT|ALERT|ELITE|GOLEM|FUEL_|ESTONE_|FOE_|BOSS_|GEM_DROPS|~(growth|Golem|Foe))/, 'foes'], [/^(NODE_TYPES|NODE_HP|TOOL_POWER|~NODE_)/, 'nodes'], [/^(BUILDINGS|SHIFT|TOP_LEVEL|DECOR|CLEARING|MANY|~(costOf|BUILDINGS))/, 'town'],
   [/^(HOME|FURNITURE|WALLPAPERS|FLOORS|DYES|newHome)\b/, 'home'], [/^(CROPS|PLOT|SEED_BACK|HURRY|~plot)/, 'farm'], [/^(SKILL|CRIT|RAGE_|~(Skill|SKILLS|CRIT))/, 'skills'], [/^(WAIT_FOR|STALLS|~(Market|WANT_TIME))/, 'market'],
@@ -2531,6 +2595,7 @@ async function loadIcons() {
     for (const k in NODE_TYPES) put('node:' + k, first(SPR[NODE_TYPES[k].sprite]) || first(SPR.node?.[NODE_TYPES[k].sprite]));
     for (const k in BUILDINGS) put('b:' + k, first(SPR.building?.[k]) || first(SPR[k]));
     for (const k in SKILLS) put('skill:' + k, first(SPR.skill?.[k]) || SPR.icon['skill_' + k]);
+    if (typeof Champ === 'object') for (const k in CHAMPS) try { put('champ:' + k, Champ.avatar(k)); } catch {}
     try { const art = fxArt('star'); put('fx', art[Math.floor(art.length * 0.45)]); } catch {}
     tellTool({ icons });`);
   App.icons = r.icons || {};
