@@ -6171,7 +6171,7 @@ const ACCOUNT = { max: 8, user: [3, 16], pass: [8, 40], rounds: 150000, tries: 5
 /** Đổi tên nhân vật: free lần đầu không mất tiền, sau đó mỗi lần tốn cost vàng. */
 const RENAME = { free: 1, cost: 200, max: 16 };
 /** Tựa game hiện ở menu chính và trên thẻ trình duyệt. */
-const TITLE = { top: 'SEALBOUND', low: 'PIXEL IDLE', tag: 'Phiêu lưu và xây thành phố', version: '0.8.2' };
+const TITLE = { top: 'SEALBOUND', low: 'PIXEL IDLE', tag: 'Phiêu lưu và xây thành phố', version: '0.8.3' };
 /** Lưu tiến trình. every: tự lưu sau bấy nhiêu giây; safe: vào lại giữa chuyến phiêu lưu thì mấy giây đầu không trúng đòn; duo: nhớ phòng chơi chung gần nhất trong bấy nhiêu ngày; hope: khách chờ chủ phòng mở lại tối đa bấy nhiêu phút. */
 const KEEP = { every: 8, safe: 3, duo: 30, hope: 10 };
 /** Máy chủ tài khoản. url, key: địa chỉ và khóa công khai, để trống thì tài khoản chỉ nằm trên từng máy; every: số giây giữa hai lần gửi tiến trình lên; wait: chờ máy chủ trả lời tối đa bấy nhiêu giây. */
@@ -34025,7 +34025,7 @@ const HUB = {
   theme: 'meadow',
   song: 'city',
   need: 'Vùng an toàn, đường tỏa đi sáu hướng',
-  camp: [189, 129],
+  camp: [180, 134],
   beacons: [],
   chests: [],
   signs: [],
@@ -35089,17 +35089,23 @@ function placeRuins(st, atlas) {
       [x0, y0, x1, y1] = c.box;
     for (const p of [c.camp, ...(c.portal ? [c.portal] : []), ...c.beacons, ...c.chests, ...c.signs])
       spots.push([p[0], p[1], 7]);
-    // Ghế đá quay về phía lửa trại, hai cột đá canh cửa hang, phiến đá dưới rương
+    // Ghế đá quay về phía lửa trại (lửa nằm giữa ngã tư thì ghế lùi vào góc cho trống đường), hai cột đá canh cửa hang, phiến đá dưới rương
     if (RUINS.camp)
-      for (const [name, dx] of [
-        ['benchL', 3],
-        ['benchR', -3],
+      for (const [name, side] of [
+        ['benchL', 1],
+        ['benchR', -1],
       ]) {
-        const [x, y] = c.camp;
-        if (clear(x + dx, y, [0, 0, 0, 0], c.id)) {
-          sweep(x + dx, y, [0, 0, 0, 0]);
-          put(art, name, x + dx, y, [[0, 0]]);
-        }
+        const [x, y] = c.camp,
+          at = [
+            [3, 0],
+            [3, -2],
+            [3, 2],
+            [4, -2],
+            [4, 2],
+          ].find(([dx, dy]) => clear(x + dx * side, y + dy, [0, 0, 0, 0], c.id));
+        if (!at) continue;
+        sweep(x + at[0] * side, y + at[1], [0, 0, 0, 0]);
+        put(art, name, x + at[0] * side, y + at[1], [[0, 0]]);
       }
     if (c.portal && RUINS.court)
       for (const dx of [-5, 5]) {
@@ -36516,7 +36522,7 @@ class World {
  *   2. Mã dài: người chơi tự chép thư qua tin nhắn, dùng khi không tới được máy chủ nào.
  */
 const NET = {
-  version: 11, // tăng số này mỗi khi đổi cách gửi tin; hai máy phải cùng số mới chơi chung được
+  version: 12, // tăng số này mỗi khi đổi cách gửi tin; hai máy phải cùng số mới chơi chung được
   broker: 'wss://0.peerjs.com/peerjs?key=peerjs',
   room: 'pixelidle-',
   letters: 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', // bỏ I, O, 0, 1 vì dễ đọc nhầm
