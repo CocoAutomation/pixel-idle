@@ -592,17 +592,17 @@ const FX_NAMES = {
   jump: 'Nhảy lên', air: 'Nhảy lần hai', land: 'Chạm đất', dash: 'Lướt', splash: 'Nước bắn', ripple: 'Gợn nước',
   chip: 'Chặt, cuốc', fell: 'Cây đổ, đá vỡ', reap: 'Gặt, trồng cây',
   pick: 'Nhặt đồ', star: 'Tỏa sáng (rương, nhận hàng, tinh anh)', heal: 'Hồi máu', level: 'Lên cấp, nâng công trình',
-  vanish: 'Tan biến ở nơi đi', arrive: 'Hiện ra ở nơi đến', sigil: 'Vòng chữ dưới chân khi dịch chuyển', kindle: 'Cột sáng vừa được thắp',
-  vortex: 'Xoáy trong cổng hang Boss', runes: 'Vòng chữ quanh cột sáng, cổng hang', light: 'Luồng sáng của cột đã thắp',
+  vanish: 'Tan biến ở nơi đi', arrive: 'Hiện ra ở nơi đến', sigil: 'Vòng chữ dưới chân khi dịch chuyển', kindle: 'Thiên thần thoát khỏi vỏ đá',
+  vortex: 'Xoáy trong cổng hang Boss', runes: 'Vòng chữ quanh tượng nữ thần, cổng hang', light: 'Luồng sáng sau lưng thiên thần',
 };
-const FX_TABS = { fight: 'Chiến đấu', foe: 'Quái và Boss', move: 'Di chuyển', work: 'Khai thác', gift: 'Phần thưởng', gate: 'Dịch chuyển, cổng, cột sáng', more: 'Khác' };
+const FX_TABS = { fight: 'Chiến đấu', foe: 'Quái và Boss', move: 'Di chuyển', work: 'Khai thác', gift: 'Phần thưởng', gate: 'Dịch chuyển, cổng, tượng', more: 'Khác' };
 const FX_TAB = Object.fromEntries(
   Object.entries({ fight: 'slash cleave hit crit hurt shot', foe: 'death splat crack shock', move: 'jump air land dash splash ripple', work: 'chip fell reap', gift: 'pick star heal level', gate: 'vanish arrive sigil kindle vortex runes light' })
     .flatMap(([tab, list]) => list.split(' ').map((id) => [id, tab])),
 );
 const TONE_NAMES = {
   steel: 'Thép', wood: 'Gỗ', gold: 'Vàng', diamond: 'Kim cương', hit: 'Tia lửa vàng', crit: 'Tia lửa đỏ cam', hurt: 'Đỏ máu', fire: 'Lửa', smoke: 'Khói tím nhạt',
-  dust: 'Bụi', earth: 'Đất', air: 'Gió', water: 'Nước', leaf: 'Lá cây', arcane: 'Phép tím',
+  dust: 'Bụi', earth: 'Đất', air: 'Gió', water: 'Nước', leaf: 'Lá cây', arcane: 'Phép tím', angel: 'Ánh sáng thiên thần',
 };
 const SHAPES = {
   slash: 'Vệt chém', spark: 'Tia tóe', puff: 'Cụm khói', splat: 'Vũng bẹt', crack: 'Vết nứt', ring: 'Vòng lan', dust: 'Bụi hai bên', streak: 'Vệt gió',
@@ -712,7 +712,6 @@ const GROUPS = [
         items: [
           F('collectItem', 'scene.heal?.(@)', 'Máu hồi khi nhặt tim'),
           F('Foe', 'this.elite || Math.random() < @) st.drop', [pc('Cơ hội quái thường rơi tim')]),
-          F('World', 'pl.maxHp * @ * dt', [pc('Hồi máu mỗi giây cạnh lửa trại')]),
           F('World', 'Math.round(pl.maxHp * @);\npl.hp = Math.max(1', [pc('Mất máu khi rơi hố')]),
           F('World', 'hp: Math.round(pl.maxHp * @)', [pc('Máu khi được bạn cứu dậy')]),
         ],
@@ -1118,10 +1117,11 @@ const GROUPS = [
         ],
       },
       {
-        kind: 'set', title: 'Cột ánh sáng', note: 'Mỗi lần hạ một quái tinh anh thì một cột trong vùng được thắp. Đủ cột thì cổng trong hang Boss mới mở.',
+        kind: 'set', title: 'Tượng nữ thần', note: 'Mỗi lần hạ một quái tinh anh thì một tượng trong vùng nứt vỏ đá, hóa thành thiên thần. Đủ tượng thì cổng trong hang Boss mới mở. Màu ánh sáng ở nhóm Hiệu ứng, bảng màu angel.',
         items: [
-          P('BEACON.gems', 'Gem mỗi cột', { int: true }), P('BEACON.last', 'Gem cột cuối của vùng', { int: true }), P('BEACON.xp', 'Kinh nghiệm mỗi cột'), P('BEACON.more', 'Kinh nghiệm thêm mỗi chương sau'),
-          P('BEACON.guard', 'Tinh anh canh cột đứng cách tối đa', { int: true, min: 2, max: 12, unit: 'ô' }), P('BEACON.fly', 'Đốm sáng bay tới cột trong', { min: 0.1, max: 5, unit: 'giây' }),
+          P('BEACON.gems', 'Gem mỗi tượng', { int: true }), P('BEACON.last', 'Gem tượng cuối của vùng', { int: true }), P('BEACON.xp', 'Kinh nghiệm mỗi tượng'), P('BEACON.more', 'Kinh nghiệm thêm mỗi chương sau'),
+          P('BEACON.guard', 'Tinh anh canh tượng đứng cách tối đa', { int: true, min: 2, max: 12, unit: 'ô' }), P('BEACON.fly', 'Đốm sáng bay tới tượng trong', { min: 0.1, max: 5, unit: 'giây' }),
+          P('BEACON.crack', 'Vỏ đá rạn nứt trong', { min: 0.2, max: 6, unit: 'giây' }), P('BEACON.open', 'Cánh xòe ra trong', { min: 0.1, max: 5, unit: 'giây' }), P('BEACON.fall', 'Mảnh vỡ văng ra trong', { min: 0.2, max: 5, unit: 'giây' }),
         ],
       },
       {
@@ -1168,11 +1168,30 @@ const GROUPS = [
         paths: { 'ROAD.rail': ['Đi bộ trên cầu không trượt chân xuống nước', 'Áp dụng cho mọi cây cầu ở thị trấn và ngoài phiêu lưu. Muốn xuống nước thì nhảy qua lan can'] },
       },
       {
-        kind: 'set', title: 'Lửa trại', note: 'Hình lửa 12 khung lấy từ hiệu ứng campfire của PVFX Foundry.',
+        kind: 'set', title: 'Lửa trại', note: 'Đứng trong vòng nét đứt quanh lửa thì hồi máu từ từ.',
         items: [
+          P('CAMPFIRE.range', 'Bán kính vòng hồi máu', { min: 0, max: 240, note: '16 là một ô đất. 0 là tắt vòng này' }), P('CAMPFIRE.heal', 'Máu hồi mỗi giây, tính theo máu tối đa', { ...PCT, max: 1 }), P('CAMPFIRE.fight', 'Đang giao chiến thì chỉ hồi', { ...PCT, max: 1, note: 'So với mức hồi ở trên' }),
+          P('CAMPFIRE.dashes', 'Số nét đứt của vòng tròn', { int: true, min: 6, max: 90 }), P('CAMPFIRE.turn', 'Vòng tròn xoay mỗi giây', { min: -90, max: 90, unit: 'độ' }),
           P('CAMPFIRE.ms', 'Mỗi khung hình hiện trong', { int: true, min: 20, max: 500, unit: 'mili giây', note: 'Nhỏ hơn thì lửa cháy nhanh hơn' }), P('CAMPFIRE.light', 'Bán kính vùng sáng ban đêm', { min: 0, max: 200 }),
           P('CAMPFIRE.scale', 'Phóng to hình', { min: 1, max: 3, note: 'Nên để số nguyên để điểm ảnh sắc nét' }),
         ],
+      },
+      {
+        kind: 'set', title: 'Đường lát đá', note: 'Mặt đường ở thị trấn và ngoài phiêu lưu. Bề rộng chỉnh ở hai mục phía trên.',
+        items: [
+          P('SLAB.tint', 'Phiến đá ngả theo màu đất của vùng', { ...PCT, max: 1 }), P('SLAB.gone', 'Phiến bị mất ở lòng đường', { ...PCT, max: 1 }), P('SLAB.edge', 'Phiến bị mất ở mép đường', { ...PCT, max: 1 }),
+          P('SLAB.worn', 'Phiến sứt mẻ', { ...PCT, max: 1 }), P('SLAB.broken', 'Phiến vỡ đôi', { ...PCT, max: 1 }),
+        ],
+      },
+      {
+        kind: 'set', title: 'Tàn tích, cột đá, bia đá', note: 'Quanh mỗi món luôn chừa lối đi. Tăng quá nhiều thì những món không còn chỗ sẽ tự bỏ qua.',
+        items: [
+          P('RUINS.sets', 'Số cụm lớn mỗi vùng', { int: true, min: 0, max: 20, note: 'Cổng vòm, đài tế, vòng bia đá, khu mộ, tường đổ' }), P('RUINS.singles', 'Số món lẻ mỗi vùng', { int: true, min: 0, max: 80 }), P('RUINS.gap', 'Hai chỗ cách nhau ít nhất', { min: 3, max: 30, unit: 'ô' }),
+        ],
+      },
+      {
+        kind: 'switches', title: 'Sân đá',
+        paths: { 'RUINS.court': ['Đèn đá quanh tượng nữ thần, cột đá canh cửa hang Boss', 'Tắt thì chỉ còn tượng và đài đá'], 'RUINS.camp': ['Ghế đá cạnh lửa trại', 'Hai ghế quay về phía lửa'] },
       },
       {
         kind: 'set', title: 'Độ đông của bản đồ phiêu lưu',
@@ -1342,7 +1361,7 @@ const GROUPS = [
         ],
       },
       {
-        kind: 'grid', at: 'PORTAL_TONES', title: 'Màu cột sáng, cổng hang và dịch chuyển', noIcon: true, note: 'Mỗi vùng một bộ sáu màu, từ sáng nhất tới tối nhất.',
+        kind: 'grid', at: 'PORTAL_TONES', title: 'Màu vòng chữ quanh tượng, cổng hang và dịch chuyển', noIcon: true, note: 'Mỗi vùng một bộ sáu màu, từ sáng nhất tới tối nhất.',
         rowName: { forest: 'Rừng Xanh', canyon: 'Hẻm Núi Đỏ', rocky: 'Núi Mỏ', desert: 'Sa Mạc', snow: 'Núi Tuyết', lava: 'Núi Lửa', home: 'Về thị trấn, lửa trại', still: 'Cổng còn khóa' },
         cols: [['0', 'Lõi sáng', 'color'], ['1', 'Màu nhạt', 'color'], ['2', 'Màu chính', 'color'], ['3', 'Màu đậm', 'color'], ['4', 'Màu tối', 'color'], ['5', 'Tối nhất', 'color']],
       },
@@ -2401,7 +2420,7 @@ function go(view, keep = false) {
 const HOME = [
   [/^(CHAMPS|HERO_(BUFF|RULE|GIFT|SKILL)|FX_FILMS)\b/, 'champ'],
   [/^(HERO|FIGHT|ARMOR_WEAR|WEAPON_STYLE|MAX_LEVEL|XP_CURVE|newSave|~(Hero|Player|xpNeed|collectItem))/, 'hero'], [/^(ITEMS|BAG_SIZE|STACK|MOUNTS|PET_GIFT|~Pet)/, 'items'], [/^(RECIPES|PLUS_|REPAIR_|~plusCost)/, 'craft'],
-  [/^(ROAD|TOWN_PATH|PLENTY|TERRACES|RIVERS|SCENIC|CAMPFIRE)\b/, 'land'], [/^(TITLE|KEEP|CLOUD|ADVENTURE|MUSIC)\b/, 'title'], [/^(FOES|SIGHT|ALERT|ELITE|GOLEM|FUEL_|ESTONE_|FOE_|BOSS_|GEM_DROPS|~(growth|Golem|Foe))/, 'foes'], [/^(NODE_TYPES|NODE_HP|TOOL_POWER|~NODE_)/, 'nodes'], [/^(BUILDINGS|SHIFT|TOP_LEVEL|DECOR|CLEARING|MANY|~(costOf|BUILDINGS))/, 'town'],
+  [/^(ROAD|TOWN_PATH|PLENTY|TERRACES|RIVERS|SCENIC|CAMPFIRE|SLAB|RUINS|STONE_LOOK)\b/, 'land'], [/^(TITLE|KEEP|CLOUD|ADVENTURE|MUSIC)\b/, 'title'], [/^(FOES|SIGHT|ALERT|ELITE|GOLEM|FUEL_|ESTONE_|FOE_|BOSS_|GEM_DROPS|~(growth|Golem|Foe))/, 'foes'], [/^(NODE_TYPES|NODE_HP|TOOL_POWER|~NODE_)/, 'nodes'], [/^(BUILDINGS|SHIFT|TOP_LEVEL|DECOR|CLEARING|MANY|~(costOf|BUILDINGS))/, 'town'],
   [/^(HOME|FURNITURE|WALLPAPERS|FLOORS|DYES|newHome)\b/, 'home'], [/^(CROPS|PLOT|SEED_BACK|HURRY|~plot)/, 'farm'], [/^(SKILL|CRIT|RAGE_|~(Skill|SKILLS|CRIT))/, 'skills'], [/^(WAIT_FOR|STALLS|~(Market|WANT_TIME))/, 'market'],
   [/^(SUMMON|SHOP|TICKET_)/, 'shop'], [/^(CHAPTERS|HUB|QUESTS|QUEST_GIFT|TASK_GIFT|CLEAR_GIFT|BEACON|~(expr:CHAPTERS|checkQuests|clearGift|World|QUESTS))/, 'story'], [/^(DAY_LENGTH|GROW_TIME|CROWD|RESCUE|JOIN)/, 'world'], [/^(ACCOUNT|RENAME|ASK|MENU)\b/, 'account'], [/^(VFX|FX_TONES|FALLS|FALL_HUE|WARP|PORTAL_TONES)\b/, 'vfx'], [/^(BOOK_|WEAPON_WAYS)/, 'book'],
 ];
