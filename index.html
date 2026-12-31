@@ -1337,8 +1337,7 @@ body.paneled #levelup {
   padding: 8px 12px;
 }
 .panel.build,
-.panel.home,
-.panel.craft {
+.panel.home {
   width: min(840px, 100%);
 }
 .home .tabs {
@@ -3341,32 +3340,414 @@ body[data-panel='bag'] #hotbar button {
   gap: 12px;
   padding: 2px 3px 4px;
 }
-.craft .cards {
-  height: min(430px, 52vh);
+/* Bảng xưởng và sổ công thức: cột nhóm, danh sách công thức, khung chi tiết */
+.panel.station,
+.panel.craft {
+  width: min(1130px, 100%);
+}
+.whead {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-right: 34px;
+}
+.whead > div:not(.wbtns) {
+  flex: 1 1 190px;
+  min-width: 0;
+}
+.whead h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+  text-align: left;
+}
+.whead h2 em {
+  font-style: normal;
+  font-size: 20px;
+  color: var(--leaf-2);
+}
+.whead p {
+  color: var(--muted);
+  line-height: 1.1;
+}
+.wface {
+  flex: none;
+  width: 74px;
+  height: 70px;
+  display: grid;
+  place-items: end center;
+  overflow: hidden;
+  background: #8cc4a4;
+  box-shadow: inset 0 0 0 3px var(--wood-3);
+}
+.wbtns {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: end;
+  gap: 8px;
+}
+.wbody {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr) 310px;
+  gap: 12px;
+  min-height: 0;
+}
+.wbody.one {
+  grid-template-columns: minmax(0, 1fr) 310px;
+}
+.wtabs {
+  display: grid;
+  gap: 7px;
+  align-content: start;
+}
+.wtab {
+  border: 0;
+  font: inherit;
+  font-size: 17px;
+  line-height: 1;
+  color: var(--ink);
+  background: var(--paper-2);
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  padding: 7px 2px 8px;
+  box-shadow: inset 0 0 0 3px #b98a55;
+}
+.wtab:hover {
+  background: #f3dba6;
+}
+.wtab[aria-selected='true'] {
+  background: #fff3cf;
+  box-shadow: inset 0 0 0 3px var(--wood-3), inset 6px 0 var(--gold);
+}
+.wlist {
+  background: #a5673f;
+  box-shadow: inset 0 0 0 3px var(--wood-3);
+  padding: 10px;
+  height: min(480px, 56vh);
+  overflow: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  grid-auto-rows: max-content;
+  gap: 9px;
+  align-content: start;
+}
+.wcard {
+  position: relative;
+  border: 0;
+  font: inherit;
+  color: var(--ink);
+  text-align: left;
+  background: #d9b98a;
+  padding: 8px 10px 10px 8px;
+  display: grid;
+  grid-template-columns: 48px 1fr auto;
+  gap: 9px;
+  align-items: center;
+  min-height: 68px;
+  box-shadow: inset 0 -4px #b48b58;
+}
+.wcard.ready {
+  background: #f6e3b4;
+  box-shadow: inset 0 -4px #9cc56c;
+}
+.wcard:hover {
+  background: #fbecc4;
+}
+.wcard.shut .cell img {
+  filter: grayscale(0.7) brightness(0.8);
+}
+/* Bốn góc trắng quanh thẻ đang chọn */
+.wcard.on::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  pointer-events: none;
+  --c: #ffffff;
+  background:
+    linear-gradient(var(--c) 0 0) 0 0/16px 4px, linear-gradient(var(--c) 0 0) 0 0/4px 16px,
+    linear-gradient(var(--c) 0 0) 100% 0/16px 4px, linear-gradient(var(--c) 0 0) 100% 0/4px 16px,
+    linear-gradient(var(--c) 0 0) 0 100%/16px 4px, linear-gradient(var(--c) 0 0) 0 100%/4px 16px,
+    linear-gradient(var(--c) 0 0) 100% 100%/16px 4px, linear-gradient(var(--c) 0 0) 100% 100%/4px 16px;
+  background-repeat: no-repeat;
+}
+.wname {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.wname b {
+  font-size: 21px;
+  line-height: 0.95;
+}
+.wname small {
+  font-size: 16px;
+  line-height: 1;
+  color: #6b4636;
+}
+.wname em {
+  justify-self: start;
+  font-style: normal;
+  font-size: 15px;
+  line-height: 1;
+  padding: 1px 6px 3px;
+  background: var(--wood-3);
+  color: #ffe9b8;
+}
+.wcost {
+  display: grid;
+  gap: 2px;
+}
+.wcost span {
+  display: grid;
+  grid-template-columns: 24px 26px;
+  align-items: center;
+  gap: 3px;
+  font-size: 19px;
+  line-height: 1;
+}
+.wcost img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+}
+.wside {
+  background: var(--paper-2);
+  padding: 12px;
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  height: min(480px, 56vh);
   overflow: auto;
 }
-.recipe {
-  grid-template-columns: 78px 1fr;
-  min-height: 92px;
+.wside h3 {
+  font-size: 27px;
+  line-height: 1;
+  text-align: center;
 }
-.recipe .cell {
-  width: 62px;
-  height: 62px;
-  margin: auto 0 auto 10px;
+.wpic {
+  display: grid;
+  place-items: center;
+  min-height: 104px;
+  background: #b98a55;
+  box-shadow: inset 0 0 0 3px var(--wood-3), inset 0 9px #a5744a;
 }
-.recipe:not(.ready) {
-  background: #e2cb9d;
+.wabout {
+  display: grid;
+  gap: 3px;
+  line-height: 1.05;
 }
-.recipe:not(.ready) .cell img {
-  opacity: 0.55;
+.wabout b {
+  color: var(--leaf-2);
 }
-.recipe.ready {
-  box-shadow:
-    0 -3px var(--ink),
-    0 3px var(--ink),
-    -3px 0 var(--ink),
-    3px 0 var(--ink),
-    inset 0 -5px #a8cf78;
+.wtime {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 10px;
+  line-height: 1.05;
+}
+.wneeds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.wneed {
+  border: 0;
+  padding: 0;
+  background: none;
+  font: inherit;
+  color: var(--red-2);
+  display: grid;
+  gap: 2px;
+  justify-items: center;
+  align-content: start;
+  width: 66px;
+  line-height: 1;
+}
+.wneed.ok {
+  color: var(--leaf-2);
+}
+.wneed small {
+  color: var(--ink);
+  font-size: 15px;
+}
+.wneed .cell u {
+  position: absolute;
+  top: -4px;
+  right: -5px;
+  width: 17px;
+  height: 17px;
+  display: grid;
+  place-items: center;
+  text-decoration: none;
+  font-size: 15px;
+  line-height: 1;
+  background: #fff3cf;
+  color: var(--ink);
+  box-shadow: 0 0 0 2px var(--wood-3);
+}
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.stepper b {
+  min-width: 34px;
+  text-align: center;
+  font-size: 26px;
+}
+.stepper .zoom {
+  width: 40px;
+  height: 40px;
+}
+.stepper .zoom:disabled {
+  opacity: 0.45;
+}
+.wside .wgo {
+  margin: 2px 3px;
+}
+.wside .why {
+  color: var(--red-2);
+  text-align: center;
+  line-height: 1;
+}
+.wwhere {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  background: #ecc9a4;
+  line-height: 1.05;
+}
+.wwhere.ok {
+  background: #cfe3a4;
+}
+.wwhere img {
+  max-width: 76px;
+  height: auto;
+}
+.wwhere div {
+  display: grid;
+  gap: 2px;
+}
+.kilns {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+  gap: 8px;
+}
+.kiln {
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  gap: 9px;
+  align-items: center;
+  padding: 8px;
+  background: #5e3326;
+  color: #ffe9b8;
+  min-height: 82px;
+}
+.kiln.end {
+  background: #3f6e3a;
+}
+.kiln.none {
+  background: #8f6a50;
+}
+.kiln > div {
+  display: grid;
+  gap: 4px;
+}
+.kiln small {
+  font-size: 17px;
+  line-height: 1;
+}
+.kiln .cell i {
+  font-size: 17px;
+}
+.kiln .bar {
+  position: relative;
+  display: block;
+  height: 14px;
+  padding: 3px;
+  background: var(--ink);
+}
+.kiln .bar > span {
+  display: block;
+  height: 100%;
+  background: #ff9a3c;
+}
+.kiln .bar.full > span {
+  background: #8fd06a;
+}
+.kact {
+  display: flex;
+  gap: 8px;
+}
+.kact .btn {
+  margin: 2px 3px;
+}
+@media (max-width: 860px) {
+  .wbody,
+  .wbody.one {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wtabs {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(62px, 1fr);
+    overflow-x: auto;
+  }
+  .wside,
+  .wlist {
+    height: auto;
+    max-height: none;
+  }
+  .wside {
+    order: -1;
+  }
+  .wtabs {
+    order: -2;
+  }
+  .wtab[aria-selected='true'] {
+    box-shadow: inset 0 0 0 3px var(--wood-3), inset 0 -6px var(--gold);
+  }
+  .whead {
+    flex-wrap: wrap;
+  }
+}
+/* Điện thoại nằm ngang: vẫn giữ hai khung cạnh nhau, chữ và hình gọn lại */
+@media (max-height: 520px) and (min-width: 640px) {
+  .wbody {
+    grid-template-columns: 60px minmax(0, 1fr) 250px;
+  }
+  .wbody.one {
+    grid-template-columns: minmax(0, 1fr) 250px;
+  }
+  .wtabs {
+    order: 0;
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+  }
+  .wtab {
+    padding: 4px 2px 5px;
+  }
+  .wtab img {
+    width: 30px;
+    height: 30px;
+  }
+  .wtab span {
+    font-size: 14px;
+  }
+  .wside,
+  .wlist {
+    order: 0;
+    height: 64vh;
+  }
+  .wpic {
+    min-height: 60px;
+  }
+  .wpic img {
+    width: 64px;
+    height: 64px;
+  }
 }
 
 /* Khay hạt giống ở mép dưới, bong bóng trên mảnh ruộng */
@@ -5039,7 +5420,7 @@ div.heroes {
         <button class="tool city-only" id="btn-build" data-icon="hammer" title="Xây dựng, trang trí (B)"><span>Xây</span><kbd>B</kbd></button>
         <button class="tool" id="btn-shop" data-icon="shop" title="Cửa hàng (O)"><span>Cửa hàng</span><kbd>O</kbd></button>
         <button class="tool" id="btn-map" data-icon="compass" title="Bản đồ thế giới (M)"><span>Bản đồ</span><kbd>M</kbd></button>
-        <button class="tool" id="btn-craft" data-icon="anvil" title="Chế tác (C)"><span>Chế tác</span><kbd>C</kbd></button>
+        <button class="tool" id="btn-craft" data-icon="anvil" title="Sổ công thức (C)"><span>Chế tác</span><kbd>C</kbd></button>
         <button class="tool" id="btn-bag" data-icon="bag" title="Balo và trang bị (I)"><span>Balo</span><kbd>I</kbd></button>
         <button class="tool" id="btn-hero" data-icon="champ:sun_p" title="Nhân vật, avatar"><span>Nhân vật</span></button>
         <button class="tool" id="btn-wiki" data-icon="book" title="Từ điển (G)"><span>Từ điển</span><kbd>G</kbd></button>
@@ -5287,21 +5668,54 @@ const ITEMS = {
   twig: { name: 'Cành củi', kind: 'material', price: 1, text: 'Nhặt trên mặt đất khi phiêu lưu, hoặc lấy từ bụi cây.' },
   wood: { name: 'Gỗ', kind: 'material', price: 1, text: 'Đấm hoặc chặt cây để lấy.' },
   stone: { name: 'Đá', kind: 'material', price: 1, text: 'Nhặt đá vụn khi phiêu lưu, hoặc dùng cuốc đập tảng đá.' },
-  fiber: { name: 'Sợi cỏ', kind: 'material', price: 1, text: 'Bện dây, làm cung, cần câu và giày.' },
-  hide: { name: 'Da thú', kind: 'material', price: 5, text: 'Heo rừng, sói và dơi rơi ra. Dùng may mũ, áo và giày.' },
+  fiber: {
+    name: 'Sợi cỏ',
+    kind: 'material',
+    price: 1,
+    text: 'Bện ở Tiệm rèn thành dây để buộc dụng cụ, làm cung, cần câu và giày.',
+  },
+  hide: {
+    name: 'Da thú',
+    kind: 'material',
+    price: 5,
+    text: 'Heo rừng, sói và dơi rơi ra. Thuộc ở Tiệm rèn rồi mới may được mũ, áo và giày.',
+  },
+  coalore: {
+    name: 'Quặng than',
+    kind: 'material',
+    price: 2,
+    text: 'Có ở Rừng Xanh, nhiều nhất ở Núi Mỏ và Núi Lửa. Cần cuốc để khai thác. Nung ở Tiệm nung thành than.',
+  },
   copper: {
     name: 'Quặng đồng',
     kind: 'material',
     price: 3,
-    text: 'Có ở Rừng Xanh và Hẻm Núi Đỏ. Cần cuốc để khai thác.',
+    text: 'Có ở Rừng Xanh và Hẻm Núi Đỏ. Cần cuốc để khai thác. Nung ở Tiệm nung thành thỏi đồng.',
+  },
+  leadore: {
+    name: 'Quặng chì',
+    kind: 'material',
+    price: 4,
+    text: 'Có ở Hẻm Núi Đỏ và Núi Mỏ. Cần cuốc để khai thác. Nung ở Tiệm nung thành thỏi chì.',
   },
   iron: {
     name: 'Quặng sắt',
     kind: 'material',
     price: 5,
-    text: 'Có từ Hẻm Núi Đỏ, nhiều nhất ở Núi Mỏ. Cần cuốc để khai thác.',
+    text: 'Có từ Hẻm Núi Đỏ, nhiều nhất ở Núi Mỏ. Cần cuốc để khai thác. Nung ở Tiệm nung thành thỏi sắt.',
   },
-  goldore: { name: 'Quặng vàng', kind: 'material', price: 9, text: 'Có ở Núi Mỏ và Sa Mạc. Cần cuốc sắt trở lên.' },
+  silverore: {
+    name: 'Quặng bạc',
+    kind: 'material',
+    price: 7,
+    text: 'Có ở Núi Mỏ, Sa Mạc và Núi Tuyết. Cần cuốc sắt trở lên. Nung ở Tiệm nung thành thỏi bạc.',
+  },
+  goldore: {
+    name: 'Quặng vàng',
+    kind: 'material',
+    price: 9,
+    text: 'Có ở Núi Mỏ và Sa Mạc. Cần cuốc sắt trở lên. Nung ở Tiệm nung thành thỏi vàng.',
+  },
   diamond: {
     name: 'Kim cương',
     kind: 'material',
@@ -5319,6 +5733,60 @@ const ITEMS = {
     kind: 'material',
     price: 12,
     text: 'Cường hóa vũ khí, áo, mũ, giày: chọn món đó trong Balo rồi bấm Cường hóa.',
+  },
+  coal: {
+    name: 'Than',
+    kind: 'material',
+    price: 4,
+    text: 'Nung từ quặng than, hoặc đốt từ gỗ. Tiệm nung cần than để nung mọi kim loại.',
+  },
+  copperbar: {
+    name: 'Thỏi đồng',
+    kind: 'material',
+    price: 11,
+    text: 'Kim loại đầu tiên của thợ rèn. Nung từ quặng đồng.',
+  },
+  leadbar: {
+    name: 'Thỏi chì',
+    kind: 'material',
+    price: 14,
+    text: 'Nặng và mềm, đúc phần đầm tay cho đao và giáp. Nung từ quặng chì.',
+  },
+  ironbar: {
+    name: 'Thỏi sắt',
+    kind: 'material',
+    price: 18,
+    text: 'Rèn dụng cụ, vũ khí, giáp sắt và nâng cấp công trình. Nung từ quặng sắt.',
+  },
+  silverbar: {
+    name: 'Thỏi bạc',
+    kind: 'material',
+    price: 27,
+    text: 'Đúc nhẫn và khảm lên đồ vàng. Nung từ quặng bạc.',
+  },
+  goldbar: {
+    name: 'Thỏi vàng',
+    kind: 'material',
+    price: 34,
+    text: 'Rèn đồ vàng, đồ kim cương và nâng cấp công trình. Nung từ quặng vàng.',
+  },
+  plank: {
+    name: 'Ván gỗ',
+    kind: 'material',
+    price: 4,
+    text: 'Xẻ từ gỗ ở Tiệm rèn. Làm chuôi vũ khí kim loại và thân cung.',
+  },
+  twine: {
+    name: 'Dây bện',
+    kind: 'material',
+    price: 4,
+    text: 'Bện từ sợi cỏ ở Tiệm rèn. Buộc cán dụng cụ, làm dây cung và khâu đồ da.',
+  },
+  leather: {
+    name: 'Da thuộc',
+    kind: 'material',
+    price: 12,
+    text: 'Thuộc từ da thú ở Tiệm rèn. May mũ, áo, giày và quấn chuôi kiếm.',
   },
 
   berry: { name: 'Quả mọng', kind: 'food', hp: 4, st: 4, price: 1, text: 'Hái từ bụi cây có quả.' },
@@ -5378,7 +5846,7 @@ const ITEMS = {
     dur: 100,
     shape: 'axe',
     tier: 'wood',
-    price: 3,
+    price: 25,
     text: 'Chặt cây.',
   },
   axe_iron: {
@@ -5390,7 +5858,7 @@ const ITEMS = {
     dur: 240,
     shape: 'axe',
     tier: 'iron',
-    price: 20,
+    price: 125,
     text: 'Chặt cây nhanh hơn.',
   },
   axe_gold: {
@@ -5402,7 +5870,7 @@ const ITEMS = {
     dur: 320,
     shape: 'axe',
     tier: 'gold',
-    price: 45,
+    price: 305,
     text: 'Lưỡi rìu óng ánh.',
   },
   axe_diamond: {
@@ -5414,7 +5882,7 @@ const ITEMS = {
     dur: 600,
     shape: 'axe',
     tier: 'diamond',
-    price: 100,
+    price: 495,
     text: 'Hai nhát là đổ một cây.',
   },
   pick_wood: {
@@ -5426,7 +5894,7 @@ const ITEMS = {
     dur: 100,
     shape: 'pick',
     tier: 'wood',
-    price: 3,
+    price: 25,
     text: 'Đập được đá, quặng đồng và quặng sắt.',
   },
   pick_iron: {
@@ -5438,7 +5906,7 @@ const ITEMS = {
     dur: 240,
     shape: 'pick',
     tier: 'iron',
-    price: 22,
+    price: 125,
     text: 'Đập được thêm quặng vàng.',
   },
   pick_gold: {
@@ -5450,7 +5918,7 @@ const ITEMS = {
     dur: 320,
     shape: 'pick',
     tier: 'gold',
-    price: 50,
+    price: 335,
     text: 'Đập được cả kim cương.',
   },
   pick_diamond: {
@@ -5462,7 +5930,7 @@ const ITEMS = {
     dur: 600,
     shape: 'pick',
     tier: 'diamond',
-    price: 110,
+    price: 545,
     text: 'Hai nhát là vỡ mọi tảng đá.',
   },
   shovel_wood: {
@@ -5474,7 +5942,7 @@ const ITEMS = {
     dur: 100,
     shape: 'shovel',
     tier: 'wood',
-    price: 3,
+    price: 19,
     text: 'Đào đất tìm trùn, và trồng cây ở thị trấn.',
   },
   shovel_iron: {
@@ -5486,7 +5954,7 @@ const ITEMS = {
     dur: 240,
     shape: 'shovel',
     tier: 'iron',
-    price: 18,
+    price: 95,
     text: 'Đào nhanh hơn.',
   },
   shovel_gold: {
@@ -5498,7 +5966,7 @@ const ITEMS = {
     dur: 320,
     shape: 'shovel',
     tier: 'gold',
-    price: 40,
+    price: 235,
     text: 'Đào rất nhanh.',
   },
   shovel_diamond: {
@@ -5510,7 +5978,7 @@ const ITEMS = {
     dur: 600,
     shape: 'shovel',
     tier: 'diamond',
-    price: 90,
+    price: 390,
     text: 'Hai nhát là xong một hố.',
   },
   rod: {
@@ -5520,7 +5988,7 @@ const ITEMS = {
     level: 1,
     dur: 30,
     tier: 'wood',
-    price: 5,
+    price: 18,
     text: 'Câu ở bờ nước bằng trùn. Giật khi thấy dấu !',
   },
 
@@ -5532,7 +6000,7 @@ const ITEMS = {
     dur: 90,
     shape: 'sword',
     tier: 'wood',
-    price: 4,
+    price: 20,
     text: 'Thanh kiếm đầu tay.',
   },
   sword_stone: {
@@ -5543,7 +6011,7 @@ const ITEMS = {
     dur: 130,
     shape: 'sword',
     tier: 'stone',
-    price: 8,
+    price: 30,
     text: 'Nặng và chắc.',
   },
   sword_copper: {
@@ -5554,7 +6022,7 @@ const ITEMS = {
     dur: 190,
     shape: 'sword',
     tier: 'copper',
-    price: 25,
+    price: 70,
     text: 'Lưỡi kiếm sắc.',
   },
   sword_iron: {
@@ -5565,7 +6033,7 @@ const ITEMS = {
     dur: 260,
     shape: 'sword',
     tier: 'iron',
-    price: 45,
+    price: 140,
     text: 'Bền và nhanh.',
   },
   sword_gold: {
@@ -5576,7 +6044,7 @@ const ITEMS = {
     dur: 340,
     shape: 'sword',
     tier: 'gold',
-    price: 90,
+    price: 315,
     text: 'Vừa đẹp vừa sắc.',
   },
   sword_diamond: {
@@ -5587,7 +6055,7 @@ const ITEMS = {
     dur: 600,
     shape: 'sword',
     tier: 'diamond',
-    price: 180,
+    price: 440,
     text: 'Thanh kiếm mạnh nhất.',
   },
   blade_stone: {
@@ -5598,7 +6066,7 @@ const ITEMS = {
     dur: 120,
     shape: 'blade',
     tier: 'stone',
-    price: 10,
+    price: 40,
     text: 'Chém rộng, mạnh nhưng chậm hơn kiếm.',
   },
   blade_iron: {
@@ -5609,7 +6077,7 @@ const ITEMS = {
     dur: 240,
     shape: 'blade',
     tier: 'iron',
-    price: 55,
+    price: 195,
     text: 'Một nhát quét cả đám quái.',
   },
   blade_gold: {
@@ -5620,7 +6088,7 @@ const ITEMS = {
     dur: 320,
     shape: 'blade',
     tier: 'gold',
-    price: 110,
+    price: 390,
     text: 'Nặng tay, chém rất đau.',
   },
   blade_diamond: {
@@ -5631,7 +6099,7 @@ const ITEMS = {
     dur: 560,
     shape: 'blade',
     tier: 'diamond',
-    price: 210,
+    price: 540,
     text: 'Sát thương mỗi nhát cao nhất.',
   },
   bow_wood: {
@@ -5642,7 +6110,7 @@ const ITEMS = {
     dur: 100,
     shape: 'bow',
     tier: 'wood',
-    price: 10,
+    price: 35,
     text: 'Bắn quái từ xa, mũi tên không giới hạn.',
   },
   bow_iron: {
@@ -5653,7 +6121,7 @@ const ITEMS = {
     dur: 220,
     shape: 'bow',
     tier: 'iron',
-    price: 45,
+    price: 125,
     text: 'Bắn xa và mạnh.',
   },
   bow_gold: {
@@ -5664,7 +6132,7 @@ const ITEMS = {
     dur: 300,
     shape: 'bow',
     tier: 'gold',
-    price: 95,
+    price: 255,
     text: 'Mũi tên xé gió.',
   },
   bow_diamond: {
@@ -5675,7 +6143,7 @@ const ITEMS = {
     dur: 520,
     shape: 'bow',
     tier: 'diamond',
-    price: 190,
+    price: 385,
     text: 'Cây cung mạnh nhất.',
   },
 
@@ -5686,7 +6154,7 @@ const ITEMS = {
     dur: 100,
     shape: 'helmet',
     tier: 'leather',
-    price: 10,
+    price: 35,
     text: 'Mũ nhẹ từ da thú.',
   },
   helmet_copper: {
@@ -5696,7 +6164,7 @@ const ITEMS = {
     dur: 160,
     shape: 'helmet',
     tier: 'copper',
-    price: 25,
+    price: 55,
     text: 'Che kín đầu.',
   },
   helmet_iron: {
@@ -5706,7 +6174,7 @@ const ITEMS = {
     dur: 240,
     shape: 'helmet',
     tier: 'iron',
-    price: 45,
+    price: 120,
     text: 'Rất chắc chắn.',
   },
   helmet_gold: {
@@ -5716,7 +6184,7 @@ const ITEMS = {
     dur: 320,
     shape: 'helmet',
     tier: 'gold',
-    price: 80,
+    price: 225,
     text: 'Sáng choang.',
   },
   helmet_diamond: {
@@ -5726,7 +6194,7 @@ const ITEMS = {
     dur: 520,
     shape: 'helmet',
     tier: 'diamond',
-    price: 150,
+    price: 295,
     text: 'Cứng hơn mọi thứ.',
   },
   armor_leather: {
@@ -5736,7 +6204,7 @@ const ITEMS = {
     dur: 150,
     shape: 'armor',
     tier: 'leather',
-    price: 15,
+    price: 60,
     text: 'Giảm sát thương nhận vào.',
   },
   armor_copper: {
@@ -5746,7 +6214,7 @@ const ITEMS = {
     dur: 240,
     shape: 'armor',
     tier: 'copper',
-    price: 40,
+    price: 100,
     text: 'Giáp ngực bằng đồng.',
   },
   armor_iron: {
@@ -5756,7 +6224,7 @@ const ITEMS = {
     dur: 360,
     shape: 'armor',
     tier: 'iron',
-    price: 70,
+    price: 220,
     text: 'Đỡ được đòn nặng.',
   },
   armor_gold: {
@@ -5766,7 +6234,7 @@ const ITEMS = {
     dur: 480,
     shape: 'armor',
     tier: 'gold',
-    price: 130,
+    price: 415,
     text: 'Giáp của nhà vua.',
   },
   armor_diamond: {
@@ -5776,7 +6244,7 @@ const ITEMS = {
     dur: 800,
     shape: 'armor',
     tier: 'diamond',
-    price: 240,
+    price: 505,
     text: 'Bộ giáp tốt nhất.',
   },
   boots_grass: {
@@ -5787,7 +6255,7 @@ const ITEMS = {
     dur: 50,
     shape: 'boots',
     tier: 'grass',
-    price: 4,
+    price: 16,
     text: 'Bện từ sợi cỏ.',
   },
   boots_leather: {
@@ -5798,7 +6266,7 @@ const ITEMS = {
     dur: 90,
     shape: 'boots',
     tier: 'leather',
-    price: 12,
+    price: 40,
     text: 'Êm chân, chạy nhanh.',
   },
   boots_iron: {
@@ -5809,7 +6277,7 @@ const ITEMS = {
     dur: 190,
     shape: 'boots',
     tier: 'iron',
-    price: 40,
+    price: 100,
     text: 'Chắc mà vẫn nhanh.',
   },
   boots_gold: {
@@ -5820,7 +6288,7 @@ const ITEMS = {
     dur: 260,
     shape: 'boots',
     tier: 'gold',
-    price: 75,
+    price: 200,
     text: 'Bước đi lấp lánh.',
   },
   boots_diamond: {
@@ -5831,12 +6299,12 @@ const ITEMS = {
     dur: 420,
     shape: 'boots',
     tier: 'diamond',
-    price: 140,
+    price: 245,
     text: 'Nhanh như gió.',
   },
-  ring_stamina: { name: 'Nhẫn bền bỉ', kind: 'ring', stamina: 30, price: 40, text: 'Thêm giới hạn thể lực.' },
-  ring_speed: { name: 'Nhẫn gió', kind: 'ring', haste: 0.22, price: 40, text: 'Đánh và khai thác nhanh tay hơn.' },
-  ring_power: { name: 'Nhẫn lửa', kind: 'ring', might: 0.18, price: 60, text: 'Vũ khí gây thêm sát thương.' },
+  ring_stamina: { name: 'Nhẫn bền bỉ', kind: 'ring', stamina: 30, price: 95, text: 'Thêm giới hạn thể lực.' },
+  ring_speed: { name: 'Nhẫn gió', kind: 'ring', haste: 0.22, price: 95, text: 'Đánh và khai thác nhanh tay hơn.' },
+  ring_power: { name: 'Nhẫn lửa', kind: 'ring', might: 0.18, price: 135, text: 'Vũ khí gây thêm sát thương.' },
 
   pet_dog: { name: 'Cún', kind: 'pet', price: 60, text: 'Lao vào quái gần bạn làm chúng choáng.' },
   pet_cat: { name: 'Mèo', kind: 'pet', price: 60, text: 'Hút vật phẩm từ xa về cho bạn.' },
@@ -5890,71 +6358,107 @@ const PLUS_MAX = 10,
   PLUS_KINDS = ['weapon', 'armor', 'helmet', 'boots'];
 const plusCost = (now) => ({ estone: now + 1, gold: 25 * (now + 1) });
 
-/** Nhóm công thức. forge: cấp Lò rèn cần có (chỉ chế tác được ở thị trấn). */
+/**
+ * Công thức. group food nấu ở Nhà ăn (kitchen), mọi nhóm khác rèn ở Tiệm rèn người lùn (forge); lv: cấp công trình cần có, không ghi là cấp 1.
+ * Mốc cân bằng: bộ dụng cụ gỗ tốn hai thanh thể lực đầu game; đồ kim loại phải có thỏi nung sẵn nên không làm hàng loạt được.
+ * Dụng cụ bậc sau rèn chồng lên dụng cụ bậc trước. Thêm công thức mới thì thêm ở cuối, vì công cụ thông số nhớ theo số thứ tự.
+ */
 const RECIPES = [
-  { group: 'tool', id: 'axe_wood', cost: { wood: 5, twig: 3 } },
-  { group: 'tool', id: 'pick_wood', cost: { wood: 5, twig: 2, stone: 2 } },
-  { group: 'tool', id: 'shovel_wood', cost: { wood: 4, twig: 3 } },
-  { group: 'tool', id: 'rod', cost: { twig: 4, fiber: 3 } },
-  { group: 'tool', id: 'axe_iron', cost: { iron: 6, wood: 4 }, forge: 1 },
-  { group: 'tool', id: 'pick_iron', cost: { iron: 8, wood: 4 }, forge: 1 },
-  { group: 'tool', id: 'shovel_iron', cost: { iron: 5, wood: 4 }, forge: 1 },
-  { group: 'tool', id: 'axe_gold', cost: { goldore: 8, iron: 4 }, forge: 3 },
-  { group: 'tool', id: 'pick_gold', cost: { goldore: 10, iron: 4 }, forge: 3 },
-  { group: 'tool', id: 'shovel_gold', cost: { goldore: 6, iron: 3 }, forge: 3 },
-  { group: 'tool', id: 'axe_diamond', cost: { diamond: 4, goldore: 6 }, forge: 5 },
-  { group: 'tool', id: 'pick_diamond', cost: { diamond: 5, goldore: 6 }, forge: 5 },
-  { group: 'tool', id: 'shovel_diamond', cost: { diamond: 3, goldore: 5 }, forge: 5 },
-  { group: 'weapon', id: 'sword_wood', cost: { wood: 6, twig: 2 } },
-  { group: 'weapon', id: 'bow_wood', cost: { wood: 8, fiber: 5, twig: 2 } },
-  { group: 'weapon', id: 'sword_stone', cost: { stone: 10, wood: 4, fiber: 2 } },
-  { group: 'weapon', id: 'blade_stone', cost: { stone: 14, wood: 5, fiber: 3 } },
-  { group: 'weapon', id: 'sword_copper', cost: { copper: 10, wood: 4, hide: 1 }, forge: 1 },
-  { group: 'weapon', id: 'sword_iron', cost: { iron: 12, copper: 4, hide: 1 }, forge: 1 },
-  { group: 'weapon', id: 'blade_iron', cost: { iron: 16, wood: 6, hide: 2 }, forge: 1 },
-  { group: 'weapon', id: 'bow_iron', cost: { iron: 8, wood: 10, fiber: 6 }, forge: 1 },
-  { group: 'weapon', id: 'sword_gold', cost: { goldore: 14, iron: 4, gem: 1 }, forge: 3 },
-  { group: 'weapon', id: 'blade_gold', cost: { goldore: 18, hide: 3, gem: 1 }, forge: 3 },
-  { group: 'weapon', id: 'bow_gold', cost: { goldore: 10, wood: 14, gem: 1 }, forge: 3 },
-  { group: 'weapon', id: 'sword_diamond', cost: { diamond: 6, goldore: 6, gem: 2 }, forge: 5 },
-  { group: 'weapon', id: 'blade_diamond', cost: { diamond: 8, goldore: 8, gem: 2 }, forge: 5 },
-  { group: 'weapon', id: 'bow_diamond', cost: { diamond: 5, goldore: 6, gem: 2 }, forge: 5 },
-  { group: 'gear', id: 'boots_grass', cost: { fiber: 8 } },
-  { group: 'gear', id: 'helmet_leather', cost: { hide: 2, fiber: 2 } },
-  { group: 'gear', id: 'armor_leather', cost: { hide: 4, fiber: 4 } },
-  { group: 'gear', id: 'boots_leather', cost: { hide: 3, fiber: 2 } },
-  { group: 'gear', id: 'helmet_copper', cost: { copper: 8, hide: 1 }, forge: 1 },
-  { group: 'gear', id: 'armor_copper', cost: { copper: 14, hide: 2 }, forge: 1 },
-  { group: 'gear', id: 'helmet_iron', cost: { iron: 10, hide: 1 }, forge: 1 },
-  { group: 'gear', id: 'armor_iron', cost: { iron: 16, hide: 2 }, forge: 1 },
-  { group: 'gear', id: 'boots_iron', cost: { iron: 8, hide: 2 }, forge: 1 },
-  { group: 'gear', id: 'ring_stamina', cost: { copper: 4, gem: 1 }, forge: 1 },
-  { group: 'gear', id: 'ring_speed', cost: { copper: 4, gem: 1 }, forge: 1 },
-  { group: 'gear', id: 'ring_power', cost: { copper: 4, gem: 2 }, forge: 1 },
-  { group: 'gear', id: 'helmet_gold', cost: { goldore: 10, hide: 1 }, forge: 3 },
-  { group: 'gear', id: 'armor_gold', cost: { goldore: 16, hide: 2 }, forge: 3 },
-  { group: 'gear', id: 'boots_gold', cost: { goldore: 8, hide: 2 }, forge: 3 },
-  { group: 'gear', id: 'helmet_diamond', cost: { diamond: 4, goldore: 4 }, forge: 5 },
-  { group: 'gear', id: 'armor_diamond', cost: { diamond: 7, goldore: 6 }, forge: 5 },
-  { group: 'gear', id: 'boots_diamond', cost: { diamond: 3, goldore: 4 }, forge: 5 },
-  { group: 'food', id: 'fish_cooked', cost: { fish: 1, twig: 1 } },
-  { group: 'food', id: 'fish_cooked', n: 2, cost: { carp: 1, twig: 1 } },
-  { group: 'food', id: 'meat_cooked', cost: { meat: 1, twig: 1 } },
-  { group: 'food', id: 'bread', cost: { wheat: 4, twig: 1 } },
-  { group: 'food', id: 'corn_grilled', cost: { corn: 2, twig: 1 } },
-  { group: 'food', id: 'veggie_soup', cost: { carrot: 3, potato: 2 } },
-  { group: 'food', id: 'pizza', cost: { wheat: 4, tomato: 2, meat: 1 } },
-  { group: 'food', id: 'berry_cake', cost: { wheat: 4, strawberry: 3 } },
-  { group: 'food', id: 'hotpot', cost: { chili: 2, potato: 2, meat: 2 } },
-  { group: 'food', id: 'pumpkin_soup', cost: { pumpkin: 2, carrot: 4 } },
-  { group: 'food', id: 'grape_juice', cost: { grape: 3 } },
+  { group: 'tool', id: 'axe_wood', cost: { wood: 15, twig: 10, twine: 1 } },
+  { group: 'tool', id: 'pick_wood', cost: { wood: 15, twig: 10, twine: 1 } },
+  { group: 'tool', id: 'shovel_wood', cost: { wood: 12, twig: 8, twine: 1 } },
+  { group: 'tool', id: 'rod', cost: { twig: 10, twine: 3 } },
+  { group: 'tool', id: 'axe_iron', cost: { ironbar: 7, twine: 2, axe_wood: 1 }, lv: 2 },
+  { group: 'tool', id: 'pick_iron', cost: { ironbar: 7, twine: 2, pick_wood: 1 }, lv: 2 },
+  { group: 'tool', id: 'shovel_iron', cost: { ironbar: 5, twine: 2, shovel_wood: 1 }, lv: 2 },
+  { group: 'tool', id: 'axe_gold', cost: { goldbar: 6, silverbar: 2, axe_iron: 1 }, lv: 3 },
+  { group: 'tool', id: 'pick_gold', cost: { goldbar: 7, silverbar: 2, pick_iron: 1 }, lv: 3 },
+  { group: 'tool', id: 'shovel_gold', cost: { goldbar: 5, silverbar: 1, shovel_iron: 1 }, lv: 3 },
+  { group: 'tool', id: 'axe_diamond', cost: { diamond: 6, goldbar: 4, axe_gold: 1 }, lv: 5 },
+  { group: 'tool', id: 'pick_diamond', cost: { diamond: 7, goldbar: 4, pick_gold: 1 }, lv: 5 },
+  { group: 'tool', id: 'shovel_diamond', cost: { diamond: 5, goldbar: 3, shovel_gold: 1 }, lv: 5 },
+  { group: 'weapon', id: 'sword_wood', cost: { wood: 16, twig: 6, twine: 1 } },
+  { group: 'weapon', id: 'bow_wood', cost: { wood: 20, twig: 6, twine: 4 } },
+  { group: 'weapon', id: 'sword_stone', cost: { stone: 20, wood: 10, twine: 2 } },
+  { group: 'weapon', id: 'blade_stone', cost: { stone: 28, wood: 12, twine: 3 } },
+  { group: 'weapon', id: 'sword_copper', cost: { copperbar: 6, plank: 3, leather: 1 } },
+  { group: 'weapon', id: 'sword_iron', cost: { ironbar: 8, copperbar: 2, leather: 1 }, lv: 2 },
+  { group: 'weapon', id: 'blade_iron', cost: { ironbar: 10, leadbar: 3, leather: 2 }, lv: 2 },
+  { group: 'weapon', id: 'bow_iron', cost: { ironbar: 6, plank: 6, twine: 6 }, lv: 2 },
+  { group: 'weapon', id: 'sword_gold', cost: { goldbar: 8, silverbar: 3, gem: 2 }, lv: 3 },
+  { group: 'weapon', id: 'blade_gold', cost: { goldbar: 10, silverbar: 4, gem: 2 }, lv: 3 },
+  { group: 'weapon', id: 'bow_gold', cost: { goldbar: 7, plank: 10, gem: 2 }, lv: 3 },
+  { group: 'weapon', id: 'sword_diamond', cost: { diamond: 10, goldbar: 5, gem: 4 }, lv: 5 },
+  { group: 'weapon', id: 'blade_diamond', cost: { diamond: 13, goldbar: 6, gem: 4 }, lv: 5 },
+  { group: 'weapon', id: 'bow_diamond', cost: { diamond: 8, silverbar: 6, gem: 4 }, lv: 5 },
+  { group: 'gear', id: 'boots_grass', cost: { twine: 5 } },
+  { group: 'gear', id: 'helmet_leather', cost: { leather: 3, twine: 2 } },
+  { group: 'gear', id: 'armor_leather', cost: { leather: 5, twine: 4 } },
+  { group: 'gear', id: 'boots_leather', cost: { leather: 3, twine: 3 } },
+  { group: 'gear', id: 'helmet_copper', cost: { copperbar: 5, leather: 1 } },
+  { group: 'gear', id: 'armor_copper', cost: { copperbar: 9, leather: 2 } },
+  { group: 'gear', id: 'helmet_iron', cost: { ironbar: 6, leadbar: 2, leather: 1 }, lv: 2 },
+  { group: 'gear', id: 'armor_iron', cost: { ironbar: 11, leadbar: 4, leather: 2 }, lv: 2 },
+  { group: 'gear', id: 'boots_iron', cost: { ironbar: 5, leadbar: 1, leather: 2 }, lv: 2 },
+  { group: 'gear', id: 'ring_stamina', cost: { silverbar: 3, gem: 2 }, lv: 2 },
+  { group: 'gear', id: 'ring_speed', cost: { silverbar: 3, gem: 2 }, lv: 2 },
+  { group: 'gear', id: 'ring_power', cost: { silverbar: 4, gem: 3 }, lv: 2 },
+  { group: 'gear', id: 'helmet_gold', cost: { goldbar: 6, silverbar: 2, leather: 2 }, lv: 3 },
+  { group: 'gear', id: 'armor_gold', cost: { goldbar: 11, silverbar: 4, leather: 3 }, lv: 3 },
+  { group: 'gear', id: 'boots_gold', cost: { goldbar: 5, silverbar: 2, leather: 2 }, lv: 3 },
+  { group: 'gear', id: 'helmet_diamond', cost: { diamond: 7, goldbar: 4, leather: 2 }, lv: 5 },
+  { group: 'gear', id: 'armor_diamond', cost: { diamond: 12, goldbar: 7, leather: 3 }, lv: 5 },
+  { group: 'gear', id: 'boots_diamond', cost: { diamond: 6, goldbar: 3, leather: 2 }, lv: 5 },
+  { group: 'food', id: 'fish_cooked', cost: { fish: 1, twig: 2 } },
+  { group: 'food', id: 'fish_cooked', n: 2, cost: { carp: 1, twig: 2 } },
+  { group: 'food', id: 'meat_cooked', cost: { meat: 1, twig: 2 } },
+  { group: 'food', id: 'bread', cost: { wheat: 5, twig: 2 } },
+  { group: 'food', id: 'corn_grilled', cost: { corn: 3, twig: 2 } },
+  { group: 'food', id: 'veggie_soup', cost: { carrot: 4, potato: 3 }, lv: 2 },
+  { group: 'food', id: 'pizza', cost: { wheat: 5, tomato: 3, meat: 2 }, lv: 2 },
+  { group: 'food', id: 'berry_cake', cost: { wheat: 5, strawberry: 4 }, lv: 3 },
+  { group: 'food', id: 'hotpot', cost: { chili: 3, potato: 3, meat: 3 }, lv: 3 },
+  { group: 'food', id: 'pumpkin_soup', cost: { pumpkin: 3, carrot: 5 }, lv: 4 },
+  { group: 'food', id: 'grape_juice', cost: { grape: 4 }, lv: 4 },
+  { group: 'part', id: 'plank', cost: { wood: 3 } },
+  { group: 'part', id: 'twine', cost: { fiber: 3 } },
+  { group: 'part', id: 'leather', cost: { hide: 2 } },
 ];
 const RECIPE_GROUPS = {
   tool: ['Dụng cụ', 'pick_iron'],
   weapon: ['Vũ khí', 'sword_iron'],
   gear: ['Trang bị', 'armor_iron'],
+  part: ['Vật liệu', 'plank'],
   food: ['Nấu ăn', 'meat_cooked'],
+  smelt: ['Nung', 'ironbar'],
 };
+/** Công trình làm ra từng nhóm công thức: keeper là người trông tiệm, verb là việc làm ở đó. */
+const STATIONS = {
+  forge: {
+    groups: ['tool', 'weapon', 'gear', 'part'],
+    verb: 'Rèn',
+    hello: 'Mang đủ nguyên liệu tới đây, để đó ta rèn cho!',
+  },
+  kitchen: { groups: ['food'], verb: 'Nấu', hello: 'Vào bếp thôi, hôm nay bạn muốn ăn gì?' },
+  smelter: { groups: ['smelt'], verb: 'Nung', hello: 'Quặng vào lò, thỏi ra lò. Lò vẫn cháy cả khi bạn đi vắng.' },
+};
+/**
+ * Mẻ nung: time là số giây cho MỘT thỏi ở lò cấp 1, càng quý càng lâu; lv: cấp Tiệm nung cần có; xp: kinh nghiệm mỗi thỏi.
+ * Bỏ quặng vào lò rồi thì nung theo giờ thật, đi phiêu lưu hay tắt game lò vẫn cháy.
+ */
+const SMELTING = [
+  { id: 'coal', cost: { coalore: 1 }, time: 15, lv: 1, xp: 1 },
+  { id: 'coal', cost: { wood: 6 }, time: 40, lv: 1, xp: 1 },
+  { id: 'copperbar', cost: { copper: 2, coal: 1 }, time: 45, lv: 1, xp: 2 },
+  { id: 'leadbar', cost: { leadore: 2, coal: 1 }, time: 60, lv: 1, xp: 2 },
+  { id: 'ironbar', cost: { iron: 2, coal: 1 }, time: 90, lv: 2, xp: 3 },
+  { id: 'silverbar', cost: { silverore: 2, coal: 2 }, time: 180, lv: 2, xp: 5 },
+  { id: 'goldbar', cost: { goldore: 2, coal: 2 }, time: 300, lv: 3, xp: 7 },
+];
+/** Kinh nghiệm khi làm xong một món: part vật liệu, food món ăn, gear đồ rèn cộng thêm lv cho mỗi cấp Tiệm rèn cần có. */
+const WORK_XP = { part: 1, food: 3, gear: 5, lv: 5 };
+/** batch: một lò nhận tối đa mấy thỏi mỗi mẻ; haste: mỗi cấp Tiệm nung sau cấp 1 nung nhanh hơn; twice: mỗi cấp Nhà ăn sau cấp 1 thêm bấy nhiêu cơ hội nấu một được hai. */
+const KILN = { batch: 20, haste: 0.06, twice: 0.03 };
 
 const BAG_SIZE = 30,
   STACK = { material: 99, food: 99, use: 99 }; // số món tối đa mỗi ô; trang bị, dụng cụ, thú cưng: 1 món mỗi ô
@@ -6143,6 +6647,9 @@ const SHOP = {
     { id: 'goldore', n: 10, cost: { gold: 190 }, from: 2 },
     { id: 'gem', n: 1, cost: { gold: 90 }, from: 2 },
     { id: 'diamond', n: 5, cost: { gems: 45 }, from: 4 },
+    { id: 'coalore', n: 10, cost: { gold: 40 } },
+    { id: 'leadore', n: 10, cost: { gold: 75 }, from: 1 },
+    { id: 'silverore', n: 10, cost: { gold: 145 }, from: 2 },
   ],
 };
 /** Tên các khách ghé gian hàng. */
@@ -6171,7 +6678,7 @@ const ACCOUNT = { max: 8, user: [3, 16], pass: [8, 40], rounds: 150000, tries: 5
 /** Đổi tên nhân vật: free lần đầu không mất tiền, sau đó mỗi lần tốn cost vàng. */
 const RENAME = { free: 1, cost: 200, max: 16 };
 /** Tựa game hiện ở menu chính và trên thẻ trình duyệt. */
-const TITLE = { top: 'SEALBOUND', low: 'PIXEL IDLE', tag: 'Phiêu lưu và xây thành phố', version: '0.8.5' };
+const TITLE = { top: 'SEALBOUND', low: 'PIXEL IDLE', tag: 'Phiêu lưu và xây thành phố', version: '0.8.6' };
 /** Lưu tiến trình. every: tự lưu sau bấy nhiêu giây; safe: vào lại giữa chuyến phiêu lưu thì mấy giây đầu không trúng đòn; duo: nhớ phòng chơi chung gần nhất trong bấy nhiêu ngày; hope: khách chờ chủ phòng mở lại tối đa bấy nhiêu phút. */
 const KEEP = { every: 8, safe: 3, duo: 30, hope: 10 };
 /** Máy chủ tài khoản. url, key: địa chỉ và khóa công khai, để trống thì tài khoản chỉ nằm trên từng máy; every: số giây giữa hai lần gửi tiến trình lên; wait: chờ máy chủ trả lời tối đa bấy nhiêu giây. */
@@ -6196,8 +6703,9 @@ const ASK = {
   build: 1, // mua hàng; bày bán, gỡ hàng; vứt đồ, phá công trình; tặng bạn; xây và đặt trang trí
   upgrade: 1,
   craft: 1,
+  kiln: 1,
   repair: 1,
-  plus: 1, // nâng cấp công trình, chế tác, tu sửa, cường hóa
+  plus: 1, // nâng cấp công trình, rèn đồ, dập lò nung, tu sửa, cường hóa
   learn: 1,
   summon: 1,
   hurry: 1,
@@ -6505,7 +7013,7 @@ const SKILLS = {
     per: 0.06,
     max: 5,
     after: ['stamina'],
-    text: (v) => `Trại gỗ, mỏ đá, lò rèn làm ra và giữ được thêm ${v}%`,
+    text: (v) => `Trại gỗ, mỏ đá, tiệm rèn làm ra và giữ được thêm ${v}%`,
     feat: ['build', [10, 20, 32, 46, 62]],
   },
   luck: {
@@ -10296,6 +10804,10 @@ function buildNature() {
     iron = ['#ffffff', '#8fc4e0'],
     gold = ['#fffbd0', '#ffc62e'],
     ice = ['#ffffff', '#4fe6e8'],
+    coal = ['#8a86a0', '#2c2836'],
+    lead = ['#c4cbe0', '#5a6488'],
+    silver = ['#ffffff', '#c6d0e2'],
+    dusk = ['#ffffff', '#8e9cbc'],
     { gray, cave, sand, frost, ash, red } = STONE;
   Object.assign(SPR, {
     rock: pair(gray),
@@ -10311,6 +10823,12 @@ function buildNature() {
     goldSand: pair(sand, gold),
     diamondSnow: pair(frost, ice),
     diamondAsh: pair(ash, ice),
+    coalRock: pair(gray, coal),
+    coalAsh: pair(ash, coal),
+    leadRock: pair(red, lead),
+    silverRock: pair(cave, silver),
+    silverSand: pair(sand, silver),
+    silverSnow: pair(frost, dusk),
   });
 
   // Đỉnh núi dựng trên vách: núi đá phủ tuyết, núi băng, cột đá đỏ, chóp núi lửa
@@ -12225,6 +12743,119 @@ const MATE_LOOK = {
   scarfDark: '#2a5fb5',
 };
 /** Dân làng và khách ghé chợ: mỗi người một nghề, một dáng riêng. */
+/** Người trông ba xưởng: thợ rèn người lùn, bà bếp, thợ nung mặt lấm than. */
+const KEEPER_LOOKS = {
+  forge: {
+    hair: '#b8461f',
+    hairLight: '#ff9a4c',
+    hairDark: '#7a2a1c',
+    skin: '#f7c79a',
+    beard: 4,
+    shirt: '#4a7a9c',
+    shirtLight: '#6fa8cc',
+    shirtDark: '#335872',
+    pants: '#5a4034',
+    boots: '#3b2f3e',
+    apron: '#8a5a3c',
+    wear: 'knight',
+    hat: ['#ffe58a', '#e0a838', '#9a6420'],
+  },
+  kitchen: {
+    hair: '#8a4b2d',
+    hairLight: '#c47a45',
+    skin: '#ffdcb8',
+    style: 'smooth',
+    long: true,
+    shirt: '#e8715a',
+    shirtDark: '#b03f3a',
+    pants: '#8a4f35',
+    boots: '#5b3b2a',
+    apron: '#ffffff',
+    wear: 'kerchief',
+    hat: ['#ffffff', '#f1ecf6', '#c9c0d6'],
+  },
+  smelter: {
+    hair: '#3a3446',
+    hairLight: '#6a6684',
+    skin: '#c98a62',
+    beard: 1,
+    shirt: '#8a5a45',
+    shirtDark: '#654032',
+    pants: '#4a5068',
+    boots: '#2b2430',
+    apron: '#5a4a4a',
+    wear: 'goggles',
+  },
+};
+/** Chỗ đứng của người trông xưởng: lệch bao nhiêu pixel từ mép trái nền, quay mặt hướng nào (-1 là sang trái). */
+const KEEPER_SPOT = { forge: [28, 1], kitchen: [30, 1] };
+/** Người lùn: rút ngắn phần thân và chân, giữ nguyên đầu và bộ râu. */
+function shorten(set, cut = 4.5) {
+  const from = MAN.y - 7.5,
+    out = {},
+    w = MAN.w,
+    low = MAN.h - from - cut;
+  for (const dir of Object.keys(set)) {
+    out[dir] = {};
+    for (const [pose, img] of Object.entries(set[dir])) {
+      const [c, g] = makeCanvas(w, MAN.h);
+      g.drawImage(img, 0, 0, w, from, 0, cut, w, from);
+      g.drawImage(img, 0, from + cut, w, low, 0, from + cut, w, low);
+      out[dir][pose] = c;
+    }
+  }
+  return out;
+}
+function buildKeepers() {
+  SPR.keeper = Object.fromEntries(Object.entries(KEEPER_LOOKS).map(([type, look]) => [type, chibiSet(look)]));
+  SPR.keeper.forge = shorten(SPR.keeper.forge);
+  const tool = (paint) => {
+    const f = new Fine(26, 26);
+    paint(f);
+    return f.finish();
+  };
+  SPR.smithHammer = [-2.3, -1.2, 0.25].map((a) =>
+    tool((f) =>
+      new Turned(f, 12, 13, a)
+        .part(box(-1, -1.4, 11, 1.4, 1), WOOD_POLE, { l: 0.56 })
+        .part(box(7, -4.6, 12.6, 4.6, 1.4), RAMP.iron, { l: 0.62 }),
+    ),
+  );
+  SPR.ladle = [-0.15, 0.15].map((k) =>
+    tool((f) =>
+      f
+        .line(13 + k * 10, 3, 13 - k * 24, 17, '#d5e2ea', 2)
+        .part(ell(13 - k * 26, 19, 3.6, 2.8), RAMP.steel, { l: 0.6 }),
+    ),
+  );
+}
+/** Vẽ người trông xưởng đang làm việc. Nhịp chỉ theo thời gian và số riêng của công trình. */
+function drawKeeper(g, b, x, y, face, time, shadow, wx, wy) {
+  const set = SPR.keeper[b.type];
+  x = snap(x);
+  y = snap(y);
+  shadow?.(wx, wy, 6);
+  if (b.type === 'forge') {
+    const u = (time + b.x * 0.37) % 7,
+      t = u < 5.4 ? (u % 0.9) / 0.9 : -1,
+      k = t < 0 ? 0 : t < 0.42 ? 0 : t < 0.52 ? 1 : 2,
+      dip = t > 0.52 && t < 0.72 ? 1 : 0;
+    g.drawImage(t < 0 ? set.down.idle0 : set.side.idle0, x - MAN.x, y - MAN.y + dip * 0.5, MAN.w, MAN.h);
+    if (t >= 0) {
+      g.drawImage(SPR.smithHammer[k], x + 1, y - 17 + dip * 0.5, 13, 13);
+      if (t > 0.52 && t < 0.74)
+        for (let i = 0; i < 5; i++) {
+          const s = (t - 0.52) / 0.22;
+          g.fillStyle = i % 2 ? '#ffd23f' : '#fff3b8';
+          g.fillRect(snap(x + 14 + (i - 2) * 3.4 * s), snap(y - 11 - (4 + ((i * 7) % 5)) * Math.sin(s * 2.6)), 1, 1);
+        }
+    }
+  } else {
+    const u = (time * 0.9 + b.x) % 6;
+    g.drawImage(u < 4.6 ? set.side.idle0 : set.down.idle0, x - MAN.x, y - MAN.y, MAN.w, MAN.h);
+    if (u < 4.6) g.drawImage(SPR.ladle[Math.floor(time * 3) % 2], x + 5, y - 19, 13, 13);
+  }
+}
 const VILLAGER_LOOKS = [
   {
     hair: '#8a4b2d',
@@ -13992,6 +14623,158 @@ const PAINT = {
       p.rect(34, B - 23, 19, 1, '#f2c14a');
     }
   },
+  /** Tiệm nung: lò gạch hình tổ ong miệng lửa, ống khói cao, đống than và chồng thỏi xếp trước cửa. Lên cấp thì mọc thêm lò. */
+  smelter(p, lv, B) {
+    const brick = (cx, half, tall, k = 0) => {
+      for (let j = 0; j < tall; j += 0.5) {
+        const u = j / tall,
+          hw = half * (u < 0.62 ? 0.62 + 0.38 * Math.sqrt(1 - (1 - u / 0.62) ** 2) : 1);
+        if (u < 0.02) continue;
+        for (let i = -hw; i < hw; i += 0.5) {
+          const row = Math.floor(j / 3),
+            q = (((i + (row & 1 ? 2.5 : 0)) % 5) + 5) % 5,
+            r = j - row * 3,
+            n = noise(Math.floor((i + (row & 1 ? 2.5 : 0)) / 5) * 90 + cx * 7, row * 70),
+            t = i / hw,
+            c = ['#e09a78', '#c06a50', '#8f4440'][t < -0.45 ? 0 : t < 0.5 ? 1 : 2];
+          p.rect(
+            cx + i,
+            B - tall + j,
+            0.5,
+            0.5,
+            r >= 2.5 || q < 0.5
+              ? shade(['#8f4440', '#7a3a3a', '#5a2a34'][t < -0.45 ? 0 : t < 0.5 ? 1 : 2], k)
+              : shade(c, k + (n > 0.58 ? 0.12 : n < 0.36 ? -0.12 : 0) + (r < 0.5 ? 0.12 : 0)),
+          );
+        }
+      }
+      p.rect(cx - half * 0.66, B - tall * 0.56, half * 1.32, 1, '#5a6278').rect(
+        cx - half * 0.66,
+        B - tall * 0.56,
+        half * 0.8,
+        0.5,
+        '#a9b4b8',
+      );
+    };
+    const mouth = (cx, w, h) =>
+      p
+        .rect(cx - w / 2 - 1, B - h - 1, w + 2, h + 1, '#6a7488')
+        .rect(cx - w / 2 - 1, B - h - 1, w + 2, 1, '#c9d0d0')
+        .rect(cx - w / 2, B - h, w, h, '#4a1c28')
+        .rect(cx - w / 2 + 1, B - h + 2, w - 2, h - 2, '#ff6a2a')
+        .rect(cx - w / 2 + 2, B - h + 4, w - 4, h - 4, '#ffb43c')
+        .rect(cx - 1, B - h + 6, 2, h - 6, '#fff3b8')
+        .dot(cx - w / 2 + 1, B - h + 1, '#ff9a3c');
+    const stack = (x, y, h) => {
+      drawWall(p, x, y, 8, h, 'stone');
+      p.rect(x - 1, y - 3, 10, 4, '#6a7488')
+        .rect(x - 1, y - 3, 10, 1, '#d5dad8')
+        .rect(x + 1, y - 3, 6, 1, '#ff9a3c')
+        .rect(x + 2, y - 3, 4, 0.5, '#ffe15a');
+    };
+    stack(24, B - 46 - lv * 5, 30 + lv * 3);
+    if (lv > 1) {
+      brick(41, 11, 30 + lv * 3, -0.1);
+      mouth(41, 10, 12);
+    }
+    brick(19, 15, 34 + lv * 4);
+    mouth(19, 14, 16);
+    // Khung gỗ mái che và ròng rọc đưa quặng
+    if (lv > 1) drawRoof(p, 3, B - 45 - lv * 4, 31, 9, lv > 2 ? ROOF.plum : ROOF.slate, 5);
+    p.rect(8, B - 1, 22, 1, '#c9d0d0');
+    // Đống than bên phải, chồng thỏi đồng, sắt, vàng
+    const bar = (x, y, l, a, b) =>
+      p
+        .rect(x, y, 7, 3, a)
+        .rect(x + 1, y - 1, 5, 1, l)
+        .rect(x, y + 2, 7, 1, b)
+        .rect(x, y, 1, 2, l);
+    if (lv === 1) {
+      p.blob(43, B - 4, 8, 5, ['#6a6684', '#3a3646', '#221e2c'], 0.6, 3)
+        .dot(40, B - 7, '#b7b2d0')
+        .dot(45, B - 6, '#b7b2d0');
+      bar(33, B - 3, '#ffd9b0', '#ec8f55', '#a9553c');
+    } else {
+      p.blob(51, B - 3, 4.5, 4, ['#6a6684', '#3a3646', '#221e2c'], 0.6, 3);
+      bar(29, B - 3, '#ffd9b0', '#ec8f55', '#a9553c');
+      bar(33, B - 6, '#ffffff', '#a8d0e6', '#5b7ea6');
+      if (lv > 2) {
+        bar(36, B - 3, '#fffbd0', '#ffc62e', '#c97a1e');
+        drawFlag(p, 4, B - 70, '#ff8a3c', '#c0502a');
+      }
+    }
+  },
+  /** Nhà ăn: nhà vữa mái đỏ, mái bạt sọc, bảng hiệu tô canh, bếp nồi ngoài hiên và bàn ăn. */
+  kitchen(p, lv, B) {
+    const wall = [16, 19, 24][lv - 1],
+      roof = [ROOF.thatch, ROOF.red, ROOF.red][lv - 1];
+    drawChimney(p, 27, B - wall - 33, 20);
+    gableHouse(p, 20, B, {
+      half: 15,
+      wall,
+      rise: 13,
+      depth: 16 + lv,
+      roof,
+      kind: lv === 1 ? 'wood' : 'plaster',
+      attic: false,
+      gable: '#b5714a',
+    });
+    // Bảng hiệu tròn hình tô canh bốc khói
+    p.blob(20, B - wall - 4, 6, 6, ['#fff6df', '#f3dba6', '#c98d4f'], 0)
+      .rect(16, B - wall - 4, 8, 1, '#ffffff')
+      .rect(16, B - wall - 3, 8, 2, '#e8483f')
+      .rect(17, B - wall - 1, 6, 1, '#b52d38')
+      .dot(18, B - wall - 6, '#a9b4b8')
+      .dot(21, B - wall - 7, '#a9b4b8')
+      .dot(18, B - wall - 7, '#c9d0d0')
+      .dot(21, B - wall - 6, '#c9d0d0');
+    drawDoor(p, 16, B - 11, 8, 11, '#3f8a5a');
+    drawWindow(p, 8, B - 9, 5, 5);
+    drawWindow(p, 27, B - 9, 5, 5);
+    drawAwning(p, 5, B - wall + 2, 30, 4);
+    p.rect(14, B - 1, 12, 1, '#d5dad8');
+    // Bếp ngoài hiên: nồi súp trên lửa
+    const x = 45;
+    p.rect(x - 8, B - 24, 2, 24, '#8a5a3c').rect(x + 7, B - 24, 2, 24, '#7a4c3a');
+    drawAwning(
+      p,
+      x - 10,
+      B - 27,
+      21,
+      5,
+      lv > 2
+        ? [
+            ['#ffd23f', '#c98d2b'],
+            ['#fff6df', '#d9c7a4'],
+          ]
+        : [
+            ['#5fb87a', '#37763f'],
+            ['#fff6df', '#d9c7a4'],
+          ],
+    );
+    p.rect(x - 5, B - 4, 11, 4, '#8593a8')
+      .rect(x - 5, B - 4, 11, 1, '#d5dad8')
+      .rect(x - 3, B - 3, 7, 3, '#ff6a2a')
+      .rect(x - 1, B - 2, 3, 2, '#ffd23f')
+      .rect(x - 5, B - 11, 11, 7, '#4e546e')
+      .rect(x - 5, B - 11, 2, 6, '#7f8b98')
+      .rect(x - 6, B - 12, 13, 2, '#6a7488')
+      .rect(x - 5, B - 12, 11, 1, lv > 1 ? '#ffb43c' : '#f3cd92')
+      .dot(x - 2, B - 12, '#e8483f')
+      .dot(x + 2, B - 12, '#7ecb4c');
+    if (lv > 1) {
+      p.rect(x - 7, B - 19, 15, 0.5, '#5c3a35');
+      for (const [i, c] of ['#e23d4f', '#f6cb62', '#c98d4f'].entries())
+        p.rect(x - 5 + i * 5, B - 19, 1, 1, '#7a4c3a')
+          .rect(x - 6 + i * 5, B - 18, 3, 4, c)
+          .rect(x - 6 + i * 5, B - 18, 1, 3, shade(c, 0.35));
+    }
+    if (lv > 2) {
+      drawFlag(p, 6, B - wall - 26, '#ffd23f', '#c98d2b');
+      drawBlooms(p, 8, B - 3, 5);
+      drawBlooms(p, 27, B - 3, 5);
+    }
+  },
   market(p, lv, B) {
     const h = 19 + lv * 2,
       top = B - h - 8;
@@ -14143,6 +14926,14 @@ const BUILDING_LIGHTS = {
     [16, -6, 22],
   ],
   market: [[0, -8, 36]],
+  smelter: [
+    [-8, -7, 40],
+    [14, -6, 24],
+  ],
+  kitchen: [
+    [17, -6, 30],
+    [-8, -8, 24],
+  ],
   depot: [
     [-12, -8, 26],
     [12, -8, 26],
@@ -14245,6 +15036,7 @@ const SPRITE_STEPS = [
     SPR.hero = chibiSet(HERO_LOOK);
     SPR.villagers = VILLAGER_LOOKS.map(chibiSet);
   },
+  () => buildKeepers(),
 ];
 let spritesDone = 0;
 /** Vẽ nốt những nhóm hình chưa vẽ. Màn hình chờ đã vẽ trước từng nhóm thì ở đây không còn gì phải làm. */
@@ -14512,6 +15304,22 @@ const WEAR_ART = {
 };
 
 /** Nguyên liệu, thức ăn, đồ dùng: khung 32 x 32 điểm ảnh. */
+/** Ba thỏi kim loại xếp chồng, mặt trên bóng sáng. tier lấy màu trong TIER, tone là ba màu riêng. */
+const ingot = (tier, tone) => (f) => {
+  const r = tier ? tierRamp(tier) : tone3(...tone);
+  for (const [x, y] of [
+    [2, 18],
+    [15, 18],
+    [8.5, 8],
+  ])
+    f.layer((g) =>
+      g
+        .part(poly([x + 3, y + 3], [x + 12.5, y + 3], [x + 15, y + 11], [x, y + 11]), r, { l: 0.42, lx: 0.3, ly: 0.1 })
+        .part(poly([x + 4, y], [x + 11, y], [x + 12.5, y + 3.6], [x + 2.6, y + 3.6]), r, { l: 0.86, lx: 0.12 })
+        .rect(x + 4, y + 6, 1, 3, r[0])
+        .rect(x + 5, y + 1, 3, 1, '#ffffff'),
+    );
+};
 const crystals = (tone, rock) => (f) => {
   const r = tone3(...tone);
   for (const [x0, y0, x1, y1, w] of [
@@ -14673,6 +15481,84 @@ const ITEM_ART = {
         { l: 0.56, area: [0, 0, 32, 32], tex: fur, edge: 0.16 },
       )
       .part(ell(16, 16, 6.5, 7.5), LEATHER, { l: 0.34, tex: fur }),
+  coalore: crystals(['#8a86a0', '#46415a', '#231f30']),
+  leadore: crystals(['#b9c2dc', '#66708f', '#3a4160']),
+  silverore: crystals(['#ffffff', '#cdd8ea', '#8796b4'], ['#d9d2e6', '#aba2c0', '#837a9c', '#5e5678', '#433c58']),
+  coal: (f) => {
+    const r = tone3('#8a86a0', '#46415a', '#231f30');
+    for (const [x, y, rx, ry, k] of [
+      [10, 21, 7.5, 6.4, 0.4],
+      [22, 21.5, 7.6, 6, 0.32],
+      [16, 12, 7.8, 6.6, 0.5],
+    ])
+      f.layer((g) =>
+        g
+          .part(ell(x, y, rx, ry, 1.5), r, {
+            l: k,
+            lx: 0.3,
+            ly: 0.34,
+            tex: (a, b) => (Math.abs((a - x) * 0.7 + (b - y)) < 0.9 ? 0.28 : (a - x) * 0.7 - (b - y) > 6 ? -0.2 : 0),
+          })
+          .rect(x - 3, y - 3, 2, 1, '#d6d2ea')
+          .dot(x - 2, y - 4, '#ffffff'),
+      );
+    f.dot(24, 25, '#ff9a3c').dot(11, 25, '#ff9a3c').dot(18, 16, '#ff7a2c');
+  },
+  copperbar: ingot('copper'),
+  ironbar: ingot('iron'),
+  goldbar: ingot('gold'),
+  leadbar: ingot(null, ['#dfe3f2', '#8f94b8', '#54587e']),
+  silverbar: ingot(null, ['#ffffff', '#dbe4f2', '#8f9ebc']),
+  plank: (f) => {
+    for (const [y, x, k] of [
+      [19, 3, 0.5],
+      [12.5, 5, 0.56],
+      [6, 2, 0.62],
+    ])
+      f.layer((g) =>
+        g
+          .part(poly([x + 2, y], [x + 25, y - 1], [x + 25, y + 5.5], [x + 2, y + 6.5]), RAMP.wood, {
+            l: k,
+            ly: 0.3,
+            tex: grain,
+          })
+          .part(box(x, y, x + 3, y + 6.5, 1), RAMP.wood, { l: 0.82, tex: (a, b) => (Math.floor(b) % 2 ? -0.16 : 0) })
+          .dot(x + 6, y + 2, '#6e4128')
+          .dot(x + 21, y + 2, '#6e4128'),
+      );
+  },
+  twine: (f) => {
+    const r = tone3('#fff0b8', '#dcb468', '#96683a');
+    f.layer((g) =>
+      g.part(ell(15, 16, 10.5, 10), r, {
+        l: 0.56,
+        lx: 0.26,
+        tex: (x, y) => {
+          const a = (x - 15) * 0.8 + (y - 16),
+            b = (x - 15) * 0.5 - (y - 16) * 0.9;
+          return (Math.abs(x - 15) + Math.abs(y - 16) < 9 ? Math.floor(b / 1.6) % 2 : Math.floor(a / 1.6) % 2)
+            ? -0.2
+            : 0.1;
+        },
+      }),
+    )
+      .line(22, 23, 27, 25, r[2], 2)
+      .line(27, 25, 29, 22, r[3], 2)
+      .line(28, 21, 29, 19, r[1]);
+  },
+  leather: (f) => {
+    const r = tone3('#e8a86a', '#b5703f', '#743f2a');
+    f.layer((g) =>
+      g.part(box(5, 12, 27, 26, 3), r, {
+        l: 0.44,
+        tex: (x, y) => (y % 5 > 3.6 ? -0.24 : (noise(x * 20, y * 20) - 0.5) * 0.2),
+      }),
+    )
+      .layer((g) => g.part(ell(7.5, 13, 4.6, 5.6), r, { l: 0.6 }).part(ell(7.5, 13, 2.4, 3.2), r, { l: 0.2 }))
+      .layer((g) => g.part(box(9, 6, 28, 14, 3), r, { l: 0.68, tex: (x, y) => (noise(x * 20, y * 20) - 0.5) * 0.2 }));
+    for (let x = 12; x < 27; x += 3) f.rect(x, 12, 2, 1, '#ffe0b0');
+    for (let x = 9; x < 26; x += 3) f.rect(x, 23, 2, 1, '#ffd9a0');
+  },
   copper: crystals(['#ffb87a', '#ee7f3f', '#a9442c']),
   iron: crystals(['#e4ecfb', '#93a5d4', '#55639a']),
   goldore: crystals(['#ffe05a', '#f5a82c', '#b5651c'], ['#e6dcd0', '#c4b4a8', '#a08a7a', '#7e6a62', '#54444c']),
@@ -22804,6 +23690,54 @@ const NODE_TYPES = {
     bits: ['#ffc62e', '#fffbd0', '#c99c62'],
     gives: () => [['goldore', randInt(3, 5)], ...chance(0.2, 'gem')],
   },
+  coalRock: {
+    ...ROCK,
+    sprite: 'coalRock',
+    xp: 4,
+    bits: ['#3a3646', '#8a86a0', '#8f9aa3'],
+    gives: () => [
+      ['coalore', randInt(3, 5)],
+      ['stone', randInt(1, 2)],
+    ],
+  },
+  coalAsh: {
+    ...ROCK,
+    sprite: 'coalAsh',
+    xp: 7,
+    bits: ['#3a3646', '#8a86a0', '#94788a'],
+    gives: () => [['coalore', randInt(5, 8)], ...chance(0.1, 'gem')],
+  },
+  leadRock: {
+    ...ROCK,
+    sprite: 'leadRock',
+    xp: 6,
+    bits: ['#7c86a8', '#c4cbe0', '#8f9aa3'],
+    gives: () => [...chance(0.06, 'gem'), ['stone', 1], ['leadore', randInt(3, 4)]],
+  },
+  silverRock: {
+    ...ROCK,
+    need: 2,
+    sprite: 'silverRock',
+    xp: 8,
+    bits: ['#ffffff', '#d3dbe8', '#6d5f80'],
+    gives: () => [['silverore', randInt(3, 4)], ...chance(0.15, 'gem')],
+  },
+  silverSand: {
+    ...ROCK,
+    need: 2,
+    sprite: 'silverSand',
+    xp: 9,
+    bits: ['#ffffff', '#d3dbe8', '#c99c62'],
+    gives: () => [['silverore', randInt(3, 5)], ...chance(0.15, 'gem')],
+  },
+  silverSnow: {
+    ...ROCK,
+    need: 2,
+    sprite: 'silverSnow',
+    xp: 10,
+    bits: ['#ffffff', '#c3cde0', '#a9c6e4'],
+    gives: () => [['silverore', randInt(4, 5)], ...chance(0.15, 'gem')],
+  },
   diamondSnow: {
     ...ROCK,
     need: 3,
@@ -23595,7 +24529,7 @@ class Player {
       this.tell(
         S.bag.some((s) => s && ITEMS[s.id].kind === 'weapon')
           ? 'Bạn có vũ khí trong Balo: đặt vào một trong 8 ô bên dưới để đánh mạnh hơn'
-          : 'Tay không và dụng cụ vẫn đánh được quái. Có kiếm, đao hoặc cung sẽ mạnh hơn nhiều (C để chế tác)',
+          : 'Tay không và dụng cụ vẫn đánh được quái. Có kiếm, đao hoặc cung sẽ mạnh hơn nhiều (rèn ở Tiệm rèn trong thị trấn)',
       );
     }
     if (type === 'bow') {
@@ -26013,7 +26947,7 @@ const Hero = {
           .filter((s) => s && ITEMS[s.id].kind === 'weapon')
           .sort((a, b) => ITEMS[b.id].dmg - ITEMS[a.id].dmg)[0],
         free = S.hot.indexOf(null);
-      if (!best) no('Chưa có vũ khí. Nhấn C để chế tác.');
+      if (!best) no('Chưa có vũ khí. Rèn ở Tiệm rèn người lùn trong thị trấn.');
       else if (free < 0) no('Hãy mở Balo, đặt vũ khí vào một trong 8 ô bên dưới');
       else {
         S.hot[free] = best.id;
@@ -28256,6 +29190,92 @@ const RISE_LOOKS = [
   },
 ];
 
+/* ===== 7C. XƯỞNG: TIỆM RÈN NGƯỜI LÙN, NHÀ ĂN, TIỆM NUNG ===== */
+
+/** Công thức nào làm ở đâu, và xưởng đó đã đủ cấp chưa. */
+const Works = {
+  at: (r) => (r.group === 'food' ? 'kitchen' : r.group ? 'forge' : 'smelter'),
+  need: (r) => r.lv || 1,
+  /** Vì sao chưa làm được ở xưởng; null là làm được. */
+  bar(r) {
+    const type = Works.at(r),
+      lv = Economy.level(type),
+      name = BUILDINGS[type].name;
+    return !lv ? `Cần xây ${name}` : lv < Works.need(r) ? `Cần ${name} cấp ${Works.need(r)}` : null;
+  },
+  /** Làm được nhiều nhất mấy lần với nguyên liệu đang có. */
+  most: (cost, cap = 99) => Math.min(cap, ...Object.entries(cost).map(([id, n]) => Math.floor(Stock.have(id) / n))),
+};
+
+/**
+ * Tiệm nung. Mỗi mẻ nằm trong b.jobs: { id thỏi, n số thỏi, got đã lấy, at lúc nhóm lửa, each số giây một thỏi, cost nguyên liệu một thỏi, told đã báo xong }.
+ * Tính theo giờ thật nên lò vẫn cháy khi đi phiêu lưu hoặc tắt game; thỏi xong tới đâu lấy được tới đó.
+ */
+const Kiln = {
+  slots: (b) => BUILDINGS.smelter.slots[b.lv - 1],
+  each: (r, b) => r.time / (1 + KILN.haste * (b.lv - 1)),
+  done: (j, now = Date.now()) => clamp(Math.floor((now - j.at) / 1000 / j.each + 1e-6), 0, j.n),
+  /** Số giây tới lúc xong cả mẻ. */
+  left: (j, now = Date.now()) => Math.max(0, j.n * j.each - (now - j.at) / 1000),
+  ready: (b) => (b.jobs || []).reduce((n, j) => n + Kiln.done(j) - j.got, 0),
+  first: (b) => (b.jobs || []).find((j) => Kiln.done(j) > j.got)?.id,
+  busy: (b) => (b.jobs || []).some((j) => Kiln.done(j) < j.n),
+  free: (b) => Kiln.slots(b) - (b.jobs || []).length,
+  start(b, r, n) {
+    const cost = Object.fromEntries(Object.entries(r.cost).map(([id, k]) => [id, k * n]));
+    n = Math.min(n, KILN.batch);
+    if (n < 1 || Kiln.free(b) < 1 || !Stock.can(cost)) return false;
+    Stock.take(cost);
+    (b.jobs ||= []).push({ id: r.id, n, got: 0, at: Date.now(), each: Kiln.each(r, b), cost: { ...r.cost } });
+    return true;
+  },
+  /** Lấy thỏi đã xong của một mẻ (hoặc mọi mẻ) vào kho, kho hết ô thì vào balo. Trả về { mã: số lượng }. */
+  collect(b, only = null) {
+    const out = {};
+    let xp = 0;
+    for (const j of [...(b.jobs || [])]) {
+      if (only && j !== only) continue;
+      const n = Kiln.done(j) - j.got;
+      if (n < 1) continue;
+      const over = Depot.put(j.id, n),
+        got = n - (over ? Bag.add(j.id, over) : 0);
+      if (!got) continue;
+      j.got += got;
+      out[j.id] = (out[j.id] || 0) + got;
+      S.stats.smelt = stat('smelt') + got;
+      S.stats['smelt_' + j.id] = stat('smelt_' + j.id) + got;
+      xp += got * (SMELTING.find((r) => r.id === j.id)?.xp || 1);
+      if (j.got >= j.n) b.jobs.splice(b.jobs.indexOf(j), 1);
+    }
+    if (xp) Hero.gainXp(xp);
+    return out;
+  },
+  /** Dập lò: thỏi đã xong thì lấy, quặng chưa nung trả lại đủ. */
+  cancel(b, j) {
+    Kiln.collect(b, j);
+    const i = b.jobs.indexOf(j);
+    if (i < 0) return;
+    const rest = j.n - Kiln.done(j),
+      due = Kiln.done(j) - j.got;
+    b.jobs.splice(i, 1);
+    for (const [id, k] of Object.entries(j.cost)) if (rest) gain(id, k * rest);
+    if (due) gain(j.id, due);
+  },
+  empty(b) {
+    for (const j of [...b.jobs]) Kiln.cancel(b, j);
+  },
+  /** Báo khi một mẻ vừa xong, đang ở đâu cũng thấy. */
+  tick(now = Date.now()) {
+    for (const b of S.buildings)
+      for (const j of b.jobs || [])
+        if (!j.told && Kiln.done(j, now) >= j.n) {
+          j.told = 1;
+          Sound.sfx('coin');
+          UI.toast(`Tiệm nung xong ${j.n} ${itemName(j.id).toLowerCase()}`, 'gold');
+        }
+  },
+};
+
 /* ===== 9. DỮ LIỆU THÀNH PHỐ, KINH TẾ, LƯU GAME ===== */
 
 /** Các loại tiền: không chiếm ô balo, không mất khi gục ngã. */
@@ -28311,15 +29331,34 @@ const BUILDINGS = {
     steep: 1.6,
   },
   forge: {
-    name: 'Lò rèn',
+    name: 'Tiệm rèn người lùn',
     w: 3,
     h: 2,
     limit: ONE,
     makes: 'copper',
     rate: [1, 2, 2, 3, 3, 4, 5, 6, 7, 8],
-    text: 'Mở công thức chế tác: cấp 1 đồ đồng, đồ sắt và nhẫn, cấp 3 đồ vàng, cấp 5 đồ kim cương. Mỗi cấp thêm 2,5% sát thương.',
-    build: { wood: 60, stone: 60, gold: 60 },
+    text: 'Bác thợ rèn người lùn làm ra mọi dụng cụ, vũ khí và trang bị. Cấp 2 rèn đồ sắt và nhẫn, cấp 3 đồ vàng, cấp 5 đồ kim cương. Mỗi cấp thêm 2,5% sát thương.',
+    build: { wood: 40, stone: 20, gold: 30 },
     up: { wood: 90, stone: 100, gold: 105 },
+  },
+  smelter: {
+    name: 'Tiệm nung',
+    w: 3,
+    h: 2,
+    limit: ONE,
+    slots: [2, 2, 3, 3, 3, 4, 4, 5, 5, 6],
+    text: 'Nung quặng than, đồng, chì, sắt, bạc, vàng thành than và thỏi. Quặng càng quý nung càng lâu. Lên cấp thì thêm lò và nung nhanh hơn.',
+    build: { wood: 50, stone: 80, gold: 60 },
+    up: { wood: 70, stone: 120, gold: 90 },
+  },
+  kitchen: {
+    name: 'Nhà ăn',
+    w: 3,
+    h: 2,
+    limit: ONE,
+    text: 'Nơi duy nhất nấu được đồ ăn. Lên cấp thì có thêm món ngon và hay nấu một được hai.',
+    build: { wood: 60, stone: 30, gold: 50 },
+    up: { wood: 90, stone: 50, gold: 80 },
   },
   market: {
     name: 'Chợ',
@@ -28362,7 +29401,7 @@ const BUILDINGS = {
     up: { wood: 120, stone: 90, gold: 120 },
   },
 };
-/** Chi phí để một công trình đạt cấp lv; lv 1 là giá xây khi đã có sẵn have cái cùng loại. Cấp cao cần thêm quặng sắt, quặng vàng rồi kim cương. */
+/** Chi phí để một công trình đạt cấp lv; lv 1 là giá xây khi đã có sẵn have cái cùng loại. Cấp cao cần thêm thỏi sắt, thỏi vàng rồi kim cương. */
 function costOf(type, lv, have = 0) {
   const { build, up, more = 1, steep = 1.7 } = BUILDINGS[type],
     k = lv === 1 ? more ** have : steep ** (lv - 2),
@@ -28370,8 +29409,8 @@ function costOf(type, lv, have = 0) {
     tidy = (v) => (v > 200 ? Math.round(v / 10) * 10 : Math.round(v)),
     out = {};
   for (const [id, n] of Object.entries(lv === 1 ? build : up)) out[id] = tidy(n * k);
-  if (lv >= 4) out.iron = tidy(6 * big * 1.6 ** (lv - 4));
-  if (lv >= 6) out.goldore = tidy(6 * big * 1.5 ** (lv - 6));
+  if (lv >= 4) out.ironbar = tidy(4 * big * 1.6 ** (lv - 4));
+  if (lv >= 6) out.goldbar = tidy(4 * big * 1.5 ** (lv - 6));
   if (lv >= 9) out.diamond = tidy(4 * big * (lv - 8));
   return out;
 }
@@ -28399,13 +29438,15 @@ const newSave = () => ({
     goldore: 0,
     diamond: 0,
     estone: 0,
+    coalore: 0,
+    coal: 0,
   },
   safe: [], // đồ có độ bền cất trong Nhà kho {id, d}
   buildings: [
     { type: 'town', ...HALL_SPOT, lv: 1 },
     { type: 'depot', ...DEPOT_SPOT, lv: 1 },
   ],
-  plants: [], // got: hàng công trình đang giữ
+  plants: [], // got: hàng công trình đang giữ; jobs: các mẻ đang nung ở Tiệm nung
   plots: [],
   skill: {},
   rebirth: 0, // ruộng {x, y, crop, at, end}; cấp từng kỹ năng; lúc phượng hoàng dùng gần nhất
@@ -28778,11 +29819,14 @@ const Economy = {
     return sum;
   },
   /** Hàng đang nằm tại công trình, và mức đầy là đúng một ca SHIFT giờ. */
-  held: (b) => Math.floor((b.got || 0) + 1e-6),
+  held: (b) => (b.type === 'smelter' ? Kiln.ready(b) : Math.floor((b.got || 0) + 1e-6)),
+  /** Loại hàng đang chờ nhận ở một công trình. */
+  goods: (b) => (b.type === 'smelter' ? Kiln.first(b) : Economy.output(b)?.[0]),
   cap: (b) => Math.round(Economy.output(b)[1] * SHIFT),
-  isFull: (b) => Economy.held(b) >= Economy.cap(b),
+  isFull: (b) => (b.type === 'smelter' ? !Kiln.busy(b) : Economy.held(b) >= Economy.cap(b)),
   /** Đủ một giờ sản lượng thì hiện bong bóng mời nhận. */
   ready: (b) => {
+    if (b.type === 'smelter') return Kiln.ready(b) > 0;
     const out = Economy.output(b);
     return !!out && Economy.held(b) >= Math.max(1, Math.min(out[1], Economy.cap(b)));
   },
@@ -28800,6 +29844,10 @@ const Economy = {
       const out = this.output(b),
         n = out && this.held(b);
       if (n) sum[out[0]] = (sum[out[0]] || 0) + n;
+      for (const j of b.jobs || []) {
+        const k = Kiln.done(j) - j.got;
+        if (k > 0) sum[j.id] = (sum[j.id] || 0) + k;
+      }
     }
     return sum;
   },
@@ -28847,16 +29895,17 @@ const QUESTS = [
   },
   { title: 'Đấm cây lấy gỗ', tasks: () => [['Gỗ', stat('wood'), 12]] },
   {
-    title: 'Dụng cụ gỗ',
+    title: 'Bác thợ rèn người lùn',
     tasks: () => [
-      ['Chế tác Rìu gỗ (C)', ownedAny((i) => i.tool === 'axe'), 1],
-      ['Chế tác Cuốc gỗ', ownedAny((i) => i.tool === 'pick'), 1],
+      ['Xây Tiệm rèn người lùn (B)', Economy.count('forge'), 1],
+      ['Rèn Rìu gỗ', ownedAny((i) => i.tool === 'axe'), 1],
+      ['Rèn Cuốc gỗ', ownedAny((i) => i.tool === 'pick'), 1],
     ],
   },
   {
     title: 'Vũ khí đầu tay',
     tasks: () => [
-      ['Chế tác kiếm, đao hoặc cung', ownedAny((i) => i.kind === 'weapon'), 1],
+      ['Rèn kiếm, đao hoặc cung', ownedAny((i) => i.kind === 'weapon'), 1],
       ['Hạ quái', stat('kill'), 3],
     ],
   },
@@ -28906,9 +29955,9 @@ const QUESTS = [
   {
     title: 'Người câu cá',
     tasks: () => [
-      ['Chế tác Xẻng gỗ', ownedAny((i) => i.tool === 'shovel'), 1],
+      ['Rèn Xẻng gỗ', ownedAny((i) => i.tool === 'shovel'), 1],
       ['Đào trùn', stat('worm'), 2],
-      ['Chế tác Cần câu', owned('rod'), 1],
+      ['Làm Cần câu ở Tiệm rèn', owned('rod'), 1],
       ['Câu cá ở hồ', stat('catch'), 1],
     ],
   },
@@ -28924,7 +29973,8 @@ const QUESTS = [
     title: 'Tòa thị chính khang trang',
     tasks: () => [
       ['Tòa thị chính cấp', Economy.level('town'), 3],
-      ['Xây Lò rèn', Economy.count('forge'), 1],
+      ['Xây Tiệm nung', Economy.count('smelter'), 1],
+      ['Nung thỏi đồng', stat('smelt_copperbar'), 5],
     ],
     gift: { ticket: 1 },
   },
@@ -28933,6 +29983,7 @@ const QUESTS = [
     neo: true,
     tasks: () => [
       ['Có mảnh ruộng', S.plots.length, 5],
+      ['Xây Nhà ăn', Economy.count('kitchen'), 1],
       ['Nướng bánh mì hoặc nấu món từ ruộng', stat('cook'), 3],
     ],
     gift: { corn_seed: 10 },
@@ -28948,7 +29999,7 @@ const QUESTS = [
   {
     title: 'Thời đại sắt',
     tasks: () => [
-      ['Chế tác Cuốc sắt', ownedAny((i) => i.tool === 'pick' && i.level > 1), 1],
+      ['Rèn Cuốc sắt', ownedAny((i) => i.tool === 'pick' && i.level > 1), 1],
       ['Vũ khí sắt', ownedAny((i) => i.kind === 'weapon' && i.dmg >= 19), 1],
     ],
     gift: { estone: 3 },
@@ -28973,7 +30024,7 @@ const QUESTS = [
   {
     title: 'Ánh vàng',
     tasks: () => [
-      ['Chế tác Cuốc vàng', ownedAny((i) => i.tool === 'pick' && i.level > 2), 1],
+      ['Rèn Cuốc vàng', ownedAny((i) => i.tool === 'pick' && i.level > 2), 1],
       ['Hạ quái tinh anh', stat('elite'), 8],
     ],
     gift: { estone: 6 },
@@ -28981,8 +30032,8 @@ const QUESTS = [
   {
     title: 'Kim cương',
     tasks: () => [
-      ['Lò rèn cấp', Economy.level('forge'), 5],
-      ['Chế tác một món kim cương', ownedAny((i) => i.tier === 'diamond'), 1],
+      ['Tiệm rèn cấp', Economy.level('forge'), 5],
+      ['Rèn một món kim cương', ownedAny((i) => i.tier === 'diamond'), 1],
     ],
     gift: { ticket: 2 },
   },
@@ -30004,11 +31055,18 @@ class City {
     }
     const opened = b.type === 'town' && HOME.rooms.find((r) => r.lv === b.lv);
     if (opened) UI.toast(`Bên trong tòa thị chính có thêm ${opened.name}!`, 'gold');
-    if (b.type === 'forge' && (b.lv === 3 || b.lv === 5))
-      UI.toast(`Đã mở công thức đồ ${b.lv === 3 ? 'vàng' : 'kim cương'}!`, 'gold');
+    const opens =
+      STATIONS[b.type] &&
+      [...RECIPES, ...SMELTING].filter((r) => Works.at(r) === b.type && r.lv === b.lv).map((r) => itemName(r.id));
+    if (opens?.length)
+      UI.toast(
+        `${BUILDINGS[b.type].name} mở thêm: ${opens.slice(0, 3).join(', ')}${opens.length > 3 ? '...' : ''}`,
+        'gold',
+      );
   }
   remove(b) {
     Economy.collect(b);
+    if (b.jobs) Kiln.empty(b);
     S.buildings.splice(S.buildings.indexOf(b), 1);
     for (const [k, n] of Object.entries(costOf(b.type, 1, Economy.count(b.type)))) gain(k, Math.floor(n / 2));
     Sound.sfx('break');
@@ -30017,6 +31075,7 @@ class City {
 
   /** Nhận hàng của một công trình vào kho, có hình bay lên. */
   claim(b) {
+    if (b.type === 'smelter') return this.unload(b);
     const out = Economy.output(b),
       got = Economy.collect(b),
       x = (b.x + BUILDINGS[b.type].w / 2) * TILE,
@@ -30034,6 +31093,40 @@ class City {
     saveGame();
     UI.refresh();
     return got;
+  }
+  /** Lấy mọi thỏi đã nung xong ở Tiệm nung, có hình bay lên. */
+  unload(b, only = null) {
+    const got = Kiln.collect(b, only),
+      all = Object.entries(got),
+      x = (b.x + BUILDINGS[b.type].w / 2) * TILE,
+      y = b.y * TILE + 10;
+    if (!all.length) {
+      Sound.sfx('deny');
+      UI.toast(Kiln.ready(b) ? 'Nhà kho và Balo đều hết chỗ' : 'Chưa có mẻ nào xong', 'red');
+      return 0;
+    }
+    all.forEach(([id, n], i) =>
+      this.stage.pops.push({ x, y: y - i * 14, text: '+' + n, color: 'gold', icon: id, life: 1.6 }),
+    );
+    this.stage.burst(x, y + 14, ['#ffd23f', '#ff9a3c', '#fff3b8'], 16, { up: 120, speed: 60, life: 0.7, z: 16 });
+    this.stage.play('star', x, y, { z: 4, size: 22 });
+    Sound.sfx('pick');
+    checkQuests();
+    saveGame();
+    UI.refresh();
+    return all.reduce((n, [, k]) => n + k, 0);
+  }
+  /** Tia lửa ở xưởng khi vừa làm xong một món. */
+  sparkle(type) {
+    const b = S.buildings.find((k) => k.type === type);
+    if (b)
+      this.stage.burst(
+        (b.x + BUILDINGS[type].w / 2) * TILE,
+        (b.y + 1) * TILE + 8,
+        ['#ffd23f', '#ff9a3c', '#fff3b8'],
+        14,
+        { up: 110, speed: 60, life: 0.6, z: 14 },
+      );
   }
   /** Có đứng cạnh công trình không (trong khoảng ba ô). */
   beside(b) {
@@ -30216,6 +31309,22 @@ class City {
           color: pick(['#d8d3e0', '#b5aec4']),
           size: 3,
         });
+      const hot = b.type === 'smelter' && (this.demo || Kiln.busy(b)),
+        cook = b.type === 'kitchen';
+      if ((hot && Math.random() < dt * 7) || (cook && Math.random() < dt * 2))
+        st.parts.push({
+          x: b.x * TILE + (hot ? 24 : 41) + rand(-2, 2),
+          y: (b.y + 2) * TILE,
+          z: hot ? 46 + townStage(b.lv) * 3 : 14,
+          vx: rand(1, 6),
+          vy: 0,
+          vz: rand(8, 16),
+          grav: 0,
+          life: hot ? 1.9 : 0.9,
+          max: hot ? 1.9 : 0.9,
+          color: pick(hot ? ['#8d879c', '#b5aec4', '#ffb87a'] : ['#ffffff', '#e8ecf4']),
+          size: hot ? 3 : 2,
+        });
     }
   }
   /** Chỗ tương tác gần nhất: {name, act, x, y} với (x, y) là đỉnh đầu để vẽ mũi tên. */
@@ -30231,7 +31340,7 @@ class City {
       const r = boxOf(b),
         d = gap(r);
       if (d < bestD) {
-        const out = Economy.ready(b) && Economy.output(b)[0];
+        const out = Economy.ready(b) && Economy.goods(b);
         best = {
           name: out ? `Nhận ${Economy.held(b)} ${itemName(out).toLowerCase()}` : BUILDINGS[b.type].name,
           act: () => (out ? this.claim(b) : UI.visit(b)),
@@ -30270,7 +31379,7 @@ class City {
           y - 19 - SPR_HEIGHT[b.type][townStage(b.lv)] + Math.sin(this.stage.time * 4 + b.x) * (full ? 2 : 1),
         );
       g.drawImage(SPR.bubble[full ? 1 : 0], Math.round(x) - 11, cy - 11);
-      const pic = SPR.icon[Economy.output(b)[0]];
+      const pic = SPR.icon[Economy.goods(b)];
       g.drawImage(pic, Math.round(x) - (pic.width >> 1), cy - 1 - (pic.height >> 1));
       return;
     }
@@ -30342,6 +31451,13 @@ class City {
               : set[Math.floor(time * 5) % set.length];
           };
         for (const b of this.data.buildings) if (p?.moving !== b) stand(bodyOf(b), boxOf(b), false, b);
+        for (const b of this.data.buildings)
+          if (KEEPER_SPOT[b.type] && p?.moving !== b) {
+            const [ox, face] = KEEPER_SPOT[b.type],
+              x = b.x * TILE + ox,
+              y = (b.y + boxOf(b).h) * TILE + 1;
+            if (visible(x, y, 40)) list.push([y, () => drawKeeper(ctx, b, x - cx, y - cy, face, time, shadow, x, y)]);
+          }
         for (const d of all) if (!DECOR[d.id].flat && p?.moving !== d) stand(decoPic(d.id, d.x, d.y), boxOf(d), false);
         if (p) {
           const d = defOf(p.type),
@@ -30536,7 +31652,7 @@ function toolHint(def) {
   const need = Math.max(1, def.need),
     have = S.hot.findIndex((h) => h && ITEMS[h].tool === def.tool && ITEMS[h].level >= need);
   if (have >= 0) return `Nhấn ${have + 1} để cầm ${ITEMS[S.hot[have]].name}`;
-  return `Cần ${ITEMS[`${def.tool}_${['wood', 'iron', 'gold', 'diamond'][need - 1]}`].name}${need > 1 ? ' trở lên, rèn ở thị trấn' : '. Nhấn C để chế tác'}.`;
+  return `Cần ${ITEMS[`${def.tool}_${['wood', 'iron', 'gold', 'diamond'][need - 1]}`].name}${need > 1 ? ' trở lên' : ''}, rèn ở Tiệm rèn người lùn.`;
 }
 /** Tài nguyên hết máu: rơi vật phẩm, để lại gốc cây hoặc rương mở, rồi báo cho cảnh ghi nhớ. */
 function harvest(scene, node) {
@@ -32151,7 +33267,10 @@ const FEATS = {
   stone: ['Lấy đá khi phiêu lưu', () => stat('stone')],
   harvest: ['Gặt ruộng', () => stat('harvest')],
   build: ['Tổng cấp công trình', () => S.buildings.reduce((n, b) => n + b.lv, 0)],
-  ore: ['Khai thác quặng', () => ['copper', 'iron', 'goldore', 'diamond'].reduce((n, k) => n + stat(k), 0)],
+  ore: [
+    'Khai thác quặng',
+    () => ['coalore', 'copper', 'leadore', 'iron', 'silverore', 'goldore', 'diamond'].reduce((n, k) => n + stat(k), 0),
+  ],
   people: ['Dân số', () => Economy.people()],
   sold: ['Bán hàng ở Chợ', () => stat('sold')],
 };
@@ -32250,6 +33369,8 @@ const Market = {
         'twig',
         'hide',
         'copper',
+        'coal',
+        'plank',
         'bread',
         'corn_grilled',
         'meat_cooked',
@@ -33741,7 +34862,7 @@ const CHAPTERS = [
     boss: 'slimeKing',
     tasks: [
       { text: 'Chặt cây', nodes: ['pine', 'oak', 'birch', 'appleTree'], n: 8 },
-      { text: 'Đập đá, quặng đồng', nodes: ['rock', 'copperRock'], n: 6 },
+      { text: 'Đập đá, quặng đồng, than', nodes: ['rock', 'copperRock', 'coalRock'], n: 6 },
       { text: 'Hạ Slime', foes: ['slime'], n: 10 },
       { text: 'Hạ Heo rừng', foes: ['boar'], n: 5 },
       { text: 'Hạ quái tinh anh', elite: true, n: 1 },
@@ -33760,10 +34881,11 @@ const CHAPTERS = [
       oak: 0.16,
       birch: 0.07,
       appleTree: 0.08,
-      rock: 0.13,
-      copperRock: 0.1,
-      bush: 0.09,
-      shrub: 0.07,
+      rock: 0.11,
+      copperRock: 0.09,
+      coalRock: 0.06,
+      bush: 0.08,
+      shrub: 0.05,
       crate: 0.02,
     },
     density: 0.18,
@@ -33804,7 +34926,7 @@ const CHAPTERS = [
     boss: 'spiderQueen',
     tasks: [
       { text: 'Chặt keo đỏ, cây khô', nodes: ['acacia', 'deadTree'], n: 10 },
-      { text: 'Khai thác quặng sắt, đồng', nodes: ['ironRock', 'copperRock'], n: 6 },
+      { text: 'Khai thác quặng sắt, đồng, chì', nodes: ['ironRock', 'copperRock', 'leadRock'], n: 6 },
       { text: 'Hạ Nhện hẻm núi', foes: ['spider'], n: 10 },
       { text: 'Hạ Slime đất đỏ', foes: ['slimeClay'], n: 8 },
       { text: 'Hạ quái tinh anh', elite: true, n: 2 },
@@ -33817,13 +34939,15 @@ const CHAPTERS = [
       ],
     ],
     nodes: {
-      acacia: 0.26,
-      deadTree: 0.14,
+      acacia: 0.25,
+      deadTree: 0.12,
       cactus: 0.05,
-      redRock: 0.18,
-      copperRock: 0.12,
-      ironRock: 0.15,
-      shrub: 0.07,
+      redRock: 0.13,
+      copperRock: 0.1,
+      ironRock: 0.14,
+      leadRock: 0.08,
+      coalRock: 0.05,
+      shrub: 0.05,
       crate: 0.03,
     },
     density: 0.14,
@@ -33880,12 +35004,15 @@ const CHAPTERS = [
       ],
     ],
     nodes: {
-      caveRock: 0.28,
-      darkPine: 0.12,
-      copperRock: 0.06,
-      ore: 0.3,
-      goldCave: 0.12,
-      glowShroom: 0.08,
+      caveRock: 0.2,
+      darkPine: 0.11,
+      copperRock: 0.05,
+      ore: 0.24,
+      goldCave: 0.11,
+      coalRock: 0.08,
+      leadRock: 0.05,
+      silverRock: 0.06,
+      glowShroom: 0.06,
       crate: 0.04,
     },
     density: 0.17,
@@ -33942,7 +35069,7 @@ const CHAPTERS = [
     signs: [
       [171, 158, 'Sa Mạc nhiều quặng vàng. Cây cọ có quả dừa hồi thể lực. Bọ cạp vồ rất nhanh, hãy giữ khoảng cách.'],
     ],
-    nodes: { palm: 0.2, cactus: 0.22, sandRock: 0.26, goldSand: 0.24, shrub: 0.05, crate: 0.03 },
+    nodes: { palm: 0.2, cactus: 0.2, sandRock: 0.2, goldSand: 0.22, silverSand: 0.1, shrub: 0.05, crate: 0.03 },
     density: 0.14,
     loose: { twig: 0.4, stone: 0.4, fiber: 0.2 },
     foes: { scorpion: 0.42, mummy: 0.36, bat: 0.22 },
@@ -34008,7 +35135,7 @@ const CHAPTERS = [
         'Kim cương lấp lánh trong đá tuyết, cần Cuốc vàng để khai thác. Sói tuyết lao thẳng: né sang bên rồi phản công.',
       ],
     ],
-    nodes: { snowPine: 0.42, snowRock: 0.24, diamondSnow: 0.18, ironRock: 0.12, crate: 0.04 },
+    nodes: { snowPine: 0.4, snowRock: 0.2, diamondSnow: 0.17, ironRock: 0.11, silverSnow: 0.08, crate: 0.04 },
     density: 0.15,
     loose: { twig: 0.55, stone: 0.4, fiber: 0.05 },
     foes: { wolf: 0.42, slimeIce: 0.32, snowman: 0.26 },
@@ -34057,7 +35184,7 @@ const CHAPTERS = [
       { text: 'Hạ quái tinh anh', elite: true, n: 4 },
     ],
     signs: [[135, 138, 'Dung nham bỏng rát, đừng rơi xuống! Cổng phó bản của Golem Đá nằm sâu phía tây.']],
-    nodes: { deadTree: 0.28, ashRock: 0.28, diamondAsh: 0.22, goldCave: 0.18, crate: 0.04 },
+    nodes: { deadTree: 0.26, ashRock: 0.22, diamondAsh: 0.21, goldCave: 0.16, coalAsh: 0.11, crate: 0.04 },
     density: 0.15,
     loose: { twig: 0.45, stone: 0.55 },
     foes: { slimeFire: 0.3, batFire: 0.25, beetleLava: 0.22, bonesFire: 0.23 },
@@ -36567,7 +37694,7 @@ class World {
  *   2. Mã dài: người chơi tự chép thư qua tin nhắn, dùng khi không tới được máy chủ nào.
  */
 const NET = {
-  version: 13, // tăng số này mỗi khi đổi cách gửi tin; hai máy phải cùng số mới chơi chung được
+  version: 14, // tăng số này mỗi khi đổi cách gửi tin; hai máy phải cùng số mới chơi chung được
   broker: 'wss://0.peerjs.com/peerjs?key=peerjs',
   room: 'pixelidle-',
   letters: 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', // bỏ I, O, 0, 1 vì dễ đọc nhầm
@@ -39687,7 +40814,7 @@ const UI = {
         const first =
           box.querySelector('[data-first]:not(:disabled)') ||
           box.querySelector(
-            ['building', 'bag', 'craft', 'shop', 'market', 'summon', 'camp', 'sheet', 'wiki'].includes(kind)
+            ['building', 'station', 'bag', 'craft', 'shop', 'market', 'summon', 'camp', 'sheet', 'wiki'].includes(kind)
               ? '.close'
               : 'button:not(.close):not(:disabled)',
           );
@@ -40035,7 +41162,7 @@ const UI = {
         row('F Q', 'Ăn nhanh, hồi máu và thể lực'),
         row(
           'I C',
-          'Balo và trang bị, chế tác. Trong balo: kéo thả để dời chỗ hoặc gộp hai ô cùng loại; kéo xuống một ô phía dưới, hoặc nhấn 1 đến 8, để gán',
+          'Balo và trang bị, sổ công thức. Trong balo: kéo thả để dời chỗ hoặc gộp hai ô cùng loại; kéo xuống một ô phía dưới, hoặc nhấn 1 đến 8, để gán',
         ),
         row('M', 'Bản đồ thế giới, lăn chuột để phóng to thu nhỏ'),
         row('E', 'Tương tác'),
@@ -40071,7 +41198,17 @@ const UI = {
       el(
         'p',
         {},
-        `Trại gỗ, Mỏ đá, Lò rèn và Tòa thị chính vẫn làm việc khi tắt game nhưng chỉ giữ được ${SHIFT} giờ sản lượng: chạm vào bong bóng hoặc nhấn E để nhận thì hàng mới vào kho. Đứng cạnh Nhà kho mới xem, cất và lấy đồ được; kho giới hạn ở số ô, mỗi ô chứa bao nhiêu cũng được.`,
+        `Trại gỗ, Mỏ đá, Tiệm rèn và Tòa thị chính vẫn làm việc khi tắt game nhưng chỉ giữ được ${SHIFT} giờ sản lượng: chạm vào bong bóng hoặc nhấn E để nhận thì hàng mới vào kho. Đứng cạnh Nhà kho mới xem, cất và lấy đồ được; kho giới hạn ở số ô, mỗi ô chứa bao nhiêu cũng được.`,
+      ),
+      el(
+        'p',
+        {},
+        'Làm đồ: dụng cụ, vũ khí, trang bị rèn ở Tiệm rèn người lùn; đồ ăn nấu ở Nhà ăn. Phải xây xong mới dùng được. Phím C chỉ để xem công thức.',
+      ),
+      el(
+        'p',
+        {},
+        'Nung quặng: than, đồng, chì, sắt, bạc, vàng đào về phải nung ở Tiệm nung thành thỏi mới rèn được. Quặng càng quý nung càng lâu; lò vẫn cháy khi bạn đi phiêu lưu hoặc tắt game.',
       ),
       el(
         'p',
@@ -40253,7 +41390,7 @@ const UI = {
     const d = BUILDINGS[type],
       fmt = (v) => v.toLocaleString('vi-VN'),
       rate = (v) => fmt(Math.round(Economy.output({ type, lv: v })[1] * 10) / 10),
-      goods = d.makes && itemName(d.makes).toLowerCase().replace('quặng ', '');
+      goods = d.makes && itemName(d.makes).toLowerCase();
     return (
       {
         house: () => `${d.people[lv - 1]} dân`,
@@ -40270,7 +41407,13 @@ const UI = {
         },
         market: () => `Giá bán +${(lv - 1) * 5}%, khách tới nhanh hơn ${(lv - 1) * 5}%`,
         forge: () =>
-          `${lv >= 5 ? 'Đồ đồng tới kim cương' : lv >= 3 ? 'Đồ đồng tới vàng' : 'Đồ đồng, đồ sắt, nhẫn'}, sát thương +${fmt(lv * 2.5)}%, ${rate(lv)} đồng/giờ`,
+          `${lv >= 5 ? 'Đồ gỗ tới kim cương' : lv >= 3 ? 'Đồ gỗ tới vàng' : lv >= 2 ? 'Đồ gỗ tới sắt, nhẫn' : 'Đồ gỗ, đá, da, đồng'}, sát thương +${fmt(lv * 2.5)}%, ${rate(lv)} quặng đồng/giờ`,
+        smelter: () => {
+          const top = SMELTING.filter((r) => Works.need(r) <= lv).pop();
+          return `${d.slots[lv - 1]} lò, nung tới ${itemName(top.id).toLowerCase()}, nhanh hơn ${fmt(Math.round((lv - 1) * KILN.haste * 100))}%`;
+        },
+        kitchen: () =>
+          `Nấu được ${RECIPES.filter((r) => r.group === 'food' && Works.need(r) <= lv).length} món, ${fmt(Math.round((lv - 1) * KILN.twice * 100))}% nấu một được hai`,
       }[type] || (() => `${rate(lv)} ${goods}/giờ`)
     )();
   },
@@ -40303,12 +41446,12 @@ const UI = {
         el('dd', {}, gives(b.lv)),
         next && [el('dt', {}, `Cấp ${b.lv + 1}`), el('dd', { class: 'up' }, gives(b.lv + 1))],
       ),
-      d.makes && this.holding(b, itemName(d.makes).toLowerCase().replace('quặng ', '')),
+      d.makes && this.holding(b, itemName(d.makes).toLowerCase()),
       b.type === 'town' && this.button('Vào trong trang trí', () => Game.toHome(), 'main', { 'data-key': 'inside' }),
       b.type === 'depot' &&
         this.button(near ? 'Mở kho' : 'Lại gần Nhà kho để mở', () => this.openDepot(), '', { disabled: !near }),
       b.type === 'market' && this.button('Vào Chợ', () => this.openMarket(), ''),
-      b.type === 'forge' && this.button('Mở bảng chế tác', () => this.openCraft(), ''),
+      STATIONS[b.type] && this.button(`Vào ${d.name}`, () => this.openStation(b.type), ''),
       b.type === 'barracks' && this.button('Vào học kỹ năng', () => this.openCamp(), ''),
       next
         ? el(
@@ -40565,7 +41708,7 @@ const UI = {
             },
             'small',
           ),
-          this.button('Chế tác', () => this.openCraft(), 'small'),
+          this.button('Công thức', () => this.openCraft(), 'small'),
         ),
       ),
       this.itemDetail(),
@@ -41067,123 +42210,6 @@ const UI = {
     this.bagPick = null;
     saveGame();
     this.openBag();
-    this.refresh();
-  },
-
-  /* ----- Chế tác ----- */
-  openCraft() {
-    const forge = Economy.level('forge'),
-      city = inCity(),
-      keep = document.activeElement?.dataset?.key,
-      same = this.panel === 'craft' && this.craftSeen === this.craftTab,
-      top = same ? $('#overlay .cards').scrollTop : 0;
-    this.craftSeen = this.craftTab;
-    const cards = RECIPES.map((r, i) => ({ r, i }))
-      .filter(({ r }) => r.group === this.craftTab)
-      .map(({ r, i }) => {
-        const item = ITEMS[r.id],
-          locked =
-            r.forge && forge < r.forge
-              ? `Cần Lò rèn cấp ${r.forge}`
-              : r.forge && !city
-                ? 'Chỉ rèn được ở thị trấn'
-                : null,
-          can = !locked && Stock.can(r.cost),
-          have = Bag.count(r.id) + (S.equip[item.kind] === r.id ? 1 : 0);
-        return el(
-          'button',
-          {
-            class: 'card recipe' + (can ? ' ready' : ''),
-            'data-key': 'r' + i,
-            'aria-disabled': String(!can),
-            onclick: () =>
-              can
-                ? this.ask(
-                    'craft',
-                    `Chế tác ${r.n > 1 ? r.n + ' ' : ''}${item.name}?`,
-                    'Chế tác',
-                    () => this.craft(r),
-                    { cost: r.cost, pic: itemPic(r.id, 2) },
-                  )
-                : (Sound.sfx('deny'), this.toast(locked || 'Chưa đủ nguyên liệu', 'red')),
-          },
-          el('span', { class: 'cell' }, itemPic(r.id, 3), r.n > 1 && el('i', {}, 'x' + r.n)),
-          el(
-            'span',
-            { class: 'info' },
-            el('b', {}, item.name, have > 0 && el('i', {}, `Có ${have}`)),
-            el('small', {}, this.effects(r.id) || item.text),
-            locked ? el('em', {}, locked) : this.costRow(r.cost),
-          ),
-        );
-      });
-    this.open(
-      'craft',
-      true,
-      el('h2', {}, 'Chế tác'),
-      el(
-        'div',
-        { class: 'tabs', role: 'tablist' },
-        Object.entries(RECIPE_GROUPS).map(([g, [name, img]]) =>
-          el(
-            'button',
-            {
-              class: 'tab',
-              role: 'tab',
-              'aria-selected': String(g === this.craftTab),
-              onclick: () => {
-                this.craftTab = g;
-                Sound.sfx('click');
-                this.openCraft();
-              },
-            },
-            icon(img, 1.5),
-            name,
-          ),
-        ),
-      ),
-      el('div', { class: 'cards' }, cards),
-      el(
-        'p',
-        { class: 'note' },
-        city
-          ? 'Ở thị trấn, nguyên liệu tự trừ trong balo rồi tới Nhà kho.'
-          : 'Khi phiêu lưu, chỉ dùng được nguyên liệu trong balo.',
-      ),
-    );
-    $('#overlay .cards').scrollTop = top;
-    if (keep) $(`#overlay [data-key="${keep}"]`)?.focus({ preventScroll: true });
-  },
-  craft(r) {
-    if (!Stock.can(r.cost)) return;
-    const bag = JSON.stringify(S.bag),
-      res = JSON.stringify(S.res),
-      hot = JSON.stringify(S.hot);
-    Stock.take(r.cost);
-    const extra = r.group === 'food' && Champ.id === 'chef' && Math.random() < Champ.gift('twice') ? r.n || 1 : 0;
-    if (Bag.add(r.id, r.n || 1)) {
-      S.bag = JSON.parse(bag);
-      S.res = JSON.parse(res);
-      S.hot = JSON.parse(hot);
-      Sound.sfx('deny');
-      this.toast('Balo đã đầy', 'red');
-      return;
-    }
-    S.stats['craft_' + r.id] = stat('craft_' + r.id) + 1;
-    Sound.sfx('build');
-    if (extra) gain(r.id, extra);
-    this.toast(
-      extra ? `Bếp Trưởng: làm một được hai ${ITEMS[r.id].name}!` : `Đã làm xong: ${ITEMS[r.id].name}`,
-      'gold',
-    );
-    // Ô trang bị đang trống thì mặc luôn
-    const kind = ITEMS[r.id].kind;
-    if (EQUIP_SLOTS[kind] && !S.equip[kind]) Hero.equip(S.bag.findIndex((s) => s && s.id === r.id));
-    if (r.group === 'food') S.stats.cook = stat('cook') + (Object.keys(r.cost).some((id) => CROPS[id]) ? 1 : 0);
-    Hero.gainXp(r.group === 'food' ? 3 : 5 + (r.forge || 0) * 5);
-    checkQuests();
-    saveGame();
-    this.openCraft();
     this.refresh();
   },
 
@@ -41835,6 +42861,524 @@ const UI = {
   },
 };
 
+/* ===== 12A. BẢNG XƯỞNG (TIỆM RÈN, NHÀ ĂN, TIỆM NUNG) VÀ SỔ CÔNG THỨC ===== */
+
+/** Mọi công thức của một nhóm, kèm mã nhớ lựa chọn: r là chế tác, s là nung. */
+const recipesOf = (group) =>
+  group === 'smelt'
+    ? SMELTING.map((r, i) => ({ r, key: 's' + i }))
+    : RECIPES.map((r, i) => ({ r, key: 'r' + i })).filter(({ r }) => r.group === group);
+/** "45 giây", "1 phút 30", "5 phút", "1 giờ 40 phút". */
+const spell = (sec) => {
+  sec = Math.max(1, Math.round(sec));
+  const m = Math.floor(sec / 60),
+    s = sec % 60;
+  return m >= 60
+    ? `${Math.floor(m / 60)} giờ${m % 60 ? ` ${m % 60} phút` : ''}`
+    : m
+      ? `${m} phút${s ? ` ${s} giây` : ''}`
+      : `${s} giây`;
+};
+
+Object.assign(UI, {
+  work: { group: {}, pick: {}, n: 1 },
+
+  /** Cột biểu tượng chọn nhóm bên trái. */
+  workTabs(groups, now, go) {
+    return el(
+      'nav',
+      { class: 'wtabs', role: 'tablist' },
+      groups.map((g) =>
+        el(
+          'button',
+          {
+            class: 'wtab',
+            role: 'tab',
+            'aria-selected': String(g === now),
+            title: RECIPE_GROUPS[g][0],
+            'data-key': 'g' + g,
+            onclick: () => {
+              Sound.sfx('click');
+              go(g);
+            },
+          },
+          icon(RECIPE_GROUPS[g][1], 2),
+          el('span', {}, RECIPE_GROUPS[g][0]),
+        ),
+      ),
+    );
+  },
+  /** Thẻ công thức: hình và tên bên trái, nguyên liệu kèm số lượng bên phải; số đỏ là còn thiếu. */
+  workCard({ r, key }, on, pick, bar) {
+    const own = Stock.have(r.id) + (S.equip[ITEMS[r.id].kind] === r.id ? 1 : 0),
+      low = Works.need(r) > 1 && Economy.level(Works.at(r)) < Works.need(r);
+    return el(
+      'button',
+      {
+        class: 'wcard' + (on ? ' on' : '') + (bar ? ' shut' : '') + (!bar && Stock.can(r.cost) ? ' ready' : ''),
+        'aria-pressed': String(on),
+        'data-key': key,
+        onclick: () => {
+          Sound.sfx('click');
+          pick(key);
+        },
+      },
+      el('span', { class: 'cell' }, itemPic(r.id, 2), r.n > 1 && el('i', {}, 'x' + r.n)),
+      el(
+        'span',
+        { class: 'wname' },
+        el('b', {}, ITEMS[r.id].name),
+        el('small', {}, r.time ? `${spell(r.time)} mỗi cái` : own ? `Đang có ${big(own)}` : low ? '' : 'Chưa có'),
+        low && el('em', {}, `Cấp ${Works.need(r)}`),
+      ),
+      el(
+        'span',
+        { class: 'wcost' },
+        Object.entries(r.cost).map(([k, n]) =>
+          el('span', { class: Stock.have(k) >= n ? '' : 'short', title: itemName(k) }, icon(k, 1), String(n)),
+        ),
+      ),
+    );
+  },
+  /** Ô nguyên liệu to ở khung bên phải: đang có / cần; bấm để xem trong Từ điển lấy ở đâu. */
+  workNeeds(cost, n, back) {
+    return el(
+      'div',
+      { class: 'wneeds' },
+      Object.entries(cost).map(([k, c]) => {
+        const have = Stock.have(k),
+          need = c * n,
+          tab = wikiTabOf(k);
+        return el(
+          'button',
+          {
+            class: 'wneed' + (have >= need ? ' ok' : ''),
+            title: `${itemName(k)}: xem lấy ở đâu`,
+            'aria-label': `${itemName(k)}, có ${have}, cần ${need}`,
+            onclick: () => {
+              if (!tab) return;
+              Sound.sfx('click');
+              this.wikiGo(tab, k);
+              this.returnTo = back;
+            },
+          },
+          el('span', { class: 'cell' }, icon(k, 2), el('u', {}, '?')),
+          el('b', {}, `${have > 9999 ? '9999+' : have}/${need}`),
+          el('small', {}, itemName(k)),
+        );
+      }),
+    );
+  },
+  stepper(max, again) {
+    const w = this.work,
+      go = (v) => {
+        w.n = clamp(v, 1, Math.max(1, max));
+        Sound.sfx('click');
+        again();
+      };
+    return el(
+      'div',
+      { class: 'stepper' },
+      el(
+        'button',
+        { class: 'zoom', 'aria-label': 'Bớt một', 'data-key': 'less', disabled: w.n <= 1, onclick: () => go(w.n - 1) },
+        '−',
+      ),
+      el('b', {}, String(w.n)),
+      el(
+        'button',
+        {
+          class: 'zoom',
+          'aria-label': 'Thêm một',
+          'data-key': 'more',
+          disabled: w.n >= max,
+          onclick: () => go(w.n + 1),
+        },
+        '+',
+      ),
+      this.button('Tối đa', () => go(max), 'small', { 'data-key': 'max', disabled: w.n >= max }),
+    );
+  },
+  /** Khung chung: cột nhóm, danh sách công thức, khung chi tiết. */
+  workBody(groups, group, list, now, detail, { go, pick, shut }) {
+    return el(
+      'div',
+      { class: 'wbody' + (groups.length > 1 ? '' : ' one') },
+      groups.length > 1 && this.workTabs(groups, group, go),
+      el(
+        'div',
+        { class: 'wlist' },
+        list.map((o) => this.workCard(o, o.key === now.key, pick, shut(o.r))),
+      ),
+      el('aside', { class: 'wside' }, detail),
+    );
+  },
+  workHead(r) {
+    const item = ITEMS[r.id];
+    return [
+      el('h3', {}, item.name, r.n > 1 && ` x${r.n}`),
+      el('div', { class: 'wpic' }, itemPic(r.id, 4)),
+      el('p', { class: 'wabout' }, this.effects(r.id) && el('b', {}, this.effects(r.id)), el('span', {}, item.text)),
+    ];
+  },
+  /** Mở lại bảng mà vẫn giữ chỗ cuộn và nút đang chọn. */
+  keepPlace(kind, paint) {
+    const old = this.panel === kind,
+      keep = old && document.activeElement?.dataset?.key,
+      top = old ? $('#overlay .wlist')?.scrollTop : 0,
+      page = old ? $('#overlay').scrollTop : 0;
+    paint();
+    // Điện thoại dọc: khung chi tiết nằm trên danh sách, chọn món xong thì cuộn lên cho thấy
+    const list = $('#overlay .wlist'),
+      side = $('#overlay .wside');
+    if (list && old) {
+      list.scrollTop = top;
+      $('#overlay').scrollTop = page;
+      if (this.work.show && matchMedia('(max-width: 860px) and (min-height: 521px)').matches)
+        side.scrollIntoView({ block: 'center' });
+    }
+    this.work.show = false;
+    if (keep) $(`#overlay [data-key="${keep}"]:not(:disabled)`)?.focus({ preventScroll: true });
+  },
+
+  /* ----- Xưởng ----- */
+  openStation(type) {
+    const b = S.buildings.find((k) => k.type === type);
+    if (!b || !(Game.scene instanceof City)) {
+      this.openCraft();
+      return;
+    }
+    const d = STATIONS[type],
+      w = this.work,
+      groups = d.groups,
+      group = groups.includes(w.group[type]) ? w.group[type] : groups[0],
+      list = recipesOf(group),
+      now = list.find((o) => o.key === w.pick[group]) || list[0],
+      again = () => this.openStation(type),
+      { r } = now,
+      bar = Works.bar(r),
+      kiln = type === 'smelter',
+      many = kiln || !!STACK[ITEMS[r.id].kind];
+    const max = many ? Math.max(1, Works.most(r.cost, kiln ? KILN.batch : 20)) : 1;
+    w.n = clamp(w.n, 1, max);
+    const n = w.n,
+      can = !bar && Stock.can(Object.fromEntries(Object.entries(r.cost).map(([k, c]) => [k, c * n]))),
+      full = kiln && Kiln.free(b) < 1,
+      next = b.lv < TOP_LEVEL;
+    const detail = [
+      this.workHead(r),
+      kiln &&
+        el(
+          'p',
+          { class: 'wtime' },
+          el('span', {}, 'Mỗi thỏi'),
+          el('b', {}, spell(Kiln.each(r, b))),
+          n > 1 && [el('span', {}, `Cả mẻ ${n}`), el('b', {}, spell(Kiln.each(r, b) * n))],
+        ),
+      this.workNeeds(r.cost, n, again),
+      many && !bar && this.stepper(max, again),
+      this.button(
+        kiln ? `Nung ${n}` : `${d.verb} ${n * (r.n || 1) > 1 ? n * (r.n || 1) : ''}`.trim(),
+        () => this.make(b, r, n),
+        'main wgo',
+        { disabled: !can || full, 'data-first': '', 'data-key': 'go' },
+      ),
+      (bar || full || !can) &&
+        el('small', { class: 'why' }, bar || (full ? 'Các lò đều đang bận' : 'Chưa đủ nguyên liệu')),
+    ];
+    this.keepPlace('station', () =>
+      this.open(
+        'station',
+        true,
+        el(
+          'header',
+          { class: 'whead' },
+          el(
+            'span',
+            { class: 'wface' },
+            spriteImg(
+              this.crop(SPR.keeper[type].down.idle0, MAN.x - 12, MAN.y - (type === 'forge' ? 25 : 30), 24, 23),
+              3,
+            ),
+          ),
+          el('div', {}, el('h2', {}, BUILDINGS[type].name, el('em', {}, `Cấp ${b.lv}`)), el('p', {}, d.hello)),
+          el(
+            'div',
+            { class: 'wbtns' },
+            Economy.output(b) &&
+              Economy.held(b) > 0 &&
+              this.button(
+                `Nhận ${big(Economy.held(b))} ${itemName(Economy.output(b)[0]).toLowerCase()}`,
+                () => {
+                  Game.scene.claim(b);
+                  again();
+                },
+                'small',
+              ),
+            this.button(
+              next ? 'Nâng cấp' : 'Thông tin',
+              () => {
+                this.openBuilding(b);
+                this.returnTo = again;
+              },
+              'small',
+            ),
+          ),
+        ),
+        kiln && this.kilnRow(b),
+        this.workBody(groups, group, list, now, detail, {
+          go: (g) => {
+            w.group[type] = g;
+            w.n = 1;
+            again();
+          },
+          pick: (key) => {
+            w.pick[group] = key;
+            w.n = 1;
+            w.show = true;
+            again();
+          },
+          shut: (o) => Works.bar(o),
+        }),
+        el(
+          'p',
+          { class: 'note' },
+          'Nguyên liệu tự trừ trong Balo rồi tới Nhà kho. Bấm vào ô nguyên liệu để xem lấy ở đâu.',
+        ),
+      ),
+    );
+    this.returnTo = null;
+  },
+  /** Dãy lò: mỗi lò một mẻ, thanh chạy theo giờ thật. */
+  kilnRow(b) {
+    const jobs = b.jobs || [],
+      again = () => this.openStation('smelter'),
+      row = el('div', { class: 'kilns', 'data-sign': this.kilnSign(b) });
+    for (let i = 0; i < Kiln.slots(b); i++) {
+      const j = jobs[i];
+      if (!j) {
+        row.append(el('div', { class: 'kiln none' }, el('span', { class: 'cell' }), el('small', {}, 'Lò trống')));
+        continue;
+      }
+      const due = Kiln.done(j) - j.got,
+        end = Kiln.done(j) >= j.n;
+      row.append(
+        el(
+          'div',
+          { class: 'kiln' + (end ? ' end' : '') },
+          el('span', { class: 'cell' }, icon(j.id, 2), el('i', {}, `${Kiln.done(j)}/${j.n}`)),
+          el(
+            'div',
+            {},
+            el('span', { class: 'bar' + (end ? ' full' : '') }, el('span', { 'data-job': i })),
+            el('small', { 'data-left': i }),
+            el(
+              'div',
+              { class: 'kact' },
+              this.button(
+                due ? `Lấy ${due}` : 'Lấy',
+                () => {
+                  if (!Game.scene.unload(b, j)) return;
+                  again();
+                },
+                'main small',
+                { disabled: !due, 'data-key': 'take' + i },
+              ),
+              !end &&
+                this.button(
+                  'Dập lò',
+                  () =>
+                    this.ask(
+                      'kiln',
+                      'Dập lò này? Thỏi đã xong vẫn lấy được, quặng chưa nung được trả lại.',
+                      'Dập lò',
+                      () => {
+                        Kiln.cancel(b, j);
+                        saveGame();
+                        again();
+                      },
+                    ),
+                  'small',
+                ),
+            ),
+          ),
+        ),
+      );
+    }
+    this.kilnPaint(b, row);
+    return row;
+  },
+  kilnSign: (b) => b.lv + ':' + (b.jobs || []).map((j) => Kiln.done(j) + '-' + j.got).join(','),
+  kilnPaint(b, row) {
+    (b.jobs || []).forEach((j, i) => {
+      const bar = row.querySelector(`[data-job="${i}"]`),
+        left = row.querySelector(`[data-left="${i}"]`),
+        sec = Kiln.left(j);
+      if (bar) bar.style.width = `${clamp(100 * (1 - sec / (j.n * j.each)), 0, 100)}%`;
+      if (left) left.textContent = sec > 0 ? `Còn ${spell(sec)}` : 'Đã xong';
+    });
+  },
+  /** Mỗi giây: chạy thanh lò, vẽ lại dãy lò khi có thỏi mới xong. */
+  kilnBeat() {
+    if (this.panel !== 'station' || this.asking) return;
+    const row = $('#overlay .kilns'),
+      b = S.buildings.find((k) => k.type === 'smelter');
+    if (!row || !b) return;
+    if (row.dataset.sign !== this.kilnSign(b)) row.replaceWith(this.kilnRow(b));
+    else this.kilnPaint(b, row);
+  },
+  /** Bấm nút làm ở xưởng: hỏi lại trước khi rèn đồ dùng dụng cụ cũ làm nguyên liệu hoặc đồ đắt tiền. */
+  make(b, r, n) {
+    const go = () => {
+      if (b.type === 'smelter') {
+        if (!Kiln.start(b, r, n)) return;
+        Sound.sfx('build');
+        this.toast(`Đã nhóm lò ${n} ${itemName(r.id).toLowerCase()}, xong sau ${spell(Kiln.each(r, b) * n)}`);
+        this.work.n = 1;
+        saveGame();
+        this.refresh();
+      } else this.craft(r, n);
+      if (this.panel === 'station') this.openStation(b.type);
+    };
+    if (ITEMS[r.id].kind === 'material' || r.group === 'food') go();
+    else this.ask('craft', `Rèn ${ITEMS[r.id].name}?`, 'Rèn', go, { cost: r.cost, pic: itemPic(r.id, 2) });
+  },
+  /** Làm xong một món ở Tiệm rèn hoặc Nhà ăn. */
+  craft(r, n = 1) {
+    const cost = Object.fromEntries(Object.entries(r.cost).map(([k, c]) => [k, c * n]));
+    if (!inCity() || Works.bar(r) || !Stock.can(cost)) return;
+    const bag = JSON.stringify(S.bag),
+      res = JSON.stringify(S.res),
+      hot = JSON.stringify(S.hot),
+      safe = S.safe.length,
+      item = ITEMS[r.id],
+      food = r.group === 'food',
+      count = n * (r.n || 1);
+    Stock.take(cost);
+    const chef = food && Champ.id === 'chef' ? Champ.gift('twice') : 0,
+      luck = food ? KILN.twice * (Economy.level('kitchen') - 1) : 0;
+    let extra = 0;
+    for (let i = 0; i < n; i++) if (Math.random() < chef + luck) extra += r.n || 1;
+    const over = item.kind === 'material' ? Depot.put(r.id, count) : count;
+    if (over && Stock.give(r.id, over)) {
+      S.bag = JSON.parse(bag);
+      S.res = JSON.parse(res);
+      S.hot = JSON.parse(hot);
+      S.safe.length = safe;
+      Sound.sfx('deny');
+      this.toast('Balo và Nhà kho đều đã đầy', 'red');
+      return;
+    }
+    S.stats['craft_' + r.id] = stat('craft_' + r.id) + n;
+    Sound.sfx('build');
+    if (extra) gain(r.id, extra);
+    this.toast(
+      extra
+        ? `${chef ? 'Bếp Trưởng' : 'Bếp đỏ lửa'}: được thêm ${extra} ${item.name}!`
+        : `Đã làm xong: ${count > 1 ? count + ' ' : ''}${item.name}`,
+      'gold',
+    );
+    Game.scene.sparkle?.(Works.at(r));
+    // Ô trang bị đang trống thì mặc luôn
+    const at = S.bag.findIndex((s) => s && s.id === r.id);
+    if (EQUIP_SLOTS[item.kind] && !S.equip[item.kind] && at >= 0) Hero.equip(at);
+    if (food) S.stats.cook = stat('cook') + (Object.keys(r.cost).some((id) => CROPS[id]) ? n : 0);
+    Hero.gainXp(n * (WORK_XP[r.group] ?? WORK_XP.gear + Works.need(r) * WORK_XP.lv));
+    this.work.n = 1;
+    checkQuests();
+    saveGame();
+    this.refresh();
+  },
+
+  /* ----- Sổ công thức: chỉ xem, không làm được ở đây ----- */
+  openCraft() {
+    const groups = Object.keys(RECIPE_GROUPS),
+      group = groups.includes(this.craftTab) ? this.craftTab : groups[0],
+      list = recipesOf(group),
+      w = this.work,
+      now = list.find((o) => o.key === w.pick[group]) || list[0],
+      { r } = now,
+      type = Works.at(r),
+      lv = Economy.level(type),
+      home = BUILDINGS[type],
+      again = () => this.openCraft();
+    this.craftTab = group;
+    const where = el(
+      'div',
+      { class: 'wwhere' + (Works.bar(r) ? '' : ' ok') },
+      spriteImg(this.trim(SPR.building[type][townStage(Math.max(1, lv))]), 1),
+      el(
+        'div',
+        {},
+        el('small', {}, `${STATIONS[type].verb} ở`),
+        el('b', {}, `${home.name}${Works.need(r) > 1 ? ` cấp ${Works.need(r)}` : ''}`),
+        el('small', {}, lv ? `Đang có cấp ${lv}` : 'Chưa xây'),
+      ),
+    );
+    this.keepPlace('craft', () =>
+      this.open(
+        'craft',
+        true,
+        el(
+          'header',
+          { class: 'whead' },
+          el(
+            'div',
+            {},
+            el('h2', {}, 'Sổ công thức'),
+            el(
+              'p',
+              {},
+              'Xem món cần gì và làm ở đâu. Muốn làm thì tới Tiệm rèn, Nhà ăn hoặc Tiệm nung trong thị trấn.',
+            ),
+          ),
+        ),
+        this.workBody(
+          groups,
+          group,
+          list,
+          now,
+          [
+            this.workHead(r),
+            r.time && el('p', { class: 'wtime' }, el('span', {}, 'Nung mỗi thỏi'), el('b', {}, spell(r.time))),
+            this.workNeeds(r.cost, 1, again),
+            where,
+            !lv &&
+              Game.scene instanceof City &&
+              this.button(
+                `Mở mục Xây`,
+                () => {
+                  this.buildTab = 'house';
+                  this.openBuild();
+                },
+                'small',
+                { 'data-key': 'build' },
+              ),
+          ],
+          {
+            go: (g) => {
+              this.craftTab = g;
+              again();
+            },
+            pick: (key) => {
+              w.pick[group] = key;
+              w.show = true;
+              again();
+            },
+            shut: () => null,
+          },
+        ),
+        el(
+          'p',
+          { class: 'note' },
+          inCity() ? 'Số đang có tính cả Balo và Nhà kho.' : 'Đang phiêu lưu nên chỉ tính nguyên liệu trong Balo.',
+        ),
+      ),
+    );
+    this.returnTo = null;
+  },
+});
+
 /* ===== 12B. GIAO DIỆN CHỢ, TRIỆU HỒI, CỬA HÀNG, TRANG TRÍ ===== */
 
 const face = (n) => faceOf(SPR.villagers[n % SPR.villagers.length], 3);
@@ -41856,7 +43400,8 @@ function fxSpan(name, tone, zoom, wait = 0) {
 Object.assign(UI, {
   /** Chạm vào công trình: Chợ mở thẳng gian hàng, Trại huấn luyện mở cây kỹ năng, đứng cạnh Nhà kho thì mở kho, các công trình khác mở bảng nâng cấp. */
   visit(b) {
-    if (b.type === 'market') this.openMarket();
+    if (STATIONS[b.type]) this.openStation(b.type);
+    else if (b.type === 'market') this.openMarket();
     else if (b.type === 'barracks') this.openCamp();
     else if (b.type === 'depot' && Game.scene.beside(b)) this.openDepot();
     else this.openBuilding(b);
@@ -43192,7 +44737,7 @@ Hero.sheet = function () {
           arm?.hit > 0 && `${arm.name} +${arm.hit}, chỉ ${percent(FIGHT.tool)}`,
           bit('Vũ khí', weapon?.dmg || 0),
           bit('Cường hóa', extra('weapon', weapon?.dmg || 0)),
-          share('Lò rèn', forge * 0.025),
+          share('Tiệm rèn', forge * 0.025),
           share('Kỹ năng', perk('power')),
           share('Nhẫn', ring.might || 0),
           share('Thú cưng', { pet_fox: 0.12, pet_dragon: 0.2 }[pet] || 0),
@@ -43301,7 +44846,7 @@ Hero.sheet = function () {
       ['skill:bumper', 'Gặt gấp đôi', percent(perk('bumper') + (Champ.id === 'farmer' ? Champ.gift('twice') : 0)), []],
       [
         'skill:factory',
-        'Sản lượng trại, mỏ, lò rèn',
+        'Sản lượng trại, mỏ, tiệm rèn',
         `+${percent(perk('factory'))}`,
         Object.entries(Economy.rates())
           .filter(([id, v]) => v && id !== 'gold')
@@ -44424,6 +45969,12 @@ const BOOK_NODES = {
   ore: ['Quặng sắt mỏ', 'Mạch sắt dày trong Núi Mỏ.'],
   goldCave: ['Quặng vàng', 'Mạch vàng trong đá núi.'],
   goldSand: ['Quặng vàng sa mạc', 'Vàng lẫn trong đá cát, nhiều hơn quặng trong núi.'],
+  coalRock: ['Mỏ than', 'Vân đen bóng trên đá xám. Than là nhiên liệu cho mọi mẻ nung kim loại.'],
+  coalAsh: ['Than núi lửa', 'Than nén chặt trong đá núi lửa, mỗi tảng cho rất nhiều.'],
+  leadRock: ['Quặng chì', 'Vân xanh xám trên đá đỏ. Chì nặng, dùng đúc phần đầm tay.'],
+  silverRock: ['Quặng bạc', 'Vân trắng sáng trong đá Núi Mỏ. Cần cuốc sắt trở lên.'],
+  silverSand: ['Bạc sa mạc', 'Mạch bạc lộ ra dưới lớp cát bay.'],
+  silverSnow: ['Bạc băng', 'Mạch bạc lẫn trong đá phủ tuyết.'],
   diamondSnow: ['Kim cương băng', 'Tinh thể xanh trong đá băng.'],
   diamondAsh: ['Kim cương tro', 'Tinh thể trong đá núi lửa, cho nhiều kim cương nhất.'],
   crate: ['Thùng gỗ', 'Ai đó bỏ lại. Đập ra được một món bất kỳ.'],
@@ -44602,8 +46153,13 @@ function wikiSources(id) {
     ground = landsOf('loose', id);
   if (made)
     links.push([
-      `Chế tác${made.n > 1 ? ` (được ${made.n})` : ''}${made.forge ? `, cần Lò rèn cấp ${made.forge}` : ''}`,
+      `${STATIONS[Works.at(made)].verb} ở ${BUILDINGS[Works.at(made)].name}${Works.need(made) > 1 ? ` cấp ${Works.need(made)}` : ''}${made.n > 1 ? ` (được ${made.n})` : ''}`,
       Object.entries(made.cost).map(([k, n]) => chip(wikiTabOf(k), k, 'x' + n)),
+    ]);
+  for (const r of SMELTING.filter((k) => k.id === id))
+    links.push([
+      `Nung ở Tiệm nung${Works.need(r) > 1 ? ` cấp ${Works.need(r)}` : ''}, ${spell(r.time)} mỗi cái`,
+      Object.entries(r.cost).map(([k, n]) => chip(wikiTabOf(k), k, 'x' + n)),
     ]);
   if (nodes.length)
     links.push([
@@ -44710,6 +46266,12 @@ const WIKI_PAGE = {
     const have = Stock.have(id);
     if (have > 0) facts.push(['Đang có', big(have)]);
     if (used.length) links.push(['Dùng để chế tác', used]);
+    const fire = SMELTING.filter((r) => r.cost[id]).map((r) => ({
+      tab: 'item',
+      id: r.id,
+      more: `x${r.cost[id]}, ${spell(r.time)}`,
+    }));
+    if (fire.length) links.push(['Nung thành', fire]);
     if (it.kind === 'pet' && MOUNTS[id])
       notes.push('Nhấn 9 để lên hoặc xuống. Đánh, khai thác, trúng đòn hay vào hang Boss thì phải xuống đất.');
     if (it.kind === 'weapon') notes.push('Đặt vào một trong 8 ô bên dưới rồi chọn ô đó để dùng.');
@@ -45669,6 +47231,8 @@ const DEMO_CITY = {
     ['barracks', 45, 53, 10],
     ['lumber', 40, 58, 7],
     ['quarry', 73, 57, 8],
+    ['kitchen', 45, 57, 7],
+    ['smelter', 75, 52, 8],
     ['depot', 52, 63, 7],
     ['house', 52, 31, 5],
     ['house', 56, 30, 7],
@@ -45943,6 +47507,8 @@ const Game = {
         Hero.recover(gone);
         Economy.produce(Math.max(0, gone));
         S.time = now;
+        Kiln.tick(now);
+        UI.kilnBeat();
         if (this.scene instanceof City) checkQuests();
         else {
           Champ.check();

@@ -562,7 +562,8 @@ const NODE_NAMES = {
   glowShroom: 'Nấm phát sáng', rock: 'Tảng đá', caveRock: 'Đá núi mỏ', redRock: 'Đá đỏ', sandRock: 'Đá sa mạc',
   snowRock: 'Đá tuyết', ashRock: 'Đá tro', copperRock: 'Quặng đồng', ironRock: 'Quặng sắt (hẻm núi)', ore: 'Quặng sắt (núi mỏ)',
   goldCave: 'Quặng vàng (núi mỏ)', goldSand: 'Quặng vàng (sa mạc)', diamondSnow: 'Kim cương (núi tuyết)',
-  diamondAsh: 'Kim cương (núi lửa)', crate: 'Thùng gỗ', chest: 'Rương báu',
+  diamondAsh: 'Kim cương (núi lửa)', coalRock: 'Mỏ than', coalAsh: 'Mỏ than (núi lửa)', leadRock: 'Quặng chì', silverRock: 'Quặng bạc (núi mỏ)',
+  silverSand: 'Quặng bạc (sa mạc)', silverSnow: 'Quặng bạc (núi tuyết)', crate: 'Thùng gỗ', chest: 'Rương báu',
 };
 const KINDS = {
   material: 'Nguyên liệu', food: 'Thức ăn', use: 'Đồ dùng', tool: 'Dụng cụ', weapon: 'Vũ khí', helmet: 'Mũ', armor: 'Áo giáp',
@@ -572,7 +573,7 @@ const KINDS = {
 const KEY_NAMES = {
   name: 'tên', price: 'giá', text: 'mô tả', hp: 'máu', st: 'thể lực', dmg: 'sát thương', dur: 'độ bền', def: 'giáp', speed: 'tốc độ',
   haste: 'nhanh tay', might: 'thêm sát thương', stamina: 'thể lực', level: 'cấp dụng cụ', type: 'loại', cost: 'chi phí', n: 'số lượng',
-  forge: 'cấp Lò rèn', xp: 'kinh nghiệm', gold: 'vàng', loot: 'đồ rơi', gives: 'đồ rơi', armor: 'sát thương phải nhận', lv: 'cấp',
+  forge: 'cấp Tiệm rèn', batch: 'số thỏi mỗi mẻ', haste: 'nhanh hơn', twice: 'cơ hội nấu được hai', hello: 'lời chào', xp: 'kinh nghiệm', gold: 'vàng', loot: 'đồ rơi', gives: 'đồ rơi', armor: 'sát thương phải nhận', lv: 'cấp',
   time: 'thời gian', rate: 'sản lượng mỗi giờ', limit: 'số lượng tối đa', people: 'dân số', needPeople: 'dân cần có', slots: 'số ô',
   build: 'giá xây', up: 'giá nâng cấp', more: 'hệ số xây thêm', steep: 'hệ số mỗi cấp', per: 'hiệu quả mỗi cấp', max: 'tối đa',
   feat: 'thành tích', camp: 'cấp trại', chance: 'cơ hội', pool: 'phần thưởng', gems: 'gem', bonus: 'tặng thêm', goods: 'hàng bán',
@@ -662,7 +663,7 @@ const GROUPS = [
           P('XP_CURVE.base', 'Kinh nghiệm để lên cấp 2', { min: 5 }), P('XP_CURVE.step', 'Mỗi cấp sau cần thêm', { min: 0 }),
           P('XP_CURVE.curve', 'Cấp càng cao càng cần nhiều', { min: 0, note: 'Nhân với bình phương số cấp đã qua. Đặt 0 thì mỗi cấp tăng đều nhau' }),
           F('collectItem', 'Hero.gainXp(@)', 'Kinh nghiệm mỗi lần nhặt đồ'),
-          F('UI', "r.group === 'food' ? @ : @ + (r.forge || 0) * @", ['Kinh nghiệm nấu một món', 'Kinh nghiệm chế tác', 'Thêm theo cấp Lò rèn cần có']),
+          P('WORK_XP.part', 'Kinh nghiệm làm một vật liệu'), P('WORK_XP.food', 'Kinh nghiệm nấu một món'), P('WORK_XP.gear', 'Kinh nghiệm rèn một món'), P('WORK_XP.lv', 'Rèn món cần Tiệm rèn cấp cao, mỗi cấp thêm'),
         ],
       },
       {
@@ -820,8 +821,21 @@ const GROUPS = [
     parts: [
       {
         kind: 'grid', at: 'RECIPES', title: 'Công thức', rowOf: 'id', tabBy: 'group',
-        tabs: { tool: 'Dụng cụ', weapon: 'Vũ khí', gear: 'Trang bị', food: 'Nấu ăn' },
-        cols: [['cost', 'Nguyên liệu', 'cost'], ['n', 'Số món làm ra', 'num', { opt: 1, int: true, min: 1 }], ['forge', 'Cấp Lò rèn cần có', 'num', { opt: 0, int: true, max: 10 }]],
+        tabs: { tool: 'Dụng cụ', weapon: 'Vũ khí', gear: 'Trang bị', part: 'Vật liệu', food: 'Nấu ăn' },
+        cols: [['cost', 'Nguyên liệu', 'cost'], ['n', 'Số món làm ra', 'num', { opt: 1, int: true, min: 1 }], ['lv', 'Cấp công trình cần có', 'num', { opt: 1, int: true, min: 1, max: 10 }]],
+        note: 'Món nấu ăn cần Nhà ăn, các món còn lại cần Tiệm rèn người lùn. Phải xây công trình đó rồi mới làm được.',
+      },
+      {
+        kind: 'grid', at: 'SMELTING', title: 'Nung quặng ở Tiệm nung', rowOf: 'id',
+        cols: [['cost', 'Nguyên liệu mỗi thỏi', 'cost'], ['time', 'Số giây mỗi thỏi', 'num', { min: 1 }], ['lv', 'Cấp Tiệm nung cần có', 'num', { int: true, min: 1, max: 10 }], ['xp', 'Kinh nghiệm mỗi thỏi', 'num', { min: 0 }]],
+        note: 'Thời gian tính ở Tiệm nung cấp 1. Lò cháy theo giờ thật, kể cả khi tắt game. Mẻ đang nung giữ thời gian cũ.',
+      },
+      {
+        kind: 'set', title: 'Tiệm nung và Nhà ăn',
+        items: [
+          P('KILN.batch', 'Một lò nhận tối đa mấy thỏi mỗi mẻ', { int: true, min: 1 }), P('KILN.haste', 'Tiệm nung mỗi cấp nung nhanh hơn', PCT), P('KILN.twice', 'Nhà ăn mỗi cấp thêm cơ hội nấu một được hai', PCT),
+          P('STATIONS.forge.hello', 'Câu chào ở Tiệm rèn', { text: true }), P('STATIONS.kitchen.hello', 'Câu chào ở Nhà ăn', { text: true }), P('STATIONS.smelter.hello', 'Câu chào ở Tiệm nung', { text: true }),
+        ],
       },
       {
         kind: 'set', title: 'Cường hóa trang bị', view: 'plus',
@@ -950,7 +964,7 @@ const GROUPS = [
         items: [
           P('SHIFT', 'Giữ hàng tối đa', { unit: 'giờ', min: 1, note: 'Câu "đầy 8 giờ" trong mô tả công trình phải sửa riêng' }),
           P('TOP_LEVEL', 'Cấp cao nhất', { int: true, min: 1, max: 10, note: 'Bảng số liệu có 10 cấp nên không vượt quá 10' }),
-          F('Hero', "Economy.level('forge') * @", [pc('Sát thương thêm mỗi cấp Lò rèn')]),
+          F('Hero', "Economy.level('forge') * @", [pc('Sát thương thêm mỗi cấp Tiệm rèn')]),
         ],
       },
       { kind: 'buildings', title: 'Từng công trình' },
@@ -960,8 +974,8 @@ const GROUPS = [
         items: [
           F('costOf', "big = type === 'town' ? @ : 1", 'Tòa thị chính cần nhiều gấp'),
           F('costOf', 'steep = @ }', 'Hệ số giá mỗi cấp, khi không ghi riêng', { min: 1 }),
-          F('costOf', 'out.iron = tidy(@ * big * @ **', ['Quặng sắt ở cấp 4', 'Mỗi cấp sau nhân với']),
-          F('costOf', 'out.goldore = tidy(@ * big * @ **', ['Quặng vàng ở cấp 6', 'Mỗi cấp sau nhân với']),
+          F('costOf', 'out.ironbar = tidy(@ * big * @ **', ['Thỏi sắt ở cấp 4', 'Mỗi cấp sau nhân với']),
+          F('costOf', 'out.goldbar = tidy(@ * big * @ **', ['Thỏi vàng ở cấp 6', 'Mỗi cấp sau nhân với']),
           F('costOf', 'out.diamond = tidy(@ * big', 'Kim cương ở cấp 9, cấp 10 gấp đôi'),
         ],
       },
@@ -1316,7 +1330,7 @@ const GROUPS = [
         kind: 'switches', at: 'ASK', title: 'Hỏi lại một lần nữa trước khi làm', note: 'Bỏ dấu ở việc nào thì trong game bấm là làm ngay, không hỏi lại.',
         names: {
           buy: ['Mua hàng', 'Cửa hàng, hạt giống, mảnh ruộng, đổi gem'], sell: ['Bán hàng', 'Bày bán ở Chợ và gỡ hàng về'], drop: ['Vứt bỏ', 'Vứt đồ trong balo, phá công trình, cất đồ trang trí'],
-          gift: ['Tặng đồ', 'Đưa đồ cho bạn chơi cùng'], build: ['Xây dựng', 'Đặt công trình và đồ trang trí'], upgrade: ['Nâng cấp công trình'], craft: ['Chế tác, nấu ăn'],
+          gift: ['Tặng đồ', 'Đưa đồ cho bạn chơi cùng'], build: ['Xây dựng', 'Đặt công trình và đồ trang trí'], upgrade: ['Nâng cấp công trình'], craft: ['Rèn đồ'], kiln: ['Dập lò nung'],
           repair: ['Tu sửa'], plus: ['Cường hóa trang bị'], learn: ['Học kỹ năng'], summon: ['Triệu hồi'], hurry: ['Trả gem cho cây chín ngay'], rename: ['Đổi tên'], sex: ['Đổi giới tính nhân vật'], hero: ['Mua nhân vật bằng hồng ngọc'], clear: ['Dọn cây, đá trong thị trấn'],
         },
       },
@@ -2042,7 +2056,7 @@ const PARTS = {
         const p = 'BUILDINGS.' + id,
           has = (k) => !!M.node(`${p}.${k}`),
           rows = [
-            ['rate', 'Sản lượng mỗi giờ'], ['people', 'Số dân ở được'], ['slots', 'Số ô chứa'], ['needPeople', 'Dân cần có để lên cấp này'], ['limit', 'Số lượng tối đa theo cấp Tòa thị chính'],
+            ['rate', 'Sản lượng mỗi giờ'], ['people', 'Số dân ở được'], ['slots', id === 'smelter' ? 'Số lò' : 'Số ô chứa'], ['needPeople', 'Dân cần có để lên cấp này'], ['limit', 'Số lượng tối đa theo cấp Tòa thị chính'],
           ].filter(([k]) => has(k) && !(k === 'limit' && M.node(`${p}.limit`).name === 'ONE'));
         const made = M.val(p + '.makes');
         return [
@@ -2420,7 +2434,7 @@ function go(view, keep = false) {
 /** Nhóm chứa một địa chỉ, để đếm số thay đổi ở cột trái. */
 const HOME = [
   [/^(CHAMPS|HERO_(BUFF|RULE|GIFT|SKILL)|FX_FILMS)\b/, 'champ'],
-  [/^(HERO|FIGHT|ARMOR_WEAR|WEAPON_STYLE|MAX_LEVEL|XP_CURVE|newSave|~(Hero|Player|xpNeed|collectItem))/, 'hero'], [/^(ITEMS|BAG_SIZE|STACK|MOUNTS|PET_GIFT|~Pet)/, 'items'], [/^(RECIPES|PLUS_|REPAIR_|~plusCost)/, 'craft'],
+  [/^(HERO|FIGHT|ARMOR_WEAR|WEAPON_STYLE|MAX_LEVEL|XP_CURVE|newSave|~(Hero|Player|xpNeed|collectItem))/, 'hero'], [/^(ITEMS|BAG_SIZE|STACK|MOUNTS|PET_GIFT|~Pet)/, 'items'], [/^(RECIPES|WORK_XP|SMELTING|KILN|STATIONS|PLUS_|REPAIR_|~plusCost)/, 'craft'],
   [/^(ROAD|TOWN_PATH|PLENTY|TERRACES|RIVERS|SCENIC|CAMPFIRE|SLAB|RUINS|STONE_LOOK)\b/, 'land'], [/^(TITLE|KEEP|CLOUD|ADVENTURE|MUSIC)\b/, 'title'], [/^(FOES|SIGHT|ALERT|ELITE|GOLEM|FUEL_|ESTONE_|FOE_|BOSS_|GEM_DROPS|~(growth|Golem|Foe))/, 'foes'], [/^(NODE_TYPES|NODE_HP|TOOL_POWER|~NODE_)/, 'nodes'], [/^(BUILDINGS|SHIFT|TOP_LEVEL|DECOR|CLEARING|MANY|~(costOf|BUILDINGS))/, 'town'],
   [/^(HOME|FURNITURE|WALLPAPERS|FLOORS|DYES|newHome)\b/, 'home'], [/^(CROPS|PLOT|SEED_BACK|HURRY|~plot)/, 'farm'], [/^(SKILL|CRIT|RAGE_|~(Skill|SKILLS|CRIT))/, 'skills'], [/^(WAIT_FOR|STALLS|~(Market|WANT_TIME))/, 'market'],
   [/^(SUMMON|SHOP|TICKET_)/, 'shop'], [/^(CHAPTERS|HUB|QUESTS|QUEST_GIFT|TASK_GIFT|CLEAR_GIFT|BEACON|~(expr:CHAPTERS|checkQuests|clearGift|World|QUESTS))/, 'story'], [/^(DAY_LENGTH|GROW_TIME|CROWD|RESCUE|JOIN)/, 'world'], [/^(ACCOUNT|RENAME|ASK|MENU)\b/, 'account'], [/^(VFX|FX_TONES|FALLS|FALL_HUE|WARP|PORTAL_TONES)\b/, 'vfx'], [/^(BOOK_|WEAPON_WAYS)/, 'book'],
@@ -2629,6 +2643,7 @@ const CHECK = `
     for (const t in FOES) new Foe(t, 100, 100, 10, false);
     for (const n in NODE_TYPES) for (let i = 0; i < 20; i++) for (const [id, k] of NODE_TYPES[n].gives()) if (id !== 'heart' && !COINS[id] && !ITEMS[id] || !(k >= 0)) throw new Error('Đồ rơi sai ở ' + n);
     for (const r of RECIPES) if (!ITEMS[r.id] || Object.keys(r.cost).some((id) => !COINS[id] && !ITEMS[id])) throw new Error('Công thức sai: ' + r.id);
+    if (typeof SMELTING !== 'undefined') for (const r of SMELTING) if (!ITEMS[r.id] || !(r.time > 0) || Object.keys(r.cost).some((id) => !ITEMS[id])) throw new Error('Mẻ nung sai: ' + r.id);
     for (const q of QUESTS) q.tasks();
     for (let i = 0; i < 200; i++) Summon.roll();
     if (typeof VFX !== 'undefined') for (const id in VFX) if (!(fxArt(id).length > 1)) throw new Error('Hiệu ứng sai: ' + id);

@@ -6,6 +6,7 @@ Game pixel nhìn từ trên xuống, chơi ngay trên trình duyệt: phiêu lư
 - Điện thoại: cần gạt và các nút hiện sẵn trên màn hình. Thêm trang vào màn hình chính để mở như một ứng dụng.
 - Game tự lưu vài giây một lần, hoặc nhấn U. Thoát giữa chuyến phiêu lưu thì lần sau vào lại đúng chỗ đang đứng.
 - Tạo tài khoản trong game thì tiến trình được giữ trên máy chủ, đăng nhập ở máy nào cũng chơi tiếp được.
+- Dụng cụ, vũ khí, trang bị rèn ở Tiệm rèn người lùn; đồ ăn nấu ở Nhà ăn; quặng đào về phải nung ở Tiệm nung thành thỏi, càng quý nung càng lâu. Phím C là sổ công thức, chỉ để xem.
 - Dọn cây, đá trong thị trấn bằng vàng để có thêm chỗ xây, và vào trong tòa thị chính để bày nội thất, đổi giấy dán tường, sàn nhà.
 - Mỗi người có tối đa ba cuộc chơi đơn và ba thế giới chơi đôi. Mỗi cái là một bộ nhớ riêng, bắt đầu từ cấp 1.
 - Chơi hai người: lần sau cả hai bấm Chơi đôi, chọn cuộc phiêu lưu rồi bấm "Chơi tiếp cùng" để về lại phòng cũ.
