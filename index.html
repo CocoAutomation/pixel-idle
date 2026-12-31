@@ -6171,7 +6171,7 @@ const ACCOUNT = { max: 8, user: [3, 16], pass: [8, 40], rounds: 150000, tries: 5
 /** Đổi tên nhân vật: free lần đầu không mất tiền, sau đó mỗi lần tốn cost vàng. */
 const RENAME = { free: 1, cost: 200, max: 16 };
 /** Tựa game hiện ở menu chính và trên thẻ trình duyệt. */
-const TITLE = { top: 'SEALBOUND', low: 'PIXEL IDLE', tag: 'Phiêu lưu và xây thành phố', version: '0.8.3' };
+const TITLE = { top: 'SEALBOUND', low: 'PIXEL IDLE', tag: 'Phiêu lưu và xây thành phố', version: '0.8.4' };
 /** Lưu tiến trình. every: tự lưu sau bấy nhiêu giây; safe: vào lại giữa chuyến phiêu lưu thì mấy giây đầu không trúng đòn; duo: nhớ phòng chơi chung gần nhất trong bấy nhiêu ngày; hope: khách chờ chủ phòng mở lại tối đa bấy nhiêu phút. */
 const KEEP = { every: 8, safe: 3, duo: 30, hope: 10 };
 /** Máy chủ tài khoản. url, key: địa chỉ và khóa công khai, để trống thì tài khoản chỉ nằm trên từng máy; every: số giây giữa hai lần gửi tiến trình lên; wait: chờ máy chủ trả lời tối đa bấy nhiêu giây. */
@@ -19078,7 +19078,7 @@ function loopFx(g, name, time, x, y, look) {
   const art = fxArt(name, look);
   if (!art) return;
   const img = art[Math.floor(time * fxInfo(name).fps) % art.length];
-  g.drawImage(img, Math.round(x - img.width / 2), Math.round(y - art.ay));
+  g.drawImage(img, snap(x - img.width / 2), snap(y - art.ay));
 }
 /** Bảng màu cho vệt văng của quái, lấy từ màu của chính nó. */
 const bitTones = (bits) => ['#ffffff', bits[1] || bits[0], bits[0], bits[2] || bits[1] || bits[0]];
@@ -19573,8 +19573,21 @@ const PORTAL_TONES = {
  *   guard  số ô tối đa từ tượng tới con tinh anh canh giữ nó      fly   số giây linh khí bay từ quái tới tượng
  *   gems, last  gem thưởng mỗi tượng và tượng cuối                 xp, more  kinh nghiệm mỗi tượng, cộng thêm more mỗi chương sau
  *   crack  số giây vỏ đá rạn nứt    open  số giây cánh xòe ra    fall  số giây mảnh vỡ văng ra rồi biến mất
+ *   flap   cứ mấy giây thiên thần vỗ cánh một lần    beat  một nhịp vỗ dài mấy giây
  */
-const BEACON = { guard: 5, fly: 1.1, gems: 10, last: 30, xp: 20, more: 15, crack: 1.5, open: 0.8, fall: 1.4 };
+const BEACON = {
+  guard: 5,
+  fly: 1.1,
+  gems: 10,
+  last: 30,
+  xp: 20,
+  more: 15,
+  crack: 1.5,
+  open: 0.8,
+  fall: 1.4,
+  flap: 6,
+  beat: 1.8,
+};
 /** Dịch chuyển: số giây tan biến ở nơi đi, hiện hình ở nơi đến, và khoảng đầu chưa cử động được. */
 const WARP = { out: 0.42, in: 0.62, hold: 0.36 };
 
@@ -20146,7 +20159,7 @@ function buildStatues() {
   SPR.statue = {};
   SPR.aura = {};
   SPR.wing = Array.from({ length: WING_FRAMES }, (_, i) => wingArt(i / (WING_FRAMES - 1)));
-  SPR.wingFlap = [1, 0.96, 0.9, 0.84, 0.9, 0.96].map(wingArt);
+  SPR.wingFlap = Array.from({ length: 9 }, (_, i) => wingArt(1 - i * 0.025));
   const halo = (k) => {
     const f = new Fine(30, 14);
     f.part(
@@ -20169,8 +20182,19 @@ const auraOf = (t) => {
   return (set[n] ??= auraArt(FX_TONES.angel, (n / 6) * Math.PI * 2));
 };
 
-/** Vẽ tượng có chân bệ ở (x, y). lit: đã được đánh thức; age: số giây từ lúc linh khí chạm vào tượng. */
-function drawStatue(g, x, y, time, theme, lit, age = 99) {
+/** Hình cánh lúc này: xoè yên, cứ BEACON.flap giây mới khép nhẹ rồi mở ra một nhịp dài BEACON.beat giây. */
+const wingNow = (time) => {
+  const { flap, beat } = BEACON,
+    t = time % Math.max(flap, beat),
+    k = t < beat ? Math.sin((t / beat) * Math.PI) ** 2 : 0;
+  return SPR.wingFlap[Math.round(k * (SPR.wingFlap.length - 1))];
+};
+/**
+ * Vẽ tượng có chân bệ ở (x, y) trên màn hình. lit: đã được đánh thức; age: số giây từ lúc linh khí chạm vào tượng.
+ * own: số riêng của từng tượng để các tượng không vỗ cánh cùng lúc. Không được lấy x, y làm nhịp vì chúng đổi theo máy quay, người chơi đi là hoạt ảnh nhảy loạn.
+ */
+function drawStatue(g, x, y, clock, theme, lit, age = 99, own = 0) {
+  const time = clock + own;
   const set = statueSet(theme),
     left = x - set.stone.width / 2 + 0.5,
     top = y - set.stone.height + 6,
@@ -20179,7 +20203,7 @@ function drawStatue(g, x, y, time, theme, lit, age = 99) {
     t = age - crack;
   if (!lit) {
     put(set.stone);
-    if (Math.sin(time * 1.7 + x) > 0.55) {
+    if (Math.sin(time * 1.7) > 0.55) {
       g.fillStyle = PORTAL_TONES[theme][1];
       const s = Math.sin(time * 6) > 0 ? 1 : 0.5;
       g.fillRect(x - s / 2, top + 14.5 - s, s, s * 3);
@@ -20203,16 +20227,13 @@ function drawStatue(g, x, y, time, theme, lit, age = 99) {
   const k = clamp(t / open, 0, 1),
     ease = 1 - (1 - k) ** 3,
     up = k < 1 ? ease : 1,
-    bob = k < 1 ? 0 : Math.sin(time * 1.6 + x) * 0.5,
-    aura = auraOf(time + x * 0.01);
-  loopFx(g, 'light', time + x * 0.01, x, y - 4, { tone: 'angel' });
+    bob = k < 1 ? 0 : snap(Math.sin(time * 1.2) * 0.5),
+    aura = auraOf(time);
+  loopFx(g, 'light', time, x, y - 4, { tone: 'angel' });
   g.globalAlpha = 0.5 + 0.32 * up + Math.sin(time * 2) * 0.06;
   g.drawImage(aura, snap(x - aura.width / 2), snap(top + 14 - aura.height / 2));
   g.globalAlpha = 1;
-  const wing =
-      k < 1
-        ? SPR.wing[Math.min(WING_FRAMES - 1, Math.floor(ease * WING_FRAMES))]
-        : SPR.wingFlap[Math.floor(time * 5 + x) % SPR.wingFlap.length],
+  const wing = k < 1 ? SPR.wing[Math.min(WING_FRAMES - 1, Math.floor(ease * WING_FRAMES))] : wingNow(time),
     wy = snap(top + 14 - 22 + bob);
   g.drawImage(wing, snap(x), wy);
   drawFlip(g, wing, snap(x - wing.width), wy, true);
@@ -20226,7 +20247,7 @@ function drawStatue(g, x, y, time, theme, lit, age = 99) {
   if (up > 0.5) {
     const halo = SPR.halo[Math.floor(time * 3) & 1];
     g.globalAlpha = Math.min(1, (up - 0.5) * 2);
-    g.drawImage(halo, snap(x - halo.width / 2), snap(top - 6.5 + bob * 1.6));
+    g.drawImage(halo, snap(x - halo.width / 2), snap(top - 6.5 + bob));
     g.globalAlpha = 1;
   }
   if (t < fall)
@@ -22365,7 +22386,7 @@ class Stage {
       g.clip();
       paint(x, y + 6);
       g.restore();
-      const w = (e.r || 5) + 3 + Math.round(Math.sin(this.time * 6 + x) * 1),
+      const w = (e.r || 5) + 3 + Math.round(Math.sin(this.time * 6)),
         t = Math.floor(this.time * 5) % 2;
       g.fillStyle = 'rgba(165,236,250,.45)';
       g.fillRect(x - w + 1, y - 1, w * 2 - 2, 1.5);
@@ -36399,7 +36420,7 @@ class World {
             Math.abs(c.x - cx - Screen.vw / 2) < Screen.vw / 2 + CAMPFIRE.range &&
             Math.abs(c.y - cy - Screen.vh / 2) < Screen.vh / 2 + CAMPFIRE.range
           )
-            drawCampRing(ctx, Math.round(c.x - cx), Math.round(c.y - cy), t, !!S.world.camp[c.ch], this.warmed === c);
+            drawCampRing(ctx, snap(c.x - cx), snap(c.y - cy), t, !!S.world.camp[c.ch], this.warmed === c);
         if (near) drawTownWaves(ctx, cx, cy, t);
         const seen = (p) => p.x > cx - 80 && p.x < cx + Screen.vw + 80 && p.y > cy - 60 && p.y < cy + Screen.vh + 60;
         const ring = (p, tone, size) => {
@@ -36441,7 +36462,7 @@ class World {
               img = grounded(SPR.stone[theme][up ? 'lamp' : 'lantern']);
             list.push([
               b.y + 3,
-              () => drawStatue(ctx, Math.round(b.x - cx), Math.round(b.y - cy), t, theme, b.lit, b.age),
+              () => drawStatue(ctx, snap(b.x - cx), snap(b.y - cy), t, theme, b.lit, b.age, (b.ch * 3 + b.i) * 1.7),
             ]);
             for (const p of b.lamps || [])
               list.push([
@@ -36467,13 +36488,7 @@ class World {
                   k = CAMPFIRE.scale,
                   [fx, fy] = FIRE_FOOT;
                 shadow(c.x, c.y + 3, 15 * k);
-                ctx.drawImage(
-                  img,
-                  Math.round(c.x - fx * k - cx),
-                  Math.round(c.y - fy * k - cy),
-                  img.width * k,
-                  img.height * k,
-                );
+                ctx.drawImage(img, snap(c.x - fx * k - cx), snap(c.y - fy * k - cy), img.width * k, img.height * k);
               },
             ]);
         for (const gate of this.gates)
