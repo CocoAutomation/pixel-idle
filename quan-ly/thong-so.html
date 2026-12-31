@@ -2520,6 +2520,7 @@ function askCalc() {
 async function loadIcons() {
   const r = await probe(`
     buildSprites(); const icons = {}, trim = (c) => {
+      if (c.hd) { const o = document.createElement('canvas'); o.width = c.lw * 2; o.height = c.lh * 2; o.getContext('2d').drawImage(c, 0, 0, o.width, o.height); c = o; }   // bản 0.8 trở đi: hình dày gấp đôi
       const { width: w, height: h } = c, d = c.getContext('2d').getImageData(0, 0, w, h).data; let [a, b, r, t] = [w, h, 0, 0];
       for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 40) { a = Math.min(a, x); r = Math.max(r, x + 1); b = Math.min(b, y); t = Math.max(t, y + 1); }
       if (r <= a) return c; const o = document.createElement('canvas'); o.width = r - a; o.height = t - b; o.getContext('2d').drawImage(c, -a, -b); return o; },
