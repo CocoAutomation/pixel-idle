@@ -1249,9 +1249,9 @@ const GROUPS = [
         ],
       },
       {
-        kind: 'set', title: 'Danh sách phiêu lưu', note: 'Mỗi cuộc phiêu lưu có thị trấn, nhân vật và bản đồ riêng. Chơi đơn và chơi đôi dùng chung một danh sách.',
+        kind: 'set', title: 'Danh sách phiêu lưu', note: 'Mỗi cuộc là một bộ nhớ riêng, bắt đầu từ cấp 1. Chơi đơn và chơi đôi có hai danh sách tách nhau.',
         items: [
-          P('ADVENTURE.max', 'Mỗi người tạo tối đa', { int: true, min: 1, max: 3, unit: 'cuộc', note: 'Máy chủ giữ nhiều nhất 3 cuộc cho mỗi người. Giảm số này không làm mất cuộc đang có' }), P('ADVENTURE.name', 'Tên cuộc phiêu lưu dài nhất', { int: true, min: 4, max: 40, unit: 'chữ' }),
+          P('ADVENTURE.max', 'Chơi đơn, mỗi người tạo tối đa', { int: true, min: 1, max: 3, unit: 'cuộc', note: 'Máy chủ giữ nhiều nhất 3 cuộc mỗi loại. Giảm số này không làm mất cuộc đang có' }), P('ADVENTURE.duo', 'Chơi đôi, mỗi người có tối đa', { int: true, min: 1, max: 3, unit: 'thế giới', note: 'Tính cả thế giới mình tạo và thế giới của bạn mà mình đã vào' }), P('ADVENTURE.name', 'Tên cuộc phiêu lưu dài nhất', { int: true, min: 4, max: 40, unit: 'chữ' }),
         ],
       },
       {

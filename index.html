@@ -6171,7 +6171,7 @@ const ACCOUNT = { max: 8, user: [3, 16], pass: [8, 40], rounds: 150000, tries: 5
 /** Đổi tên nhân vật: free lần đầu không mất tiền, sau đó mỗi lần tốn cost vàng. */
 const RENAME = { free: 1, cost: 200, max: 16 };
 /** Tựa game hiện ở menu chính và trên thẻ trình duyệt. */
-const TITLE = { top: 'SEALBOUND', low: 'PIXEL IDLE', tag: 'Phiêu lưu và xây thành phố', version: '0.8.4' };
+const TITLE = { top: 'SEALBOUND', low: 'PIXEL IDLE', tag: 'Phiêu lưu và xây thành phố', version: '0.8.5' };
 /** Lưu tiến trình. every: tự lưu sau bấy nhiêu giây; safe: vào lại giữa chuyến phiêu lưu thì mấy giây đầu không trúng đòn; duo: nhớ phòng chơi chung gần nhất trong bấy nhiêu ngày; hope: khách chờ chủ phòng mở lại tối đa bấy nhiêu phút. */
 const KEEP = { every: 8, safe: 3, duo: 30, hope: 10 };
 /** Máy chủ tài khoản. url, key: địa chỉ và khóa công khai, để trống thì tài khoản chỉ nằm trên từng máy; every: số giây giữa hai lần gửi tiến trình lên; wait: chờ máy chủ trả lời tối đa bấy nhiêu giây. */
@@ -6185,8 +6185,8 @@ const CLOUD = {
 const JOIN = { find: 20, direct: 6, every: 0.12, lag: 260 };
 /** Hai nút chọn chế độ chơi ở menu chính. full: 1 là hiện nút Toàn màn hình. */
 const MENU = { solo: 'Chơi đơn', duo: 'Chơi đôi', full: 1 };
-/** Các cuộc phiêu lưu: mỗi cuộc có thị trấn, nhân vật và bản đồ riêng, chơi đơn hay chơi đôi đều dùng chung danh sách này. max: mỗi người tạo tối đa mấy cuộc (nhiều nhất là 3); name: tên dài tối đa mấy chữ. */
-const ADVENTURE = { max: 3, name: 24 };
+/** Các cuộc phiêu lưu: mỗi cuộc là một bộ nhớ riêng (thị trấn, nhân vật, đồ đạc, bản đồ), luôn bắt đầu từ cấp 1. Chơi đơn và chơi đôi có hai danh sách tách nhau. max: số cuộc chơi đơn tối đa của mỗi người; duo: số thế giới chơi đôi tối đa (mỗi loại nhiều nhất là 3); name: tên dài tối đa mấy chữ. */
+const ADVENTURE = { max: 3, duo: 3, name: 24 };
 /** Những việc phải hỏi lại một lần nữa trước khi làm; đổi 1 thành 0 thì việc đó làm ngay khi bấm. */
 const ASK = {
   buy: 1,
@@ -28437,6 +28437,7 @@ const newSave = () => ({
   saved: 0,
   spot: null,
   duo: null, // lúc ghi gần nhất; chỗ đang đứng giữa chuyến phiêu lưu; phòng chơi chung gần nhất {room, role, name, at}
+  wid: '', // mã của thế giới chơi đôi, giống nhau ở máy hai người; chơi đơn thì để trống
   name: '',
   renamed: 0, // tên nhân vật; số lần đã đổi tên
 });
@@ -31165,9 +31166,9 @@ const Account = {
     return '';
   },
 
-  /** Bản lưu trắng cho một cuộc phiêu lưu mới. Nhân vật lấy tạm tên tài khoản, đổi được trong game; tên tài khoản thì không bao giờ đổi. */
-  blank(title = '') {
-    return { ...newSave(), ...(title && { title }), name: cleanName(this.me?.user), named: 1 };
+  /** Bản lưu trắng cho một cuộc phiêu lưu mới, không lấy gì từ cuộc đang có. wid: mã thế giới nếu là chơi đôi. Nhân vật lấy tạm tên tài khoản, đổi được trong game; tên tài khoản thì không bao giờ đổi. */
+  blank(title = '', wid = '') {
+    return { ...newSave(), wid, ...(title && { title }), name: cleanName(this.me?.user), named: 1 };
   },
 
   /** Nội dung file sao lưu: tài khoản (mật khẩu đã băm) kèm bản lưu. */
@@ -31221,8 +31222,10 @@ const Account = {
   },
 };
 
-/** Mỗi người có tối đa ba chỗ để phiêu lưu, đánh số 1 đến 3. */
-const SLOTS = [1, 2, 3];
+/** Mỗi người có sáu chỗ để phiêu lưu: 1 đến 3 là chơi đơn, 4 đến 6 là thế giới chơi đôi. */
+const SLOTS = [1, 2, 3, 4, 5, 6],
+  DUO_FROM = 4;
+const tripKind = (slot) => (slot >= DUO_FROM ? 'duo' : 'solo');
 /** Danh sách cuộc phiêu lưu của một tài khoản (hoặc của khách). Tên cuộc phiêu lưu nằm trong bản lưu (title), nên đi theo người chơi sang máy khác. */
 const Trips = {
   /** Những cuộc đang có, mới chơi đứng trước. */
@@ -31230,6 +31233,15 @@ const Trips = {
     return SLOTS.map((slot) => ({ slot, save: Account.saved(id, slot) }))
       .filter((t) => t.save?.buildings)
       .sort((a, b) => stamp(b.save) - stamp(a.save));
+  },
+  /** Riêng danh sách chơi đơn ('solo') hoặc chơi đôi ('duo'). */
+  list(kind) {
+    return this.all().filter((t) => tripKind(t.slot) === kind);
+  },
+  room: (kind) => Math.min(3, kind === 'duo' ? ADVENTURE.duo : ADVENTURE.max),
+  /** Số chỗ của cả hai loại. */
+  get most() {
+    return this.room('solo') + this.room('duo');
   },
   newest: (list) => list[0] || { slot: 1, save: null },
   /** Cuộc chơi sau cùng: nhớ riêng trong trình duyệt, không có thì lấy cuộc mới lưu nhất. */
@@ -31250,21 +31262,26 @@ const Trips = {
       /* trình duyệt chặn lưu trữ */
     }
   },
-  title: ({ slot, save }) => save?.title || `Phiêu lưu ${slot}`,
+  title: ({ slot, save }) => save?.title || (slot < DUO_FROM ? `Phiêu lưu ${slot}` : `Chơi đôi ${slot - DUO_FROM + 1}`),
   now() {
     return this.title({ slot: Account.slot, save: S });
   },
-  /** Chỗ trống đầu tiên; 0 là đã đủ số cuộc phiêu lưu. */
-  free() {
-    const used = this.all().map((t) => t.slot);
-    return used.length >= Math.min(ADVENTURE.max, SLOTS.length) ? 0 : SLOTS.find((n) => !used.includes(n)) || 0;
+  /** Chỗ trống đầu tiên của một loại; 0 là đã đủ. */
+  free(kind) {
+    const used = this.list(kind).map((t) => t.slot);
+    return used.length >= this.room(kind) ? 0 : SLOTS.find((n) => tripKind(n) === kind && !used.includes(n)) || 0;
   },
   /** Tên gợi ý cho cuộc mới, không trùng với cuộc đang có. */
-  fresh() {
-    const names = this.all().map((t) => this.title(t));
-    let n = 1;
-    while (names.includes(`Phiêu lưu ${n}`)) n++;
-    return `Phiêu lưu ${n}`;
+  fresh(kind) {
+    return this.unique(kind === 'duo' ? 'Chơi đôi' : 'Phiêu lưu', 1);
+  },
+  /** Thêm số vào sau tên nếu tên đã có. from: bắt đầu thử từ số này, 0 là thử tên trơn trước. */
+  unique(base, from = 0) {
+    const names = this.all().map((t) => this.title(t).toLowerCase()),
+      make = (n) => (n ? `${base.slice(0, ADVENTURE.name - 2).trim()} ${n}` : base);
+    let n = from;
+    while (names.includes(make(n).toLowerCase())) n = n ? n + 1 : 2;
+    return make(n);
   },
   clean: (text) =>
     String(text ?? '')
@@ -31287,6 +31304,19 @@ const Trips = {
     } catch {
       return false;
     }
+  },
+  /** Khách vừa gõ cửa thế giới wid của người bạn: chọn đúng bộ nhớ của thế giới đó, chưa từng vào thì mở bộ nhớ mới từ cấp 1. Trả về false khi đã hết chỗ. */
+  meet(wid, title) {
+    const old = this.list('duo').find((t) => t.save.wid === wid),
+      slot = old ? old.slot : this.free('duo');
+    if (!slot) return false;
+    if (old) this.pick(slot);
+    else {
+      const name = this.unique(this.clean(title) || 'Chơi đôi');
+      this.pick(slot);
+      S = Account.blank(name, wid);
+    }
+    return true;
   },
   /** Chọn một cuộc để chơi. */
   pick(slot) {
@@ -36537,7 +36567,7 @@ class World {
  *   2. Mã dài: người chơi tự chép thư qua tin nhắn, dùng khi không tới được máy chủ nào.
  */
 const NET = {
-  version: 12, // tăng số này mỗi khi đổi cách gửi tin; hai máy phải cùng số mới chơi chung được
+  version: 13, // tăng số này mỗi khi đổi cách gửi tin; hai máy phải cùng số mới chơi chung được
   broker: 'wss://0.peerjs.com/peerjs?key=peerjs',
   room: 'pixelidle-',
   letters: 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', // bỏ I, O, 0, 1 vì dễ đọc nhầm
@@ -37103,6 +37133,7 @@ class Detour {
  *   Máy khách   vẽ lại quái theo tin nhận được, đánh trúng con nào thì báo cho chủ phòng trừ máu.
  * Mọi thứ nhận từ máy kia được chiếu lại trễ LAG mili giây để chuyển động vẫn mượt khi mạng chập chờn.
  */
+const JOIN_WORD = 'Vào phòng của bạn'; // tên nút nhập mã phòng ở danh sách chơi đôi
 const LAG = 100,
   SILENCE = 8; // SILENCE: im lặng quá 8 giây coi như mất kết nối
 const DIRS = ['down', 'side', 'up'],
@@ -37585,7 +37616,24 @@ const Coop = {
     this.timer = setTimeout(() => {
       if (!this.on && this.link === link) link.end();
     }, 10000);
-    link.send(['hello', { v: NET.version, me: this.me, device: deviceId(), map: atlasMark(), ...this.card() }]);
+    if (role === 'host') this.greet({ wid: S.wid, title: Trips.now() }); // khách chờ biết là thế giới nào, chọn đúng bộ nhớ rồi mới chào lại
+  },
+  greet(more) {
+    this.link.send([
+      'hello',
+      { v: NET.version, me: this.me, device: deviceId(), map: atlasMark(), ...this.card(), ...more },
+    ]);
+  },
+  /** Khách chọn bộ nhớ cho thế giới của chủ phòng. Trả về câu báo lỗi, rỗng là xong. */
+  settle({ wid, title }) {
+    if (!/^[0-9a-f]{12}$/.test(wid)) return 'Phòng này không phải thế giới chơi đôi.';
+    if (UI.mode !== 'menu')
+      return S.wid === wid
+        ? ''
+        : `Mã này dẫn tới một thế giới khác. Hãy về menu chính, chọn "${MENU.duo}" rồi "${JOIN_WORD}".`;
+    return Trips.meet(wid, title)
+      ? ''
+      : `Bạn đã đủ ${Trips.room('duo')} thế giới chơi đôi. Hãy xóa bớt một thế giới rồi vào lại.`;
   },
   card: () => ({
     name: heroName(),
@@ -37610,6 +37658,16 @@ const Coop = {
           : 'Hai trình duyệt dựng bản đồ không giống nhau. Hãy dùng cùng một loại trình duyệt, như Chrome hoặc Edge.',
       );
       return;
+    }
+    if (this.role === 'guest') {
+      const no = this.settle(d);
+      if (no) {
+        this.link.end();
+        this.leave();
+        this.set('off', no);
+        return;
+      }
+      this.greet();
     }
     this.on = true;
     this.offset = null;
@@ -37647,6 +37705,9 @@ const Coop = {
   },
   /** Khách nhận bản sao thế giới của chủ phòng và xuất hiện ngay cạnh bạn. */
   welcome(d) {
+    const lobby = UI.mode === 'menu',
+      first = !S.saved;
+    if (lobby) Game.wakeUp();
     this.remember();
     this.own = S.world;
     S.world = { ...newWorld(), ...d.world };
@@ -37660,6 +37721,11 @@ const Coop = {
       this.world.stage.mate = this.mate;
       Game.scene = this.world;
       Game.scene.enter();
+      if (lobby) {
+        Cloud.push();
+        UI.askSex();
+      }
+      if (first) UI.banner(Trips.now(), `Thế giới của ${this.mate.name}, bạn bắt đầu từ cấp 1`);
       UI.toast(
         this.twin
           ? 'Hai cửa sổ cùng một tài khoản: chỉ cửa sổ tạo phòng được lưu'
@@ -38062,11 +38128,19 @@ const Coop = {
     } else {
       this.broker?.close();
       this.broker = null;
-      if (this.own) S.world = this.own;
+      const came = !!this.own;
+      if (came) S.world = this.own;
       this.own = null;
       this.world = null;
       this.role = null;
       this.stage = 'off';
+      if (UI.mode === 'menu') {
+        if (came) saveGame();
+        Account.load();
+        if (why !== 'self') this.note = `Mất kết nối với ${name}, hãy thử lại.`;
+        this.paint();
+        return;
+      }
       Hero.refreshLook();
       saveGame();
       if (why !== 'self') {
@@ -40012,12 +40086,12 @@ const UI = {
       el(
         'p',
         {},
-        `Lưu tiến trình: thoát giữa chuyến phiêu lưu thì lần sau vào lại đúng chỗ đang đứng. Chơi hai người thì một người bấm lưu là cả hai máy cùng lưu; lần sau cả hai vào "${MENU.duo}", chọn đúng cuộc phiêu lưu đó rồi bấm "Chơi tiếp cùng" để về lại phòng cũ.`,
+        `Lưu tiến trình: thoát giữa chuyến phiêu lưu thì lần sau vào lại đúng chỗ đang đứng. Chơi hai người thì một người bấm lưu là cả hai máy cùng lưu; lần sau cả hai vào "${MENU.duo}", chọn đúng thế giới đó rồi bấm "Chơi tiếp cùng" để về lại phòng cũ.`,
       ),
       el(
         'p',
         {},
-        `Phiêu lưu: mỗi người có tối đa ${ADVENTURE.max} cuộc, mỗi cuộc có thị trấn, nhân vật và bản đồ riêng. Ở menu chính chọn "${MENU.solo}" hoặc "${MENU.duo}" để xem danh sách, tạo mới, đổi tên hoặc xóa.`,
+        `Phiêu lưu: mỗi người có tối đa ${Trips.room('solo')} cuộc chơi đơn và ${Trips.room('duo')} thế giới chơi đôi. Mỗi cái là một bộ nhớ riêng, bắt đầu từ cấp 1, có thị trấn, nhân vật và bản đồ riêng. Ở menu chính chọn "${MENU.solo}" hoặc "${MENU.duo}" để xem danh sách, tạo mới, đổi tên hoặc xóa.`,
       ),
       el(
         'p',
@@ -41501,13 +41575,14 @@ const UI = {
       });
       return f;
     };
-    const quit = (label) =>
+    const menu = this.mode === 'menu',
+      quit = (label) =>
         this.button(
           label,
           () => {
             const away = c.guest && inWorld;
             c.leave();
-            S.duo = null;
+            if (!menu) S.duo = null;
             if (away) Game.toCity();
             else this.openCoop();
           },
@@ -41556,9 +41631,9 @@ const UI = {
         el(
           'p',
           {},
-          S.duo && S.duo.room === c.room
+          S?.duo && S.duo.room === c.room
             ? `Đây là phòng lần trước. ${S.duo.name} mở game, chọn "${MENU.duo}" rồi bấm "Chơi tiếp cùng ${heroName()}" là vào được, hoặc nhập mã này.`
-            : `Gửi mã này cho người muốn chơi cùng. Họ mở game, chọn "${MENU.duo}", chọn cuộc phiêu lưu rồi nhập mã.`,
+            : `Gửi mã này cho người muốn chơi cùng. Họ mở game, chọn "${MENU.duo}", bấm "${JOIN_WORD}" rồi nhập mã. Người mới vào cũng bắt đầu từ cấp 1, và lần sau vào lại vẫn còn nguyên.`,
         ),
         el(
           'div',
@@ -41585,7 +41660,7 @@ const UI = {
           'p',
           { class: 'busy' },
           c.hope
-            ? `Đang chờ ${S.duo?.name || 'chủ phòng'} mở lại phòng ${c.room}…`
+            ? `Đang chờ ${S?.duo?.name || 'chủ phòng'} mở lại phòng ${c.room}…`
             : c.role === 'guest' && c.room
               ? `Đang vào phòng ${c.room}…`
               : 'Đang nối hai máy…',
@@ -41645,26 +41720,7 @@ const UI = {
           enter,
         );
       code.value = this.draft || '';
-      body.push(
-        el(
-          'p',
-          {},
-          'Hai máy, mỗi người một nhân vật, cùng phiêu lưu trong thế giới của người tạo phòng. Người kia cũng cần mở game này trên máy của họ.',
-        ),
-        el('div', { class: 'myname' }, el('span', {}, 'Nhân vật của bạn'), el('b', {}, heroName())),
-        el(
-          'div',
-          { class: 'duo' },
-          el(
-            'div',
-            {},
-            el('b', {}, 'Mời người khác'),
-            el('small', {}, 'Cùng chơi trong thế giới của bạn'),
-            this.button('Tạo phòng', () => c.openRoom(), 'main'),
-          ),
-          el('div', {}, el('b', {}, 'Vào phòng có sẵn'), code, this.button('Vào phòng', enter, 'main')),
-        ),
-        el(
+      const letterLink = el(
           'button',
           {
             class: 'link',
@@ -41675,16 +41731,61 @@ const UI = {
           },
           'Không tới được máy chủ? Tạo mã dài để gửi trực tiếp',
         ),
-      );
+        box = [
+          el('div', { class: 'myname' }, el('span', {}, 'Mã phòng')),
+          code,
+          this.button('Vào phòng', enter, 'main'),
+        ];
+      if (menu)
+        body.push(
+          el(
+            'p',
+            {},
+            'Nhập mã người bạn gửi. Mỗi thế giới của bạn mình là một bộ nhớ riêng: lần đầu vào thì bắt đầu từ cấp 1, lần sau vào lại thì chơi tiếp đúng nhân vật đó.',
+          ),
+          box,
+        );
+      else if (!S.wid)
+        body.push(
+          el(
+            'p',
+            {},
+            `"${Trips.now()}" là cuộc phiêu lưu chơi đơn. Chơi đôi có thế giới riêng, cả hai cùng bắt đầu từ cấp 1 và không ảnh hưởng tới cuộc này.`,
+          ),
+          this.button(
+            `Lưu và sang ${MENU.duo}`,
+            async () => {
+              await Game.quit();
+              Cloud.push();
+              this.openTrips('duo');
+            },
+            'main',
+            { 'data-first': '' },
+          ),
+        );
+      else
+        body.push(
+          el('p', {}, 'Mở phòng rồi gửi mã cho người bạn để cùng chơi trong thế giới này.'),
+          this.button('Mở phòng', () => c.openRoom(), 'main', { 'data-first': '' }),
+          S.duo && el('p', { class: 'note' }, `Hoặc nhập mã nếu ${S.duo.name} mở phòng cho thế giới này:`),
+          S.duo && box,
+          letterLink,
+        );
     }
     if (this.panel !== 'coop') {
       const from = this.panel;
-      if (from === 'pause') {
-        this.returnTo = () => this.openPause();
-      } else this.returnTo = null;
+      this.returnTo =
+        from === 'pause'
+          ? () => this.openPause()
+          : menu
+            ? () => {
+                c.leave();
+                this.openTrips('duo');
+              }
+            : null;
     }
     const back = this.returnTo;
-    this.open('coop', true, el('h2', {}, 'Chơi cùng bạn'), note, body);
+    this.open('coop', true, el('h2', {}, menu ? JOIN_WORD : 'Chơi cùng bạn'), note, body);
     this.returnTo = back;
   },
   /** Dịch chuyển tới cạnh người bạn. */
@@ -43453,7 +43554,7 @@ Object.assign(UI, {
   accountStrip() {
     const me = Account.me,
       { length } = Trips.all(),
-      line = length ? `${length}/${Math.max(length, ADVENTURE.max)} cuộc phiêu lưu` : 'Chưa có cuộc phiêu lưu nào';
+      line = length ? `${length}/${Math.max(length, Trips.most)} cuộc phiêu lưu` : 'Chưa có cuộc phiêu lưu nào';
     const { acc, state } = Cloud,
       note =
         !Cloud.on || !me
@@ -43500,32 +43601,38 @@ Object.assign(UI, {
   /** mode: 'solo' chơi đơn, 'duo' chơi đôi; pick: cuộc đang chọn. */
   openTrips(mode, pick = 0) {
     this.tripMode = mode;
-    const list = Trips.all(),
+    const list = Trips.list(mode),
       duo = mode === 'duo',
+      most = Trips.room(mode),
+      what = duo ? 'thế giới chơi đôi' : 'cuộc phiêu lưu',
       now = list.find((t) => t.slot === pick) || list.find((t) => t.slot === Trips.last()) || list[0],
       back = () => this.openMenu(),
       again = () => this.openTrips(mode, this.tripPick),
-      free = Trips.free();
+      free = Trips.free(mode);
     this.tripPick = now?.slot || 0;
     const pair = ({ save }) =>
         save.duo && KEEP.duo > 0 && Date.now() - save.duo.at < KEEP.duo * 864e5 ? save.duo : null,
       mate = duo && now ? pair(now) : null,
       play = (then) =>
         Game.whenReady(() => {
-          if (!Trips.all().some((t) => t.slot === now.slot)) {
+          if (!Trips.list(mode).some((t) => t.slot === now.slot)) {
             again();
             return;
           }
           Trips.pick(now.slot);
           Game.resume(then);
         });
-    const go = () => play(duo ? (mate ? () => this.rejoin(mate) : () => this.openCoop()) : undefined),
+    const host = () => {
+        Coop.openRoom();
+        this.openCoop();
+      },
+      go = () => play(duo ? (mate ? () => this.rejoin(mate) : host) : undefined),
       make = () =>
         this.openTripName(0, again, (name) =>
           Game.whenReady(() =>
             this.openSex((sex) => {
-              const slot = Trips.free();
-              if (slot) Game.newGame(slot, name, duo ? () => this.openCoop() : undefined, sex);
+              const slot = Trips.free(mode);
+              if (slot) Game.newGame(slot, name, duo ? host : undefined, sex);
               else again();
             }, make),
           ),
@@ -43533,7 +43640,7 @@ Object.assign(UI, {
     const card = (t) => {
       const { save } = t,
         on = t === now,
-        with_ = pair(t),
+        with_ = duo && pair(t),
         town = Math.max(1, ...save.buildings.filter((b) => b.type === 'town').map((b) => b.lv)),
         done = (save.world?.clear || []).filter(Boolean).length,
         land = CHAPTERS[Math.min(done, CHAPTERS.length - 1)];
@@ -43576,21 +43683,23 @@ Object.assign(UI, {
         'p',
         {},
         !list.length
-          ? 'Bạn chưa có cuộc phiêu lưu nào. Mỗi cuộc có thị trấn, nhân vật và bản đồ riêng.'
+          ? duo
+            ? 'Mỗi thế giới chơi đôi là một bộ nhớ riêng: cả hai bắt đầu từ cấp 1, không dùng chung gì với chơi đơn.'
+            : 'Bạn chưa có cuộc phiêu lưu nào. Mỗi cuộc có thị trấn, nhân vật và bản đồ riêng, bắt đầu từ cấp 1.'
           : duo
-            ? 'Chọn cuộc phiêu lưu để vào chơi cùng bạn.'
+            ? 'Chọn thế giới để chơi tiếp cùng bạn.'
             : 'Chọn cuộc phiêu lưu để chơi tiếp.',
-        el('em', {}, `${list.length}/${Math.max(list.length, ADVENTURE.max)}`),
+        el('em', {}, `${list.length}/${Math.max(list.length, most)}`),
       ),
       list.length > 0 && el('div', { class: 'triplist' }, list.map(card)),
       now && [
         el(
           'div',
           { class: 'row' },
-          this.button(mate ? `Chơi tiếp cùng ${mate.name}` : duo ? 'Tạo hoặc vào phòng' : 'Vào chơi', go, 'main', {
+          this.button(mate ? `Chơi tiếp cùng ${mate.name}` : duo ? 'Vào chơi và mở phòng' : 'Vào chơi', go, 'main', {
             'data-first': '',
           }),
-          mate && this.button('Phòng khác', () => play(() => this.openCoop())),
+          mate && this.button('Mở phòng mới', () => play(host)),
         ),
         el(
           'div',
@@ -43609,24 +43718,32 @@ Object.assign(UI, {
         ),
       ],
       free
-        ? this.button('Tạo cuộc phiêu lưu mới', make, list.length ? '' : 'main')
-        : el('p', { class: 'note' }, `Đã đủ ${ADVENTURE.max} cuộc phiêu lưu. Muốn tạo cuộc mới thì xóa bớt một cuộc.`),
+        ? this.button(`Tạo ${what} mới`, make, list.length ? '' : 'main')
+        : el('p', { class: 'note' }, `Đã đủ ${most} ${what}. Muốn tạo mới thì xóa bớt.`),
+      duo && this.button(JOIN_WORD, () => Game.whenReady(() => this.openCoop())),
     );
     this.returnTo = back;
   },
   /** Đặt tên cho cuộc mới (slot 0) hoặc đổi tên một cuộc đang có. */
   openTripName(slot, back, done) {
-    const old = slot ? Trips.title({ slot, save: Account.saved(Account.now, slot) }) : Trips.fresh(),
-      fields = this.form('account', slot ? 'Đổi tên cuộc phiêu lưu' : 'Cuộc phiêu lưu mới', back, {
-        rows: [['name', 'Tên cuộc phiêu lưu', { value: old, maxlength: ADVENTURE.name, autocapitalize: 'sentences' }]],
-        yes: slot ? 'Đổi tên' : 'Tạo và vào chơi',
-        send: (v) => {
-          const name = Trips.clean(v.name),
-            bad = Trips.bad(name, slot);
-          if (!bad) done(name);
-          return bad;
+    const old = slot ? Trips.title({ slot, save: Account.saved(Account.now, slot) }) : Trips.fresh(this.tripMode),
+      fields = this.form(
+        'account',
+        slot ? 'Đổi tên cuộc phiêu lưu' : this.tripMode === 'duo' ? 'Thế giới chơi đôi mới' : 'Cuộc phiêu lưu mới',
+        back,
+        {
+          rows: [
+            ['name', 'Tên cuộc phiêu lưu', { value: old, maxlength: ADVENTURE.name, autocapitalize: 'sentences' }],
+          ],
+          yes: slot ? 'Đổi tên' : 'Tạo và vào chơi',
+          send: (v) => {
+            const name = Trips.clean(v.name),
+              bad = Trips.bad(name, slot);
+            if (!bad) done(name);
+            return bad;
+          },
         },
-      });
+      );
     fields.name.focus({ preventScroll: true });
     fields.name.select();
   },
@@ -43967,7 +44084,7 @@ Object.assign(UI, {
           'span',
           {},
           el('small', {}, 'Tên tài khoản cố định, không đổi được'),
-          el('small', {}, `${Trips.all().length}/${ADVENTURE.max} cuộc phiêu lưu`),
+          el('small', {}, `${Trips.all().length}/${Trips.most} cuộc phiêu lưu`),
           el('small', {}, `Tạo ngày ${new Date(me.made).toLocaleDateString('vi-VN')}`),
         ),
       ),
@@ -45760,7 +45877,7 @@ const Game = {
   newGame(slot, title, then, sex = 'm') {
     this.swap(() => {
       Trips.pick(slot);
-      S = Account.blank(title);
+      S = Account.blank(title, tripKind(slot) === 'duo' ? Account.newId() : '');
       S.hero.sex = sex;
       UI.close();
       this.scene = new City();
@@ -45771,15 +45888,20 @@ const Game = {
       then?.();
     });
   },
+  /** Tính phần thể lực, sản lượng, hàng bán trong lúc tắt game. */
+  wakeUp() {
+    const away = Math.max(0, (Date.now() - S.time) / 1000);
+    Hero.recover(away);
+    const info = Economy.offline(),
+      goods = info && Object.keys(info.waiting).length > 0;
+    Market.tick();
+    S.time = Date.now();
+    return { away, info, goods };
+  },
   resume(then) {
     this.swap(() => {
-      const away = Math.max(0, (Date.now() - S.time) / 1000),
-        { spot } = S;
-      Hero.recover(away);
-      const info = Economy.offline(),
-        goods = info && Object.keys(info.waiting).length > 0;
-      Market.tick();
-      S.time = Date.now();
+      const { spot } = S,
+        { away, info, goods } = this.wakeUp();
       UI.close();
       const there = spot && Number.isFinite(spot.x + spot.y + spot.hp) && unlocked(chapterAt(spot.x, spot.y).id);
       this.scene = there ? new World(HUB.id, spot) : new City();

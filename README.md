@@ -7,7 +7,7 @@ Game pixel nhìn từ trên xuống, chơi ngay trên trình duyệt: phiêu lư
 - Game tự lưu vài giây một lần, hoặc nhấn U. Thoát giữa chuyến phiêu lưu thì lần sau vào lại đúng chỗ đang đứng.
 - Tạo tài khoản trong game thì tiến trình được giữ trên máy chủ, đăng nhập ở máy nào cũng chơi tiếp được.
 - Dọn cây, đá trong thị trấn bằng vàng để có thêm chỗ xây, và vào trong tòa thị chính để bày nội thất, đổi giấy dán tường, sàn nhà.
-- Mỗi người có tối đa ba cuộc phiêu lưu riêng, dùng chung cho Chơi đơn và Chơi đôi.
+- Mỗi người có tối đa ba cuộc chơi đơn và ba thế giới chơi đôi. Mỗi cái là một bộ nhớ riêng, bắt đầu từ cấp 1.
 - Chơi hai người: lần sau cả hai bấm Chơi đôi, chọn cuộc phiêu lưu rồi bấm "Chơi tiếp cùng" để về lại phòng cũ.
 
 Toàn bộ game nằm trong `index.html` (Canvas và JavaScript thuần, hình vẽ bằng code: 32 pixel mỗi ô, viền 1 pixel, nắng từ góc trên trái). Thư mục `quan-ly` là trang dành cho người quản lý, cần tài khoản có quyền. Phông chữ Handjet, giấy phép SIL OFL 1.1. Phiến đá lát đường, tượng, cột đá, rương và thùng trích từ gói [Pixel Art Top Down - Basic](https://cainos.itch.io/pixel-art-top-down-basic) của Cainos: được dùng trong game, không được tách ra phát hành lại.
