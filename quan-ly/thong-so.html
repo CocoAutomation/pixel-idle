@@ -811,8 +811,12 @@ const GROUPS = [
         cols: [['wait', 'Giãn cách (giây)', 'num', { min: 0.3 }], ['far', 'Tầm (ô)', 'num', { min: 1, max: 20 }], ['n', 'Số mục tiêu', 'num', { int: true, min: 1 }], ['time', 'Kéo dài (giây)', 'num', { min: 0 }]],
       },
       {
-        kind: 'grid', at: 'MOUNTS', title: 'Thú cưỡi', note: 'Chỉ những con đủ lớn mới có ở đây; các con còn lại chỉ chạy theo. Phím 9 để lên và xuống.',
-        cols: [['speed', 'Chạy nhanh thêm %', 'pct'], ['lv', 'Cấp người chơi cần có', 'num', { int: true, min: 1 }], ['seat', 'Độ cao chỗ ngồi', 'num', { int: true, min: 8, max: 26 }], ['swim', 'Qua nước không chậm', 'bool']],
+        kind: 'grid', at: 'MOUNTS', title: 'Thú cưỡi', note: 'Con nào cũng cưỡi được: nhấn 9 thì chú nhỏ hóa thành bản lớn cho người chơi lên lưng, nhấn lần nữa thì thu nhỏ lại.',
+        cols: [['speed', 'Chạy nhanh thêm %', 'pct'], ['lv', 'Cấp người chơi cần có', 'num', { int: true, min: 1 }], ['swim', 'Qua nước không chậm', 'bool']],
+      },
+      {
+        kind: 'grid', at: 'RIDES', title: 'Dáng của bản lớn khi cưỡi', note: 'Tính bằng pixel. Chỗ ngồi là độ cao của người cưỡi; số quá lệch thì người sẽ lơ lửng hoặc chìm vào lưng thú. Độ cao bay để trống là thú chạy trên mặt đất.',
+        cols: [['seat', 'Độ cao chỗ ngồi', 'num', { int: true, min: 10, max: 60 }], ['hover', 'Độ cao bay', 'num', { int: true, min: 0, max: 30 }], ['shade', 'Nửa bề rộng cái bóng', 'num', { int: true, min: 6, max: 40 }]],
       },
       {
         kind: 'grid', at: 'PET_GIFT', title: 'Thú tặng khi hạ Boss lần đầu', noIcon: true, rowName: (i) => 'Chương ' + (+i + 1),
@@ -2507,7 +2511,7 @@ function go(view, keep = false) {
 /** Nhóm chứa một địa chỉ, để đếm số thay đổi ở cột trái. */
 const HOME = [
   [/^(CHAMPS|HERO_(BUFF|RULE|GIFT|SKILL|STAR)|FX_FILMS)\b/, 'champ'],
-  [/^(HERO|FIGHT|ARMOR_WEAR|WEAPON_STYLE|MAX_LEVEL|XP_CURVE|newSave|~(Hero|Player|xpNeed|collectItem))/, 'hero'], [/^(ITEMS|BAG_SIZE|STACK)/, 'items'], [/^(PETS|PET_|MOUNTS|~Pet)/, 'pets'], [/^(RECIPES|WORK_XP|SMELTING|KILN|STATIONS|PLUS_|REPAIR_|~plusCost)/, 'craft'],
+  [/^(HERO|FIGHT|ARMOR_WEAR|WEAPON_STYLE|MAX_LEVEL|XP_CURVE|newSave|~(Hero|Player|xpNeed|collectItem))/, 'hero'], [/^(ITEMS|BAG_SIZE|STACK)/, 'items'], [/^(PETS|PET_|MOUNTS|RIDES|RIDE_|~Pet)/, 'pets'], [/^(RECIPES|WORK_XP|SMELTING|KILN|STATIONS|PLUS_|REPAIR_|~plusCost)/, 'craft'],
   [/^(LAND|ARENA|PYLON|ROAD|PLENTY|TERRACES|RIVERS|SCENIC|CAMPFIRE|SLAB|RUINS|STONE_LOOK)\b/, 'land'], [/^(TITLE|KEEP|CLOUD|ADVENTURE|MUSIC)\b/, 'title'], [/^(FOES|SIGHT|ALERT|ELITE|GOLEM|FUEL_|ESTONE_|FOE_|BOSS_|GEM_DROPS|~(growth|Golem|Foe))/, 'foes'], [/^(NODE_TYPES|NODE_HP|TOOL_POWER|~NODE_)/, 'nodes'], [/^(BUILDINGS|SHIFT|TOP_LEVEL|DECOR|CLEARING|MANY|~(costOf|BUILDINGS))/, 'town'],
   [/^(HOME|FURNITURE|WALLPAPERS|FLOORS|DYES|newHome)\b/, 'home'], [/^(CROPS|PLOT|SEED_BACK|HURRY|~plot)/, 'farm'], [/^(SKILL|CRIT|RAGE_|~(Skill|SKILLS|CRIT))/, 'skills'], [/^(WAIT_FOR|STALLS|~(Market|WANT_TIME))/, 'market'],
   [/^(SUMMON|SHOP|TICKET_)/, 'shop'], [/^(CHAPTERS|HUB|QUESTS|QUEST_GIFT|TASK_GIFT|CLEAR_GIFT|BEACON|TROVE|FEAT_GIFT|FEAT_STEPS|~(expr:CHAPTERS|checkQuests|clearGift|World|QUESTS))/, 'story'], [/^(DAY_LENGTH|GROW_TIME|CROWD|RESCUE|JOIN)/, 'world'], [/^(ACCOUNT|RENAME|ASK|MENU)\b/, 'account'], [/^(VFX|FX_TONES|FALLS|FALL_HUE|WARP|PORTAL_TONES)\b/, 'vfx'], [/^(BOOK_|WEAPON_WAYS)/, 'book'],
