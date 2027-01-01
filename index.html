@@ -965,8 +965,13 @@ body:not(.touch) :is(#slot-eat, #slot-attack) {
 body:is([data-mode='placing'], [data-mode='clearing']) #place {
   display: flex;
 }
-body[data-mode='clearing'] #place-ok {
+body[data-mode='clearing'] #place-ok,
+body.laying #place-ok,
+body:not(.laying) :is(#place-size, #place-wipe) {
   display: none;
+}
+#place-wipe[aria-pressed='true'] {
+  filter: brightness(1.25) saturate(1.3);
 }
 #toasts {
   position: fixed;
@@ -1555,6 +1560,9 @@ body.paneled #levelup {
   background: #83cf5b;
   padding: 6px 2px;
   overflow: hidden;
+}
+.pic.mid {
+  place-items: center;
 }
 .info {
   padding: 8px 12px;
@@ -5439,7 +5447,7 @@ div.heroes {
   <div id="mid">
     <div id="hint" hidden></div>
     <button id="prompt" hidden><kbd>E</kbd><span></span></button>
-    <div id="place"><button class="btn red" id="place-no">Hủy</button><button class="btn" id="place-flip" hidden>Lật <kbd>F</kbd></button><button class="btn main" id="place-ok">Đặt ở đây</button></div>
+    <div id="place"><button class="btn red" id="place-no">Hủy</button><button class="btn" id="place-flip" hidden>Lật <kbd>F</kbd></button><button class="btn" id="place-size">Rộng 1 ô <kbd>L</kbd></button><button class="btn" id="place-wipe" aria-pressed="false">Gỡ <kbd>F</kbd></button><button class="btn main" id="place-ok">Đặt ở đây</button></div>
   </div>
   <div id="tray" class="box" hidden></div>
   <div id="exp"><div id="exp-fill"></div><span id="exp-text"></span></div>
@@ -6558,10 +6566,9 @@ const SUMMON = {
 
 /**
  * Đồ trang trí thị trấn. cost trả bằng vàng hoặc gem; w, h tính bằng ô.
- * flat: nằm sát đất, đi qua được. light: [cao, bán kính] của ánh đèn ban đêm.
+ * light: [cao, bán kính] của ánh đèn ban đêm.
  */
 const DECOR = {
-  tile: { name: 'Gạch lát', w: 1, h: 1, cost: { gold: 4 }, flat: true, text: 'Lát lối đi và sân theo ý bạn.' },
   fence: { name: 'Hàng rào', w: 1, h: 1, cost: { gold: 8 }, text: 'Các đoạn cạnh nhau tự nối liền.' },
   flowers: { name: 'Bồn hoa', w: 1, h: 1, cost: { gold: 30 }, text: 'Hoa nở quanh năm.' },
   bench: { name: 'Ghế gỗ', w: 2, h: 1, cost: { gold: 45 }, text: 'Chỗ nghỉ chân ven đường.' },
@@ -6616,6 +6623,21 @@ const DECOR = {
     text: 'Rồng đá cuộn quanh viên ngọc sáng.',
   },
 };
+
+/** Lối đi để tự lát trong thị trấn. cost là giá mỗi ô; thị trấn không tự có đường, người chơi mua và lát theo ý mình. */
+const WAYS = {
+  dirt: { name: 'Đường đất', cost: { gold: 2 }, text: 'Lối mòn mộc mạc, mép cỏ mềm.' },
+  steps: { name: 'Đá bước chân', cost: { gold: 3 }, text: 'Từng phiến đá đặt trên nền cỏ.' },
+  gravel: { name: 'Sỏi cuội', cost: { gold: 3 }, text: 'Sỏi nhiều màu, hợp lối vào vườn.' },
+  tile: { name: 'Gạch lát', cost: { gold: 4 }, text: 'Gạch vuông có viền đá, hợp làm sân.' },
+  plank: { name: 'Ván gỗ', cost: { gold: 5 }, text: 'Sàn gỗ đóng đinh, ấm áp.' },
+  brick: { name: 'Gạch đỏ', cost: { gold: 5 }, text: 'Gạch nung xếp so le.' },
+  slab: { name: 'Phiến đá', cost: { gold: 6 }, text: 'Đá cổ có cỏ len giữa các khe.' },
+  marble: { name: 'Cẩm thạch', cost: { gold: 25 }, text: 'Đá trắng viền vàng cho quảng trường.' },
+};
+/** Cọ lát lối đi rộng nhất (ô); mua ngoài thị trấn thì mỗi lần mua cả gói. */
+const WAY_BRUSH = 3,
+  WAY_PACK = 10;
 
 /**
  * Cửa hàng. Gói nạp gem chưa nối cổng thanh toán: khi SHOP.live là false, bấm mua sẽ cộng gem ngay và không trừ tiền.
@@ -6678,7 +6700,7 @@ const ACCOUNT = { max: 8, user: [3, 16], pass: [8, 40], rounds: 150000, tries: 5
 /** Đổi tên nhân vật: free lần đầu không mất tiền, sau đó mỗi lần tốn cost vàng. */
 const RENAME = { free: 1, cost: 200, max: 16 };
 /** Tựa game hiện ở menu chính và trên thẻ trình duyệt. */
-const TITLE = { top: 'SEALBOUND', low: 'PIXEL IDLE', tag: 'Phiêu lưu và xây thành phố', version: '0.8.6' };
+const TITLE = { top: 'SEALBOUND', low: 'PIXEL IDLE', tag: 'Phiêu lưu và xây thành phố', version: '0.8.7' };
 /** Lưu tiến trình. every: tự lưu sau bấy nhiêu giây; safe: vào lại giữa chuyến phiêu lưu thì mấy giây đầu không trúng đòn; duo: nhớ phòng chơi chung gần nhất trong bấy nhiêu ngày; hope: khách chờ chủ phòng mở lại tối đa bấy nhiêu phút. */
 const KEEP = { every: 8, safe: 3, duo: 30, hope: 10 };
 /** Máy chủ tài khoản. url, key: địa chỉ và khóa công khai, để trống thì tài khoản chỉ nằm trên từng máy; every: số giây giữa hai lần gửi tiến trình lên; wait: chờ máy chủ trả lời tối đa bấy nhiêu giây. */
@@ -8038,6 +8060,10 @@ const Sound = {
       reap: () => {
         hiss(4200, 0.07, 0.2);
         tone('square', 660, 1320, 0.09, 0.08);
+      },
+      lay: () => {
+        tone('triangle', 260, 130, 0.07, 0.32);
+        hiss(900, 0.05, 0.16);
       },
       pick: () => tone('square', 760, 1180, 0.07, 0.09),
       coin: () => {
@@ -16415,22 +16441,6 @@ function mansion(p, B, { w, story, lanterns, tower = 0, gold }) {
 
 /** Vẽ một món đồ trang trí; canvas rộng bằng nền móng cộng 8 pixel lề, chân ở y = h - 2. */
 const DECOR_ART = {
-  tile: [
-    16,
-    (p) => {
-      p.rect(0, 0, 16, 16, '#d9d3c4')
-        .rect(0, 0, 16, 1, '#f0ebdc')
-        .rect(0, 0, 1, 16, '#f0ebdc')
-        .rect(0, 15, 16, 1, '#a89f90')
-        .rect(15, 0, 1, 16, '#a89f90')
-        .rect(7, 0, 1, 8, '#b9b0a0')
-        .rect(0, 7, 16, 1, '#b9b0a0')
-        .rect(11, 8, 1, 8, '#b9b0a0')
-        .rect(3, 3, 2, 1, '#c4bcab')
-        .rect(12, 4, 2, 1, '#c4bcab')
-        .rect(5, 11, 2, 1, '#c4bcab');
-    },
-  ],
   flowers: [
     22,
     (p, B) => {
@@ -16890,12 +16900,287 @@ function buildTownArt() {
   for (const [id, [h, paint, wide]] of Object.entries(DECOR_ART))
     SPR.decor[id] = (id === 'koi' || id === 'fountain' ? [0, 1, 2, 3] : [0]).map((f) => {
       const d = DECOR[id],
-        p = new Pix(d.flat ? d.w * TILE : wide || d.w * TILE + 8, h);
+        p = new Pix(wide || d.w * TILE + 8, h);
       paint(p, h - 2, f);
-      return d.flat ? p.canvas : p.outline().canvas;
+      return p.outline().canvas;
     });
   SPR.decor.fence = Array.from({ length: 16 }, (_, m) => fenceSprite(m));
   for (const id in DECOR) if (SPR.decor[id]) SPR.icon['deco:' + id] = SPR.decor[id][0];
+}
+
+/* ===== Lối đi người chơi tự lát: mỗi ô 32 x 32 điểm ảnh, tự nối mép với ô bên cạnh ===== */
+/** Hình phiến: ô bên cạnh có lối đi thì nối liền, không thì bo mép. Bit 1 2 4 8: trên, phải, dưới, trái; 16 32 64 128: bốn góc từ trên trái theo chiều kim đồng hồ. */
+const WAY_SIDES = [
+  [0, -1, 1],
+  [1, 0, 2],
+  [0, 1, 4],
+  [-1, 0, 8],
+  [-1, -1, 16],
+  [1, -1, 32],
+  [1, 1, 64],
+  [-1, 1, 128],
+];
+/** edge: curb viền đá thẳng, soft mép đất mềm, none không viền. tones: viền tối, viền sẫm, viền sáng. */
+const WAY_EDGE = {
+  dirt: { edge: 'soft', tones: ['#8f6a42', '#a98255', '#dcbd8a'] },
+  gravel: { edge: 'soft', tones: ['#6f6a68', '#8b8683', '#c9c5bd'] },
+  steps: { edge: 'none', tones: [] },
+  plank: { edge: 'curb', tones: ['#4e3026', '#7d5136', '#c98f5c'] },
+  tile: { edge: 'curb', tones: ['#6f6a66', '#a39b8d', '#ece6d6'] },
+  brick: { edge: 'curb', tones: ['#5c2f2c', '#8d4a3c', '#d98a64'] },
+  slab: { edge: 'soft', tones: ['#6b7a45', '#8a9a55', '#a9b766'] },
+  marble: { edge: 'curb', tones: ['#7a5522', '#c98f2c', '#ffe08a'] },
+};
+const wayWave = (v, k) => Math.sin((v * Math.PI) / 32 + k) * 0.9 + Math.sin((v * Math.PI * 5) / 64 + k * 2.3) * 0.8,
+  wayFog = (x, y, m) => noise((x * m) & 255, (y * m) & 255);
+/** Màu mặt lối đi tại điểm (X, Y); hoa văn lặp lại sau bốn ô nên không thấy vết nối. */
+const WAY_FACE = {
+  dirt(X, Y) {
+    const n = wayFog(X, Y, 4) * 0.7 + wayFog(X + 50, Y, 10) * 0.3,
+      r = slabRoll(X >> 1, Y >> 1, 5);
+    if (r < 0.012) return '#e9d3a4';
+    if (r > 0.985) return '#96703f';
+    return n > 0.6 ? '#d6b47e' : n > 0.4 ? '#c9a46c' : '#bc955e';
+  },
+  gravel(X, Y) {
+    const s = 128 / 22,
+      cx = Math.floor(X / s),
+      cy = Math.floor(Y / s);
+    let a = 99,
+      b = 99,
+      who = null;
+    for (let j = -1; j < 2; j++)
+      for (let i = -1; i < 2; i++) {
+        const gx = (cx + i + 22) % 22,
+          gy = (cy + j + 22) % 22,
+          px = (cx + i + 0.2 + slabRoll(gx, gy, 6) * 0.6) * s,
+          py = (cy + j + 0.2 + slabRoll(gx, gy, 7) * 0.6) * s,
+          d = Math.hypot(X + 0.5 - px, Y + 0.5 - py);
+        if (d < a) {
+          b = a;
+          a = d;
+          who = [gx, gy, X + 0.5 - px + Y + 0.5 - py];
+        } else if (d < b) b = d;
+      }
+    if (b - a < 0.9) return '#77716d';
+    const set = [
+      ['#dcd7cb', '#bdb7ab', '#9d978d'],
+      ['#c8cdd3', '#a5abb4', '#858b96'],
+      ['#d8c6ab', '#b7a488', '#96856c'],
+    ][Math.floor(slabRoll(who[0], who[1], 8) * 3)];
+    return set[who[2] < -1.6 ? 0 : who[2] < 1.8 ? 1 : 2];
+  },
+  tile(X, Y) {
+    const x = X & 15,
+      y = Y & 15,
+      r = slabRoll(X >> 4, Y >> 4, 9);
+    if (x === 15 || y === 15) return '#8f877b';
+    if (x === 0 || y === 0) return '#efe9da';
+    if (x === 14 || y === 14) return '#b3aa9a';
+    const spot = slabRoll(X >> 1, Y >> 1, 10);
+    if (spot < 0.03) return '#b9b0a0';
+    return r > 0.66 ? '#dcd5c5' : r > 0.3 ? '#d2cabb' : '#c6beaf';
+  },
+  brick(X, Y) {
+    const row = Y >> 3,
+      x = (X + (row & 1) * 8) & 127,
+      u = x & 15,
+      y = Y & 7,
+      r = slabRoll(x >> 4, row, 11);
+    if (y === 7 || u === 15) return '#6d4038';
+    const set =
+      r > 0.7
+        ? ['#e09a70', '#c9744f', '#a65a40']
+        : r > 0.25
+          ? ['#d58560', '#b9634a', '#97503d']
+          : ['#c4745a', '#a2523f', '#844336'];
+    return y === 0 || u === 0
+      ? set[0]
+      : y === 6 || u === 14
+        ? set[2]
+        : slabRoll(X >> 1, Y, 12) < 0.05
+          ? set[2]
+          : set[1];
+  },
+  plank(X, Y) {
+    const row = Y >> 3,
+      x = (X + [0, 40, 16, 56][row & 3]) & 127,
+      u = x & 63,
+      y = Y & 7,
+      r = slabRoll(x >> 6, row, 13);
+    if (y === 7 || u === 63) return '#5a3828';
+    const set =
+      r > 0.6
+        ? ['#e2b078', '#c98f5c', '#ab7447']
+        : r > 0.25
+          ? ['#d6a06a', '#ba8050', '#9c683f']
+          : ['#c4915f', '#a87146', '#8b5b38'];
+    if ((u === 2 || u === 60) && (y === 2 || y === 4)) return y === 2 ? '#8d93a0' : '#5a3828';
+    if (y === 0) return set[0];
+    if (y === 6) return set[2];
+    return slabRoll((x >> 3) + 40, Y, 14) < 0.22 ? set[2] : set[1];
+  },
+  marble(X, Y) {
+    const x = X & 31,
+      y = Y & 31,
+      deep = ((X >> 5) + (Y >> 5)) & 1;
+    if (x === 31 || y === 31) return '#b98a35';
+    if (x === 0 || y === 0) return '#f6d98a';
+    const d = Math.abs(x - 15.5) + Math.abs(y - 15.5);
+    if (d < 5) return d < 2 ? '#fff0b8' : '#dcaa48';
+    if (d < 6.2) return '#a87a2e';
+    const v = Math.abs(wayFog(X + Y, Y, 4) - 0.5);
+    if (v < 0.02) return deep ? '#bfb5b0' : '#d8d0c6';
+    return x === 1 || y === 1
+      ? '#ffffff'
+      : x === 30 || y === 30
+        ? deep
+          ? '#c4bcb6'
+          : '#ddd5c8'
+        : deep
+          ? '#dfd8d2'
+          : '#f6f1e7';
+  },
+  /** Phiến đá cũ: bốn phiến mỗi ô, cỏ len giữa các khe. */
+  slab(X, Y) {
+    const gx = X >> 4,
+      gy = Y >> 4,
+      kind = slabRoll(gx, gy, 1),
+      set = window.STONE_ART.slab,
+      list = kind < 0.08 ? set.broken : kind < 0.34 ? set.worn : set.full,
+      part = list[Math.floor(slabRoll(gx, gy, 2) * list.length)][(Y & 15) * 16 + (X & 15)],
+      t = slabHex(THEMES.meadow);
+    if (part === '.') return wayFog(X, Y, 14) > 0.55 ? '#8fae4c' : '#7a9a44';
+    return t[part === 'L' ? 0 : part === 'D' ? 3 : slabRoll(gx, gy, 3) > 0.5 ? 2 : 1];
+  },
+  /** Đá bước chân: hai phiến lớn và hai viên nhỏ mỗi ô, nền cỏ vẫn lộ ra. */
+  steps(X, Y) {
+    const gx = X >> 5,
+      gy = Y >> 5,
+      x = X & 31,
+      y = Y & 31,
+      f = slabRoll(gx, gy, 15) > 0.5,
+      list = [
+        [10.5, 9.5, 9, 7.4],
+        [21, 22.5, 9.4, 7.6],
+        [25, 7.5, 4.6, 4],
+        [6.5, 24.5, 4.4, 3.8],
+      ];
+    for (const [i, [a, b, rx, ry]] of list.entries()) {
+      const cx = (f ? 31 - a : a) + slabRoll(gx, gy, 16 + i) * 2 - 1,
+        cy = b + slabRoll(gx, gy, 20 + i) * 2 - 1,
+        q = (u, v) =>
+          Math.hypot((u - cx) / rx, (v - cy) / ry) + Math.sin(Math.atan2(v - cy, u - cx) * 3 + i + gx) * 0.07,
+        d = q(x, y);
+      if (d < 1) {
+        const near = (u, v) => q(x + u, y + v) >= 1;
+        if (near(1, 0) || near(0, 1) || near(-1, 0) || near(0, -1)) return '#5d6470';
+        if (near(-2, 0) || near(0, -2)) return '#dfe1de';
+        if (near(2, 0) || near(0, 2)) return '#858b93';
+        return wayFog(X, Y, 10) > 0.6 ? '#bfc2c2' : '#aaaeb2';
+      }
+      if (q(x - 1, y - 2) < 1) return 'shade';
+    }
+    return null;
+  },
+};
+const WAY_TILES = new Map();
+/** Hình một ô lối đi; mask: các ô bên cạnh có lối đi, vx và vy: vị trí trong hoa văn bốn ô. */
+function wayTile(id, mask, vx, vy) {
+  for (const [k, a, b] of [
+    [16, 1, 8],
+    [32, 1, 2],
+    [64, 4, 2],
+    [128, 4, 8],
+  ])
+    if (!(mask & a) || !(mask & b)) mask &= ~k; // góc chỉ tính khi hai cạnh kề đều nối
+  const key = `${id}|${mask}|${vx}|${vy}`;
+  let img = WAY_TILES.get(key);
+  if (img) return img;
+  const f = new Fine(32, 32),
+    { edge, tones } = WAY_EDGE[id],
+    face = WAY_FACE[id],
+    curb = edge === 'curb',
+    r0 = curb ? 5 : 11;
+  for (let j = 0; j < 32; j++)
+    for (let i = 0; i < 32; i++) {
+      const X = vx * 32 + i,
+        Y = vy * 32 + j,
+        c = face(X, Y);
+      if (edge === 'none') {
+        if (c) f.put(j * 32 + i, c === 'shade' ? 0x40281a1e : inkOf(c));
+        continue;
+      }
+      // Khoảng cách tới từng mép hở; mép mềm thì gợn sóng
+      const sway = (v, k) => (curb ? 1 : 2.6 + wayWave(v, k)),
+        n = mask & 1 ? 99 : j + 0.5 - sway(X, 0),
+        e = mask & 2 ? 99 : 31.5 - i - sway(Y, 1),
+        s = mask & 4 ? 99 : 31.5 - j - sway(X, 2),
+        w = mask & 8 ? 99 : i + 0.5 - sway(Y, 3);
+      let d = Math.min(n, e, s, w),
+        lit = Math.min(n, w) <= Math.min(s, e);
+      for (const [a, b, up] of [
+        [n, w, true],
+        [n, e, null],
+        [s, e, false],
+        [s, w, null],
+      ])
+        if (a < r0 && b < r0 && a < 90 && b < 90) {
+          const q = r0 - Math.hypot(r0 - a, r0 - b);
+          if (q < d) {
+            d = q;
+            if (up !== null) lit = up;
+            else lit = a === n ? a < b : b < a;
+          }
+        }
+      for (const [k, x, y, up] of [
+        [16, 0, 0, true],
+        [32, 32, 0, true],
+        [64, 32, 32, false],
+        [128, 0, 32, false],
+      ]) {
+        const [, a, b] = { 16: [0, 1, 8], 32: [0, 1, 2], 64: [0, 4, 2], 128: [0, 4, 8] }[k];
+        if (mask & k || !(mask & a) || !(mask & b)) continue;
+        const q = curb
+          ? Math.max(Math.abs(i + 0.5 - x), Math.abs(j + 0.5 - y)) - 1
+          : Math.hypot(i + 0.5 - x, j + 0.5 - y) - 3;
+        if (q < d) {
+          d = q;
+          lit = up;
+        }
+      }
+      if (d <= 0) {
+        if (d > -1.2 && !lit) f.put(j * 32 + i, 0x38281a1e);
+        continue;
+      }
+      let v = c;
+      if (curb) {
+        if (d <= 1) v = tones[0];
+        else if (d <= 4)
+          v = d <= 2 && lit ? mixHex(tones[2], '#ffffff', 0.2) : lit ? tones[2] : d > 3 ? tones[2] : tones[1];
+        else if (d <= 5) v = tones[0];
+      } else if (d <= 1) v = tones[lit ? 1 : 0];
+      else if (d <= 2.2 && id !== 'slab') v = lit ? tones[2] : tones[1];
+      f.put(j * 32 + i, inkOf(v));
+    }
+  img = f.finish(false);
+  WAY_TILES.set(key, img);
+  return img;
+}
+/** Hình mẫu hai nhân hai ô cho thẻ trong cửa hàng. */
+function buildWays() {
+  for (const id of Object.keys(WAYS)) {
+    const [c, g] = makeCanvas(32, 32);
+    [
+      [0, 0, 2 | 4 | 64],
+      [1, 0, 8 | 4 | 128],
+      [0, 1, 1 | 2 | 32],
+      [1, 1, 1 | 8 | 16],
+    ].forEach(([x, y, m]) => g.drawImage(wayTile(id, m, x, y), x * 16, y * 16, 16, 16));
+    SPR.way ||= {};
+    SPR.way[id] = c;
+    SPR.icon['way:' + id] = wayTile(id, 0, 0, 0);
+  }
 }
 
 /* ---------- Vách đá, thác nước và thị trấn nhìn từ ngoài đồng cỏ ---------- */
@@ -26438,7 +26723,8 @@ class Golem {
 
 /* ===== 7A. BALO, TRANG BỊ, CẤP ĐỘ ===== */
 
-const itemName = (id) => COINS[id] || (isDeco(id) ? DECOR[id.slice(5)].name : ITEMS[id].name);
+const itemName = (id) =>
+  COINS[id] || (isWay(id) ? WAYS[id.split(':')[1]].name : isDeco(id) ? DECOR[id.slice(5)].name : ITEMS[id].name);
 const isMaterial = (id) => ITEMS[id]?.kind === 'material';
 const inCity = () => (Game.scene instanceof City && !Game.scene.demo) || Game.scene instanceof House; // trong nhà cũng là ở thị trấn
 
@@ -28238,7 +28524,7 @@ const TOWN_BRIDGES = [
   [43, 29, 2, 3],
   [60, 14.5, 2, 3],
 ];
-/** Đường chính luôn có sẵn, nối quảng trường với bậc thang, cầu và hai bờ suối; mỗi đường là một nét cong đi qua dãy điểm. */
+/** Dải đất giữ thoáng, không mọc cây, để người chơi lát đường nối quảng trường với bậc thang, cầu và hai bờ suối; mỗi dải là một nét cong đi qua dãy điểm. */
 const TOWN_ROADS = [
   [
     [59.5, 63.5],
@@ -28294,8 +28580,6 @@ const TOWN_ROADS = [
     [102, 54],
   ],
 ];
-/** Bề rộng đường trong thị trấn (ô): main đường chính, gate đường ra cổng, door lối vào từng nhà; plaza là bán kính quảng trường, mỗi lần thị trấn thay áo rộng thêm plazaUp. */
-const TOWN_PATH = { main: 1.9, gate: 2.3, door: 1.25, plaza: 3, plazaUp: 0.4 };
 /** Cối xay gió trên thềm phía tây, chỉ để ngắm [x, y] góc trái trên của nền ba nhân hai ô. */
 const WINDMILL = [24, 29];
 /** Cảnh vật tự nhiên: cỏ hoa, cây mọc lẻ, vịt bơi. Các số là mật độ hoặc số lượng. */
@@ -29452,6 +29736,7 @@ const newSave = () => ({
   rebirth: 0, // ruộng {x, y, crop, at, end}; cấp từng kỹ năng; lúc phượng hoàng dùng gần nhất
   home: newHome(), // đồ nội thất, giấy dán tường, sàn bên trong tòa thị chính
   land: noClearing(), // cây, đá, mảnh rừng đã dọn ở thị trấn
+  ways: {}, // lối đi đã lát { y * 1000 + x: loại }
   decor: [],
   decoBag: {}, // đồ trang trí đã đặt {id, x, y} và còn trong kho {id: số lượng}
   stall: Array(STALLS).fill(null), // 8 ô bày bán ở Chợ
@@ -29542,7 +29827,7 @@ function readSave() {
 } // bản 0.5 cắt tên lấy từ tên đăng nhập còn 14 chữ
 function openSave() {
   const s = loadSave();
-  return s && furbish(sheathe(s));
+  return s && sortWays(furbish(sheathe(s)));
 }
 /** Trước bản 0.7 mũ, áo, giày không có độ bền: món cũ coi như còn mới. Món cất trong Nhà kho chuyển sang ngăn đồ có độ bền. */
 function furbish(s) {
@@ -29779,7 +30064,7 @@ function addDepot(old) {
   const at = { w: BUILDINGS.depot.w, h: BUILDINGS.depot.h },
     taken = [
       ...s.plots.map(boxOf),
-      ...(s.decor || []).filter((d) => !DECOR[d.id].flat).map(boxOf),
+      ...(s.decor || []).filter((d) => DECOR[d.id]).map(boxOf),
       ...(s.plants || []).map((p) => ({ x: p.x, y: p.y, w: 1, h: 1 })),
     ];
   let best = { d: Infinity, ...DEPOT_SPOT };
@@ -29965,7 +30250,7 @@ const QUESTS = [
     title: 'Góc phố xinh',
     tasks: () => [
       ['Trồng cây giống ở thị trấn', stat('plant'), 1],
-      ['Đặt đồ trang trí (B)', S.decor.length, 3],
+      ['Đặt đồ trang trí hoặc lát lối đi (B)', S.decor.length + countWays(), 3],
     ],
     gift: { gems: 20 },
   },
@@ -30100,9 +30385,11 @@ const STREET_THEMES = STREETS.map((s) =>
 
 /** Thông số của một món đặt được: công trình, hoặc đồ trang trí khi mã bắt đầu bằng "deco:". */
 const isDeco = (type) => type.startsWith('deco:');
+/** Mã lối đi: "way:loại"; gạch lát của bản trước còn mang mã "deco:tile". */
+const isWay = (id) => /^(way|deco):/.test(id) && Object.hasOwn(WAYS, id.split(':')[1]);
 const defOf = (type) => (type === 'plot' ? PLOT : isDeco(type) ? DECOR[type.slice(5)] : BUILDINGS[type]);
 const boxOf = (o) => {
-  const d = o.type ? BUILDINGS[o.type] : 'crop' in o ? PLOT : DECOR[o.id];
+  const d = o.type ? BUILDINGS[o.type] : 'crop' in o ? PLOT : DECOR[o.id] || { w: 1, h: 1 };
   return { x: o.x, y: o.y, w: d.w, h: d.h };
 };
 const overlap = (a, b, below = 0) =>
@@ -30302,7 +30589,6 @@ class City {
       W = st.w,
       town = list.find((b) => b.type === 'town'),
       look = townStage(town.lv),
-      hub = this.door(town),
       { x: gx, y: gy } = CITY.gate;
     const block = (r, v) => {
       for (let y = 0; y < r.h; y++) for (let x = 0; x < r.w; x++) st.solid[(r.y + y) * W + r.x + x] = v;
@@ -30318,49 +30604,30 @@ class City {
     for (const o of [-2, 2]) st.solid[gy * W + gx + o] = 1;
     for (const b of list) block(boxOf(b), 2);
     block(PILLAR, 2);
-    for (const d of decor) if (!DECOR[d.id].flat) block(boxOf(d), 4);
+    for (const d of decor) block(boxOf(d), 4);
     for (const p of plants) if (!p.grown) st.solid[p.y * W + p.x] = 3;
     this.soil = new Set(plots.flatMap((p) => [0, 1, W, W + 1].map((o) => p.y * W + p.x + o))); // đường phố, đèn và dân làng tránh ruộng
-    // Quảng trường tròn quanh cột triệu hồi, rộng dần theo cấp; đường nối cổng, quảng trường và mọi cửa nhà
-    const r = TOWN_PATH.plaza + look * TOWN_PATH.plazaUp,
-      cx = PILLAR.x + 0.5,
-      cy = PILLAR.y + 0.5;
-    for (let y = Math.floor(cy - r); y <= cy + r; y++)
-      for (let x = Math.floor(cx - r - 1); x <= cx + r + 1; x++)
-        if (
-          dist(x, (y - cy) * 1.15 + cy, cx, cy) <= r &&
-          st.tile[y * W + x] === GROUND &&
-          st.solid[y * W + x] !== 2 &&
-          !this.soil.has(y * W + x)
-        )
-          st.tile[y * W + x] = PATH;
-    st.mark(cx + 0.5, cy + 0.5, r);
-    this.net = new Uint8Array(W * st.h);
-    for (let y = PILLAR.y + 2; y <= gy + 2; y++)
-      for (const o of [-1, 0, 1]) {
-        const i = y * W + gx + o;
-        if (st.solid[i] !== 2 && !this.soil.has(i) && st.tile[i] === GROUND) st.tile[i] = PATH;
-        this.net[i] = 1;
-      }
-    for (let y = PILLAR.y + 2; y <= gy + 3; y += 0.5) st.mark(gx + 0.5, y, TOWN_PATH.gate / 2);
-    this.pave(hub, [PILLAR.x, PILLAR.y - 1]);
-    this.pave([hub[0] + 1, hub[1]], [PILLAR.x + 1, PILLAR.y - 1]);
-    // Đường chính tới bậc thang, cầu, hai bờ suối rộng hai ô; đường vào nhà rẽ ra từ chỗ gần nhất
-    for (const road of TOWN_ROADS) this.lane(road);
-    for (const b of list) if (b !== town) this.pave(this.door(b));
     st.paint(this.repaint ? null : before, oldTrace);
     this.repaint = false;
     this.spots = null;
     this.furnish(look);
-    dressTown(
-      st,
-      (x, y) =>
-        st.tile[y * W + x] !== GROUND ||
-        st.solid[y * W + x] > 0 ||
-        this.soil.has(y * W + x) ||
-        decor.some((d) => overlap({ x, y, w: 1, h: 1 }, boxOf(d))),
-    );
+    this.dress();
+    this.wayArt = null;
     this.settle();
+  }
+  /** Cỏ hoa dại mọc ở chỗ trống, tránh nhà, ruộng, lối đi và đồ trang trí. */
+  dress() {
+    const st = this.stage,
+      W = st.w,
+      taken = new Set();
+    for (const d of this.data.decor || []) {
+      const r = boxOf(d);
+      for (let y = 0; y < r.h; y++) for (let x = 0; x < r.w; x++) taken.add((r.y + y) * W + r.x + x);
+    }
+    dressTown(st, (x, y) => {
+      const n = y * W + x;
+      return st.tile[n] !== GROUND || st.solid[n] > 0 || this.soil.has(n) || taken.has(n) || !!this.wayAt(x, y);
+    });
   }
   /** Đèn đường, chậu hoa, cờ dây tự mọc thêm khi thị trấn thay áo. */
   furnish(look) {
@@ -30432,53 +30699,14 @@ class City {
       n >= 0 && n < st.tile.length && (t === GROUND || t === PATH || t === BRIDGE) && !st.solid[n] && !this.soil.has(n)
     );
   }
-  /** Đường chính đi theo nét cong; có nhà hay ruộng chắn ngang thì tìm lối vòng qua. */
-  lane(points) {
-    const st = this.stage,
-      W = st.w,
-      cells = new Set(),
-      half = TOWN_PATH.main / 2,
-      dots = [];
-    let clear = true;
-    curve(points, (x, y) => {
-      dots.push([x, y]);
-      for (let j = -2; j <= 1; j++)
-        for (let i = -2; i <= 1; i++) {
-          const tx = Math.floor(x) + i,
-            ty = Math.floor(y) + j,
-            n = ty * W + tx,
-            t = st.tile[n];
-          if (dist(tx + 0.5, ty + 0.5, x, y) > half + 0.05 || (t !== GROUND && t !== PATH && t !== BRIDGE)) continue;
-          if (st.solid[n] || this.soil.has(n)) {
-            if (dist(tx, ty, PILLAR.x + 0.5, PILLAR.y + 0.5) > 3) clear = false;
-          } else cells.add(n);
-        }
-    });
-    if (clear) {
-      dots.forEach(([x, y], i) => {
-        if (i % 2 === 0) st.mark(x, y, half);
-      });
-      for (const n of cells) {
-        this.net[n] = 1;
-        if (st.tile[n] === GROUND) st.tile[n] = PATH;
-      }
-      return;
-    }
-    const stops = points.map(([x, y]) => [Math.floor(x), Math.floor(y)]).filter(([x, y]) => this.isWay(y * W + x));
-    for (let i = 1; i < stops.length; i++) this.pave(stops[i - 1], stops[i], true);
-  }
-  /**
-   * Tìm đường ngắn nhất (Dijkstra, ưu tiên đường có sẵn) rồi lát thành đường mòn. Không có điểm tới thì đi tới con đường
-   * đã nối với quảng trường ở gần nhất. wide: đường chính, rộng hai ô.
-   */
-  pave(from, to = null, wide = false) {
+  /** Đường ngắn nhất từ ô này tới ô kia (Dijkstra), ưu tiên đi trên lối đã lát. Trả về dãy ô, rỗng nếu không tới được. */
+  findWay(from, goal) {
     const st = this.stage,
       w = st.w,
       cost = new Float32Array(w * st.h).fill(Infinity),
       prev = new Int32Array(w * st.h).fill(-1),
-      start = from[1] * w + from[0],
-      goal = to ? to[1] * w + to[0] : -1,
-      heap = [];
+      heap = [],
+      done = new Uint8Array(w * st.h);
     const push = (n) => {
       let i = heap.push(n) - 1;
       while (i > 0) {
@@ -30504,25 +30732,17 @@ class City {
       }
       return first;
     };
-    const done = new Uint8Array(w * st.h);
-    let end = -1;
-    cost[start] = 0;
-    push(start);
+    cost[from] = 0;
+    push(from);
     while (heap.length) {
       const cur = pop();
       if (done[cur]) continue;
       done[cur] = 1;
-      if (cur === goal || (!to && this.net[cur] && cur !== start)) {
-        end = cur;
-        break;
-      }
+      if (cur === goal) break;
       for (const step of [1, -1, w, -w]) {
         const n = cur + step;
         if (!this.isWay(n)) continue;
-        const c =
-          cost[cur] +
-          (st.tile[n] === GROUND ? 1.5 + noise((n % w) * 27, Math.floor(n / w) * 27) * 1.8 : 1) +
-          (prev[cur] >= 0 && cur - prev[cur] !== step ? 0.3 : 0);
+        const c = cost[cur] + (this.isRoad(n) ? 1 : 2.4) + (prev[cur] >= 0 && cur - prev[cur] !== step ? 0.3 : 0);
         if (c < cost[n]) {
           cost[n] = c;
           prev[n] = cur;
@@ -30530,32 +30750,9 @@ class City {
         }
       }
     }
-    // Nét vẽ: nối tâm các ô rồi là phẳng cho khúc cua mềm lại
-    let line = [];
-    for (let n = end; n >= 0; n = prev[n]) line.push([(n % w) + 0.5, Math.floor(n / w) + 0.5]);
-    for (let k = 0; k < 3; k++)
-      line = line.map((p, i) =>
-        i && i < line.length - 1
-          ? [(line[i - 1][0] + p[0] * 2 + line[i + 1][0]) / 4, (line[i - 1][1] + p[1] * 2 + line[i + 1][1]) / 4]
-          : p,
-      );
-    line.forEach(([x, y], i) => {
-      const r = (wide ? TOWN_PATH.main : TOWN_PATH.door) / 2,
-        o = wide ? 0.4 : 0;
-      st.mark(x + o, y + o, r);
-      if (i) st.mark((x + line[i - 1][0]) / 2 + o, (y + line[i - 1][1]) / 2 + o, r);
-    });
-    for (let n = end; n >= 0; n = prev[n]) {
-      this.net[n] = 1;
-      st.traced[n] = 1;
-      if (st.tile[n] === GROUND) st.tile[n] = PATH;
-      if (wide)
-        for (const o of [1, w])
-          if (this.isWay(n + o)) {
-            this.net[n + o] = st.traced[n + o] = 1;
-            if (st.tile[n + o] === GROUND) st.tile[n + o] = PATH;
-          }
-    }
+    const way = [];
+    if (done[goal]) for (let n = goal; n >= 0; n = prev[n]) way.unshift(n);
+    return way;
   }
 
   /** Số dân hiện trên phố khớp với số nhà (tối đa 16 người để nhẹ máy). */
@@ -30592,28 +30789,29 @@ class City {
       st.unstick(p);
     });
   }
-  /** Dân đi dạo dọc theo đường mòn: tìm đường BFS tới một ô đường ngẫu nhiên gần đó. */
-  route(p) {
+  /** Dân đi dạo tới một ô gần đó: có lối đi thì đi dọc lối đi, chưa lát lối nào quanh đó thì dạo trên cỏ. */
+  route(p, free = false) {
     const st = this.stage,
       w = st.w,
       start = Math.floor(p.y / TILE) * w + Math.floor(p.x / TILE),
       prev = new Map([[start, -1]]),
       queue = [start],
-      roads = [];
+      spots = [];
     for (let i = 0; i < queue.length && i < 260; i++) {
       const cur = queue[i];
-      if (st.tile[cur] === PATH && i > 6) roads.push(cur);
+      if (i > 6 && (free || this.isRoad(cur))) spots.push(cur);
       for (const s of [1, -1, w, -w]) {
         const n = cur + s;
-        if (!prev.has(n) && this.isWay(n) && (st.tile[n] !== GROUND || i < 30)) {
+        if (!prev.has(n) && this.isWay(n) && (free || i < 30 || this.isRoad(n))) {
           prev.set(n, cur);
           queue.push(n);
         }
       }
     }
-    if (!roads.length) return [];
+    if (!free && spots.length < 4) return this.route(p, true);
+    if (!spots.length) return [];
     const path = [];
-    for (let n = pick(roads); n !== -1; n = prev.get(n))
+    for (let n = pick(spots); n !== -1; n = prev.get(n))
       path.unshift([(n % w) * TILE + 8 + rand(-3, 3), Math.floor(n / w) * TILE + 9 + rand(-3, 3)]);
     return path;
   }
@@ -30625,21 +30823,11 @@ class City {
     const W = st.w,
       from = (CITY.gate.y + 1) * W + CITY.gate.x,
       [dx, dy] = this.door(shop),
-      goal = dy * W + dx,
-      prev = new Map([[from, -1]]),
-      queue = [from];
-    for (let i = 0; i < queue.length && !prev.has(goal); i++)
-      for (const step of [1, -1, W, -W]) {
-        const n = queue[i] + step;
-        if (!prev.has(n) && this.isWay(n)) {
-          prev.set(n, queue[i]);
-          queue.push(n);
-        }
-      }
-    if (!prev.has(goal)) return;
-    const way = [];
-    for (let n = goal; n !== -1; n = prev.get(n))
-      way.unshift([(n % W) * TILE + 8 + rand(-3, 3), Math.floor(n / W) * TILE + 9]);
+      way = this.findWay(from, dy * W + dx).map((n) => [
+        (n % W) * TILE + 8 + rand(-3, 3),
+        Math.floor(n / W) * TILE + 9,
+      ]);
+    if (!way.length) return;
     const [x, y] = way[0];
     st.people.push({
       x,
@@ -30706,6 +30894,7 @@ class City {
       return false;
     return (
       freeSpot(st, [], { x: tx, y: ty, w: 1, h: 1 }, false) &&
+      !this.wayAt(tx, ty) &&
       ![
         [1, 0],
         [-1, 0],
@@ -30764,15 +30953,13 @@ class City {
     )
       return false;
     if (plots.some((p) => p !== ignore && overlap(r, boxOf(p)))) return false;
+    if (plot && [0, 1].some((j) => [0, 1].some((i) => this.wayAt(x + i, y + j)))) return false;
     if (plot)
       return (
         !decor.some((o) => overlap(r, boxOf(o))) && !plants.some((p) => overlap(r, { x: p.x, y: p.y, w: 1, h: 1 }))
       );
-    // Gạch lát nằm dưới các món khác được; hai món cùng kiểu (cùng là gạch, hoặc cùng đứng) thì không chồng lên nhau
-    const flat = !!d.flat;
-    if (decor.some((o) => o !== ignore && !!DECOR[o.id].flat === flat && (deco || !flat) && overlap(r, boxOf(o))))
-      return false;
-    return flat || !plants.some((p) => overlap(r, { x: p.x, y: p.y, w: 1, h: 1 }));
+    if (decor.some((o) => o !== ignore && overlap(r, boxOf(o)))) return false;
+    return !plants.some((p) => overlap(r, { x: p.x, y: p.y, w: 1, h: 1 }));
   }
   startPlacing(type, moving = null) {
     const pl = this.stage.player,
@@ -30825,6 +31012,16 @@ class City {
     if (Input.take('pause') || Input.take('swap')) this.cancelPlacing();
   }
   onPointer(e) {
+    if (this.laying) {
+      const w = this.laying;
+      w.keys = false;
+      w.last = null;
+      w.px = Input.pointer.x;
+      w.py = Input.pointer.y;
+      w.stroke = e.button === 2 || w.wipe ? 'wipe' : 'lay';
+      this.updateLaying(0);
+      return true;
+    }
     if (this.placing) {
       if (e.pointerType !== 'mouse') return true; // cảm ứng: kéo để đặt, xác nhận bằng nút
       this.placing.keys = false;
@@ -30871,10 +31068,7 @@ class City {
     const plot = this.plotAt(wx, wy);
     if (plot && (e.pointerType !== 'mouse' || e.button === 0)) return this.touchPlot(plot);
     UI.closeBubble();
-    const deco = [...S.decor]
-      .reverse()
-      .sort((a, b) => !!DECOR[a.id].flat - !!DECOR[b.id].flat)
-      .find((d) => inside(d, DECOR[d.id].flat ? 0 : 8));
+    const deco = [...S.decor].reverse().find((d) => inside(d, 8));
     if (deco) return open(() => UI.openDecor(deco));
     if (Math.abs(wx - CITY.gate.x * TILE - 8) < 30 && wy > CITY.gate.y * TILE - 34 && wy < CITY.gate.y * TILE + 22)
       return open(() => UI.openMap());
@@ -30926,7 +31120,7 @@ class City {
         return;
       }
       S.decor.push({ id, x: p.x, y: p.y });
-      // Còn trong kho hoặc còn tiền thì đặt tiếp luôn, tiện khi lát gạch và dựng hàng rào
+      // Còn trong kho hoặc còn tiền thì đặt tiếp luôn, tiện khi dựng hàng rào
       if (DECOR[id].w * DECOR[id].h === 1 && (S.decoBag[id] > 0 || Stock.can(DECOR[id].cost))) {
         Sound.sfx('build');
         this.changed(p);
@@ -30949,7 +31143,7 @@ class City {
     this.changed(p);
     Sound.sfx('build');
   }
-  /** Hỏi lại trước khi trừ tiền xây. Đặt liên tiếp ruộng, gạch, hàng rào thì chỉ hỏi ở cái đầu tiên. Trả về true khi đang hỏi. */
+  /** Hỏi lại trước khi trừ tiền xây. Đặt liên tiếp ruộng, hàng rào thì chỉ hỏi ở cái đầu tiên. Trả về true khi đang hỏi. */
   askPlacing(p) {
     if (!ASK.build) return false;
     const go = () => {
@@ -30995,6 +31189,10 @@ class City {
     this.changed();
   }
   cancelPlacing() {
+    if (this.laying) {
+      this.stopWays();
+      return;
+    }
     if (this.clearing) {
       this.stopClearing();
       return;
@@ -31185,6 +31383,10 @@ class City {
         1,
         st.time < 0.05,
       );
+      return;
+    }
+    if (this.laying) {
+      this.updateLaying(dt);
       return;
     }
     if (this.placing) {
@@ -31403,13 +31605,8 @@ class City {
       p = this.placing;
     st.draw(g, alpha, {
       under: (ctx, cx, cy) => {
-        const flat = (d) => {
-          const x = d.x * TILE - cx,
-            y = d.y * TILE - cy;
-          if (x > -16 && y > -16 && x < Screen.vw && y < Screen.vh) ctx.drawImage(SPR.decor[d.id][0], x, y);
-        };
+        this.drawWays(ctx, cx, cy);
         this.drawSoil(ctx, cx, cy);
-        for (const d of this.data.decor || []) if (DECOR[d.id].flat && p?.moving !== d) flat(d);
         if (!p) return;
         const d = defOf(p.type);
         ctx.fillStyle = 'rgba(255,255,255,.16)';
@@ -31458,7 +31655,7 @@ class City {
               y = (b.y + boxOf(b).h) * TILE + 1;
             if (visible(x, y, 40)) list.push([y, () => drawKeeper(ctx, b, x - cx, y - cy, face, time, shadow, x, y)]);
           }
-        for (const d of all) if (!DECOR[d.id].flat && p?.moving !== d) stand(decoPic(d.id, d.x, d.y), boxOf(d), false);
+        for (const d of all) if (p?.moving !== d) stand(decoPic(d.id, d.x, d.y), boxOf(d), false);
         if (p) {
           const d = defOf(p.type),
             r = { x: p.x, y: p.y, w: d.w, h: d.h };
@@ -31592,8 +31789,9 @@ function measureBuildings() {
 
 /** Nhận quà: tiền cộng thẳng, đồ trang trí cất riêng, vật phẩm vào balo; balo đầy thì gửi về Nhà kho, kể cả khi kho đã hết ô, để không mất quà. */
 function gain(id, n) {
-  if (id.startsWith('deco:')) {
-    S.decoBag[id.slice(5)] = (S.decoBag[id.slice(5)] || 0) + n;
+  if (isDeco(id) || isWay(id)) {
+    const k = id.split(':')[1];
+    S.decoBag[k] = (S.decoBag[k] || 0) + n;
     return;
   }
   if (COINS[id]) {
@@ -32952,7 +33150,10 @@ const Cloud = {
 };
 /** Món mà bản game này biết: phòng khi trang quản lý tặng món của bản mới hơn. */
 const isGoods = (id) =>
-  Object.hasOwn(COINS, id) || Object.hasOwn(ITEMS, id) || (id.startsWith('deco:') && Object.hasOwn(DECOR, id.slice(5)));
+  Object.hasOwn(COINS, id) ||
+  Object.hasOwn(ITEMS, id) ||
+  isWay(id) ||
+  (id.startsWith('deco:') && Object.hasOwn(DECOR, id.slice(5)));
 
 /** Lần ghi gần nhất vào trình duyệt, để báo cho người chơi. */
 const Saved = {
@@ -33242,13 +33443,324 @@ Object.assign(City.prototype, {
           d = dist(x, y, ...mid) + (n && !near ? 30 : 0);
         if (best && d >= best.d) continue;
         let road = false;
-        for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) if (this.stage.at(x + i, y + j) === PATH) road = true;
+        for (let j = 0; j < 2; j++)
+          for (let i = 0; i < 2; i++) if (this.stage.at(x + i, y + j) === PATH || this.wayAt(x + i, y + j)) road = true;
         if (this.canPlace('plot', x, y)) {
           const k = d + (road ? 60 : 0);
           if (!best || k < best.d) best = { d: k, x, y };
         }
       }
     return best || { x: px, y: py };
+  },
+});
+
+/* ===== Lát lối đi trong thị trấn: giữ và kéo để lát, gỡ ra thì về kho ===== */
+const wayKey = (x, y) => y * 1000 + x;
+const countWays = (s = S) => Object.keys(s.ways || {}).length;
+/** Gạch lát của bản trước nằm chung với đồ trang trí: chuyển sang bảng lối đi, giữ nguyên chỗ. */
+function sortWays(s) {
+  s.ways = { ...s.ways };
+  for (const k in s.ways) if (!WAYS[s.ways[k]]) delete s.ways[k];
+  if (s.decor?.some((d) => WAYS[d.id])) {
+    for (const d of s.decor) if (WAYS[d.id]) s.ways[wayKey(d.x, d.y)] = d.id;
+    s.decor = s.decor.filter((d) => !WAYS[d.id]);
+  }
+  return s;
+}
+const WAY_CHUNK = 12; // lối đi vẽ sẵn theo mảng 12 x 12 ô cho nhẹ máy
+Object.assign(City.prototype, {
+  wayAt(x, y) {
+    return this.data.ways?.[wayKey(x, y)];
+  },
+  /** Ô này có phải đường không: lối đi đã lát, bậc thang hoặc cầu. */
+  isRoad(n) {
+    const st = this.stage,
+      t = st.tile[n];
+    return t === PATH || t === BRIDGE || !!this.wayAt(n % st.w, Math.floor(n / st.w));
+  },
+  /** Lát được ở mọi bãi đất trống, kể cả quanh cột triệu hồi, trước cổng, đầu cầu và dưới chân đồ trang trí. */
+  canLay(x, y) {
+    const st = this.stage,
+      n = y * st.w + x;
+    return st.inside(x, y) && st.base[n] === GROUND && (st.solid[n] === 0 || st.solid[n] === 4) && !this.soil.has(n);
+  },
+
+  startWays(id) {
+    UI.closeTray();
+    this.laying = {
+      id,
+      wipe: false,
+      size: this.brush || 1,
+      asked: false,
+      fx: this.stage.player.x / TILE,
+      fy: this.stage.player.y / TILE + 1,
+      keys: false,
+      n: 0,
+      last: null,
+      stroke: null,
+      px: Input.pointer.x,
+      py: Input.pointer.y,
+    };
+    Input.clear();
+    UI.setMode('placing');
+    document.body.classList.add('laying');
+    this.wayHint();
+  },
+  stopWays() {
+    if (!this.laying) return;
+    const n = this.laying.n;
+    this.laying = null;
+    document.body.classList.remove('laying');
+    Input.clear();
+    UI.setMode('city');
+    Sound.sfx('click');
+    if (n) {
+      this.dress();
+      checkQuests();
+      saveGame();
+      UI.refresh();
+    }
+  },
+  wipeWays() {
+    const w = this.laying;
+    if (!w) return;
+    w.wipe = !w.wipe;
+    Sound.sfx('click');
+    this.wayHint();
+  },
+  sizeWays() {
+    const w = this.laying;
+    if (!w) return;
+    w.size = this.brush = (w.size % WAY_BRUSH) + 1;
+    Sound.sfx('click');
+    this.wayHint();
+  },
+  wayHint() {
+    const w = this.laying;
+    if (!w) return;
+    const d = WAYS[w.id],
+      [coin, n] = Object.entries(d.cost)[0],
+      own = S.decoBag[w.id] || 0,
+      mouse = !document.body.classList.contains('touch');
+    UI.hint(
+      w.wipe
+        ? `Gỡ lối đi: giữ và kéo qua chỗ muốn gỡ, lối đi gỡ ra cất vào kho`
+        : `${d.name}: giữ và kéo để lát, ${n} ${COINS[coin].toLowerCase()} mỗi ô. ${own ? `Kho còn ${own}, bạn` : 'Bạn'} có ${big(Stock.have(coin))} ${COINS[coin].toLowerCase()}${mouse ? '. Chuột phải để gỡ' : ''}`,
+    );
+    $('#place-wipe').setAttribute('aria-pressed', String(w.wipe));
+    setText($('#place-wipe').firstChild, w.wipe ? 'Lát tiếp ' : 'Gỡ ');
+    setText($('#place-size').firstChild, `Rộng ${w.size} ô `);
+  },
+  /** Các ô dưới cọ; cọ hai ô thì lệch sang phải và xuống dưới. */
+  brushAt(w) {
+    const x = Math.floor(w.fx - (w.size - 1) / 2),
+      y = Math.floor(w.fy - (w.size - 1) / 2);
+    return [x, y];
+  },
+  updateLaying(dt) {
+    const w = this.laying,
+      st = this.stage,
+      move = Input.direction(),
+      ptr = Input.pointer,
+      hold = ptr.down && w.stroke;
+    if (ptr.x !== w.px || ptr.y !== w.py) {
+      w.px = ptr.x;
+      w.py = ptr.y;
+      w.keys = false;
+    }
+    if (move.x || move.y) {
+      w.fx += move.x * dt * 9;
+      w.fy += move.y * dt * 9;
+      w.keys = true;
+    } else if (ptr.mouse ? !w.keys : ptr.down) {
+      w.fx = (ptr.x + st.cam.x) / TILE;
+      w.fy = (ptr.y + st.cam.y) / TILE;
+    }
+    w.fx = clamp(w.fx, 1, st.w - 2);
+    w.fy = clamp(w.fy, 1, st.h - 2);
+    const cx = w.fx * TILE,
+      cy = w.fy * TILE,
+      mx = Screen.vw * 0.3,
+      my = Screen.vh * 0.28;
+    st.follow(
+      clamp(st.cam.x + Screen.vw / 2, cx - mx, cx + mx),
+      clamp(st.cam.y + Screen.vh / 2, cy - my, cy + my),
+      dt * 0.5,
+    );
+    if (Input.take('pause')) {
+      this.stopWays();
+      return;
+    }
+    if (Input.take('eat') || Input.take('swap')) this.wipeWays();
+    if (Input.take('dash')) this.sizeWays();
+    const key = Input.held.use || Input.held.jump || Input.held.attack;
+    if (!hold && !key) {
+      if (w.last) saveGame();
+      w.last = w.stroke = null;
+      return;
+    }
+    if (w.stroke === 'off') return;
+    w.stroke ||= w.wipe ? 'wipe' : 'lay';
+    this.sweep();
+  },
+  /** Đi từ ô trước tới ô này, kéo nhanh cũng không bị đứt quãng. */
+  sweep() {
+    const w = this.laying,
+      [x, y] = this.brushAt(w),
+      from = w.last || [x, y],
+      steps = Math.max(Math.abs(x - from[0]), Math.abs(y - from[1]), 1),
+      fresh = !w.last;
+    if (w.last && from[0] === x && from[1] === y) return;
+    let did = 0,
+      there = 0;
+    for (let i = fresh ? steps : 1; i <= steps && this.laying && w.stroke !== 'off'; i++) {
+      const bx = Math.round(lerp(from[0], x, i / steps)),
+        by = Math.round(lerp(from[1], y, i / steps));
+      for (let j = 0; j < w.size; j++)
+        for (let k = 0; k < w.size; k++) {
+          if (w.stroke === 'off') break;
+          if (this.wayAt(bx + k, by + j) === w.id) there++;
+          if (w.stroke === 'wipe' ? this.wipeWay(bx + k, by + j) : this.layWay(bx + k, by + j)) did++;
+        }
+    }
+    w.last = [x, y];
+    if (did) {
+      w.n += did;
+      Sound.sfx(w.stroke === 'wipe' ? 'pick' : 'lay');
+      UI.refresh();
+      this.wayHint();
+    } else if (fresh && !there && w.stroke === 'lay') {
+      Sound.sfx('deny');
+      UI.toast('Không lát được ở đây', 'red');
+    }
+  },
+  layWay(x, y) {
+    const w = this.laying,
+      d = WAYS[w.id],
+      old = this.wayAt(x, y);
+    if (old === w.id || !this.canLay(x, y)) return false;
+    if (!(S.decoBag[w.id] > 0)) {
+      if (!Stock.can(d.cost)) {
+        w.stroke = 'off';
+        Sound.sfx('deny');
+        UI.toast(`Không đủ ${COINS[Object.keys(d.cost)[0]].toLowerCase()}`, 'red');
+        return false;
+      }
+      if (ASK.build && !w.asked) {
+        w.stroke = 'off';
+        Input.clear();
+        const spot = [w.fx, w.fy];
+        UI.confirm(
+          `Mua ${d.name.toLowerCase()} để lát?`,
+          'Mua',
+          () => {
+            if (this.laying !== w) return;
+            w.asked = true;
+            [w.fx, w.fy] = spot;
+            w.keys = true;
+            w.last = null;
+            w.stroke = 'lay';
+            this.sweep();
+            w.stroke = w.last = null;
+            saveGame();
+          },
+          { cost: d.cost, note: 'Giá cho mỗi ô. Lát tiếp những ô sau thì không hỏi lại.' },
+        );
+        return false;
+      }
+      Stock.take(d.cost);
+    } else S.decoBag[w.id]--;
+    if (old) S.decoBag[old] = (S.decoBag[old] || 0) + 1;
+    S.ways[wayKey(x, y)] = w.id;
+    this.freshWay(x, y);
+    this.stage.scenery = this.stage.scenery.filter(
+      (s) => !s.wild || Math.floor(s.x / TILE) !== x || Math.floor((s.y - 2) / TILE) !== y,
+    );
+    this.stage.burst(x * TILE + 8, y * TILE + 10, ['#e6dcc0', '#ffffff', '#c98d4f'], 3, {
+      speed: 34,
+      up: 40,
+      life: 0.4,
+      size: 2,
+    });
+    return true;
+  },
+  wipeWay(x, y) {
+    const id = this.wayAt(x, y);
+    if (!id) return false;
+    delete S.ways[wayKey(x, y)];
+    S.decoBag[id] = (S.decoBag[id] || 0) + 1;
+    this.freshWay(x, y);
+    this.stage.burst(x * TILE + 8, y * TILE + 10, ['#c98d4f', '#7ecb4c'], 3, { speed: 34, up: 40, life: 0.4, size: 2 });
+    return true;
+  },
+
+  /** Ô (x, y) vừa đổi: vẽ lại mảng chứa nó và các mảng kề bên. */
+  freshWay(x, y) {
+    for (let j = -1; j < 2; j++)
+      for (let i = -1; i < 2; i++)
+        this.wayArt?.delete(wayKey(Math.floor((x + i) / WAY_CHUNK), Math.floor((y + j) / WAY_CHUNK)));
+  },
+  wayChunk(a, b) {
+    const st = this.stage,
+      N = WAY_CHUNK;
+    let c = null,
+      g;
+    for (let j = 0; j < N; j++)
+      for (let i = 0; i < N; i++) {
+        const x = a * N + i,
+          y = b * N + j,
+          id = this.wayAt(x, y);
+        if (!id || !WAYS[id] || !st.inside(x, y)) continue;
+        if (!c) [c, g] = makeCanvas(N * TILE, N * TILE);
+        let mask = 0;
+        for (const [dx, dy, k] of WAY_SIDES)
+          if (st.inside(x + dx, y + dy) && this.isRoad((y + dy) * st.w + x + dx)) mask |= k;
+        g.drawImage(wayTile(id, mask, x & 3, y & 3), i * TILE, j * TILE);
+      }
+    return c;
+  },
+  drawWays(g, cx, cy) {
+    if (!this.data.ways) return;
+    this.wayArt ||= new Map();
+    const S1 = WAY_CHUNK * TILE;
+    for (let b = Math.max(0, Math.floor(cy / S1)); b * S1 < cy + Screen.vh; b++)
+      for (let a = Math.max(0, Math.floor(cx / S1)); a * S1 < cx + Screen.vw; a++) {
+        const k = wayKey(a, b);
+        if (!this.wayArt.has(k)) this.wayArt.set(k, this.wayChunk(a, b));
+        const c = this.wayArt.get(k);
+        if (c) g.drawImage(c, a * S1 - cx, b * S1 - cy);
+      }
+    const w = this.laying;
+    if (!w) return;
+    const [x, y] = this.brushAt(w),
+      wipe = w.wipe || w.stroke === 'wipe';
+    for (let j = 0; j < w.size; j++)
+      for (let i = 0; i < w.size; i++) {
+        const X = (x + i) * TILE - cx,
+          Y = (y + j) * TILE - cy,
+          ok = wipe ? !!this.wayAt(x + i, y + j) : this.canLay(x + i, y + j);
+        if (!wipe && ok) {
+          g.globalAlpha = 0.75;
+          g.drawImage(wayTile(w.id, 255, (x + i) & 3, (y + j) & 3), X, Y);
+          g.globalAlpha = 1;
+        }
+        g.fillStyle = wipe
+          ? ok
+            ? 'rgba(255,150,60,.5)'
+            : 'rgba(255,255,255,.25)'
+          : ok
+            ? 'rgba(160,255,120,.28)'
+            : 'rgba(255,80,80,.5)';
+        g.fillRect(X, Y, TILE, TILE);
+      }
+    g.fillStyle = '#fffbe0';
+    const X = x * TILE - cx,
+      Y = y * TILE - cy,
+      L = w.size * TILE;
+    g.fillRect(X, Y, L, 1);
+    g.fillRect(X, Y + L - 1, L, 1);
+    g.fillRect(X, Y, 1, L);
+    g.fillRect(X + L - 1, Y, 1, L);
   },
 });
 
@@ -40234,6 +40746,8 @@ const UI = {
     act('#place-ok', () => Game.scene.confirmPlacing());
     act('#place-no', () => Game.scene.cancelPlacing());
     act('#place-flip', () => Game.scene.turnPlacing());
+    act('#place-wipe', () => Game.scene.wipeWays());
+    act('#place-size', () => Game.scene.sizeWays());
     $('#levelup').addEventListener('animationend', (e) => e.currentTarget.classList.remove('show'));
     this.miniG = $('#mini').getContext('2d');
     this.paintMenu();
@@ -40286,7 +40800,7 @@ const UI = {
     $('#place-flip').hidden = !home;
     document.body.classList.toggle('inside', home);
     setText($('#btn-build span'), home ? 'Trang trí' : 'Xây');
-    setText($('#place-no'), mode === 'placing' ? 'Hủy' : 'Xong');
+    setText($('#place-no'), mode === 'placing' && !Game.scene?.laying ? 'Hủy' : 'Xong');
     this.refresh();
   },
 
@@ -41213,6 +41727,11 @@ const UI = {
       el(
         'p',
         {},
+        'Lối đi: thị trấn không có sẵn đường. Mở Xây hoặc Cửa hàng, chọn thẻ Lối đi, rồi giữ và kéo trên đất để lát theo ý bạn; kéo lại với nút Gỡ để cất vào kho. Dân làng thích đi trên lối đã lát.',
+      ),
+      el(
+        'p',
+        {},
         'Dọn đất: chạm vào cây, đá, khúc gỗ trong thị trấn để dọn bằng vàng, hoặc mở Xây rồi chọn Dọn đất để khai hoang cả bìa rừng. Dọn xong là có thêm chỗ xây.',
       ),
       el(
@@ -41332,7 +41851,12 @@ const UI = {
       true,
       el('h2', {}, 'Xây dựng'),
       this.tabs(
-        { house: ['Công trình', 'hammer'], deco: ['Trang trí', 'deco:flowers'], clear: ['Dọn đất', 'axe_iron'] },
+        {
+          house: ['Công trình', 'hammer'],
+          way: ['Lối đi', 'way:tile'],
+          deco: ['Trang trí', 'deco:flowers'],
+          clear: ['Dọn đất', 'axe_iron'],
+        },
         this.buildTab,
         (t) => {
           if (t === 'clear') {
@@ -41344,13 +41868,19 @@ const UI = {
           this.openBuild();
         },
       ),
-      el('div', { class: 'cards' }, this.buildTab === 'deco' ? this.decoCards() : cards),
+      el(
+        'div',
+        { class: 'cards' },
+        this.buildTab === 'way' ? this.wayCards() : this.buildTab === 'deco' ? this.decoCards() : cards,
+      ),
       el(
         'p',
         { class: 'note' },
-        this.buildTab === 'deco'
-          ? 'Đặt xong vẫn dời hoặc cất vào kho được: chạm vào món đồ ở thị trấn.'
-          : 'Chạm vào công trình ở thị trấn để nâng cấp hoặc di dời.',
+        this.buildTab === 'way'
+          ? 'Chọn một loại rồi giữ và kéo trên đất để lát. Lát đè lên loại khác thì loại cũ về kho.'
+          : this.buildTab === 'deco'
+            ? 'Đặt xong vẫn dời hoặc cất vào kho được: chạm vào món đồ ở thị trấn.'
+            : 'Chạm vào công trình ở thị trấn để nâng cấp hoặc di dời.',
       ),
     );
   },
@@ -44059,6 +44589,16 @@ Object.assign(UI, {
             'Đá cường hóa nâng chỉ số ô trang bị trong Balo. Hàng mua xong nằm trong balo; ở thị trấn mà balo đầy thì chuyển sang Nhà kho.',
           ),
         ],
+        way: () => [
+          el('div', { class: 'cards' }, this.wayCards()),
+          el(
+            'p',
+            { class: 'note' },
+            inCity()
+              ? 'Chọn một loại rồi giữ và kéo trên đất để lát, chỉ trừ tiền cho ô đã lát.'
+              : `Mua ở đây được gói ${WAY_PACK} ô cất vào kho, về thị trấn rồi lát.`,
+          ),
+        ],
         deco: () => [
           el('div', { class: 'cards' }, this.decoCards()),
           el(
@@ -44089,6 +44629,7 @@ Object.assign(UI, {
           gems: ['Nạp gem', 'gems'],
           gold: ['Vàng', 'gold'],
           goods: ['Nguyên liệu', 'estone'],
+          way: ['Lối đi', 'way:tile'],
           deco: ['Trang trí', 'deco:flowers'],
         },
         tab,
@@ -44157,6 +44698,85 @@ Object.assign(UI, {
         ),
       );
     });
+  },
+  /** Thẻ các loại lối đi, dùng chung cho Cửa hàng và bảng Xây dựng. */
+  wayCards() {
+    const city = Game.scene instanceof City,
+      packed = city ? 1 : WAY_PACK,
+      list = Object.entries(WAYS).map(([id, d]) => {
+        const own = S.decoBag[id] || 0,
+          [coin, each] = Object.entries(d.cost)[0],
+          n = each * packed,
+          can = (city && own > 0) || Stock.can({ [coin]: n });
+        return el(
+          'button',
+          {
+            class: 'card',
+            'data-key': 'w' + id,
+            disabled: !can,
+            onclick: () => {
+              Sound.sfx('click');
+              if (city) {
+                this.close();
+                Game.scene.startWays(id);
+                return;
+              }
+              this.ask(
+                'buy',
+                `Mua ${packed} ô ${d.name.toLowerCase()}?`,
+                'Mua',
+                () => {
+                  if (!Stock.can({ [coin]: n })) return;
+                  Stock.take({ [coin]: n });
+                  S.decoBag[id] = own + packed;
+                  Sound.sfx('coin');
+                  saveGame();
+                  this.toast(`Đã cất ${packed} ô ${d.name.toLowerCase()} vào kho`, 'gold');
+                  this.openShop('way');
+                  this.refresh();
+                },
+                { cost: { [coin]: n } },
+              );
+            },
+          },
+          el('span', { class: 'pic mid' }, spriteImg(SPR.way[id], 1.9)),
+          el(
+            'span',
+            { class: 'info' },
+            el('b', {}, d.name, own > 0 && el('i', {}, `Kho ${own}`)),
+            el('small', {}, d.text),
+            el(
+              'div',
+              { class: 'cost' },
+              el('span', { class: can ? '' : 'short' }, icon(coin, 1.5), city ? `${n} mỗi ô` : `${n} cho ${packed} ô`),
+            ),
+          ),
+        );
+      });
+    if (city && countWays())
+      list.unshift(
+        el(
+          'button',
+          {
+            class: 'card',
+            'data-key': 'wipe',
+            onclick: () => {
+              Sound.sfx('click');
+              this.close();
+              Game.scene.startWays(Object.values(S.ways)[0]);
+              Game.scene.wipeWays();
+            },
+          },
+          el('span', { class: 'pic mid' }, icon('hammer', 2.5)),
+          el(
+            'span',
+            { class: 'info' },
+            el('b', {}, 'Gỡ lối đi', el('i', {}, `${countWays()} ô`)),
+            el('small', {}, 'Kéo qua ô muốn gỡ, lối đi cất lại vào kho để dùng chỗ khác.'),
+          ),
+        ),
+      );
+    return list;
   },
   /** Chạm vào món trang trí đã đặt. */
   openDecor(d) {
@@ -46091,11 +46711,17 @@ const WIKI = {
   build: {
     name: 'Công trình',
     icon: 'hammer',
-    ids: () => [...Object.keys(BUILDINGS), ...Object.keys(DECOR).map((id) => 'deco:' + id)],
+    ids: () => [
+      ...Object.keys(BUILDINGS),
+      ...Object.keys(WAYS).map((id) => 'way:' + id),
+      ...Object.keys(DECOR).map((id) => 'deco:' + id),
+    ],
     look: (id) =>
-      isDeco(id)
-        ? [itemName(id), () => SPR.icon[id]]
-        : [BUILDINGS[id].name, () => UI.trim(id === 'house' ? SPR.houses[0][0] : SPR.building[id][0])],
+      id.startsWith('way:')
+        ? [WAYS[id.slice(4)].name, () => SPR.way[id.slice(4)]]
+        : isDeco(id)
+          ? [itemName(id), () => SPR.icon[id]]
+          : [BUILDINGS[id].name, () => UI.trim(id === 'house' ? SPR.houses[0][0] : SPR.building[id][0])],
   },
   home: {
     name: 'Nội thất',
@@ -46135,7 +46761,7 @@ function denPic(theme) {
 }
 /** Mục chứa một vật phẩm, dùng cho các thẻ dẫn trang. */
 const wikiTabOf = (id) =>
-  isDeco(id)
+  isDeco(id) || id.startsWith('way:')
     ? 'build'
     : CROPS[id]
       ? 'crop'
@@ -46412,6 +47038,26 @@ const WIKI_PAGE = {
     };
   },
   build(id) {
+    if (id.startsWith('way:')) {
+      const d = WAYS[id.slice(4)];
+      return {
+        text: d.text,
+        facts: [
+          ['Loại', 'Lối đi'],
+          ['Kích thước', '1 x 1 ô'],
+        ],
+        links: [
+          [
+            'Giá mỗi ô',
+            Object.entries(d.cost).map(([k, n]) => ({ tab: ITEMS[k] ? wikiTabOf(k) : null, id: k, more: big(n) })),
+          ],
+        ],
+        notes: [
+          'Mở mục Xây, thẻ Lối đi, rồi giữ và kéo trên đất để lát.',
+          'Gỡ ra thì cất vào kho, lát lại chỗ khác không mất tiền.',
+        ],
+      };
+    }
     if (isDeco(id)) {
       const d = DECOR[id.slice(5)];
       return {
@@ -47206,6 +47852,8 @@ const Screen = {
 };
 
 /** Thị trấn mẫu hiện phía sau menu. */
+const DEMO_WAYS =
+  '48.11.13 44.12.14 41.13.7 39.14.5 37.15.4 36.16.3 66.16.2 36.17.2 59.17.10 36.18.2 60.18.2 67.22.2 36.23.4 67.23.2 36.24.5 67.24.6 38.25.3 67.25.6 39.26.5 71.26.2 39.27.2 71.27.2 71.28.4 71.29.4 51.30.5 73.30.2 43.31.2 51.31.1 55.31.1 73.31.3 43.32.2 51.32.1 55.32.7 71.32.5 43.33.10 75.33.3 75.34.4 46.37.2 46.38.2 78.38.2 46.39.2 78.39.2 46.40.3 78.40.2 46.41.3 78.41.2 47.42.2 76.42.4 47.43.2 76.43.3 47.44.4 76.44.2 47.45.4 76.45.2 49.46.2 76.46.2 49.47.2 74.47.4 49.48.1 74.48.3 49.49.1 74.49.2 49.50.2 67.50.9 49.51.2 74.51.2 49.52.2 74.52.1 49.53.2 74.53.1 49.54.2 73.54.4 102.54.2 22.55.1 31.55.4 46.55.5 71.55.4 102.55.2 22.56.1 31.56.4 49.56.2 52.56.1 59.56.2 72.56.2 86.56.5 94.56.10 18.57.5 33.57.12 49.57.5 59.57.2 72.57.1 80.57.11 94.57.9 18.58.5 33.58.1 35.58.5 43.58.2 49.58.6 58.58.4 69.58.4 80.58.7 44.59.3 53.59.2 56.59.14 71.59.11 41.60.6 53.60.17 72.60.9 45.61.14 61.61.4 45.62.3 49.62.10 61.62.4 55.63.9 56.64.8 53.65.9 59.66.3 59.67.3 59.72.3 59.73.3 59.74.3 59.75.3 59.76.3 59.77.3 59.78.3 59.79.3';
 const DEMO_CITY = {
   clock: 40,
   plants: [],
@@ -47240,6 +47888,15 @@ const DEMO_CITY = {
     ['house', 61, 30, 6],
     ['house', 76, 31, 4],
   ].map(([type, x, y, lv], i) => ({ type, x, y, lv, v: i % 4 })),
+  ways: Object.fromEntries(
+    DEMO_WAYS.split(' ').flatMap((r) => {
+      const [x, y, n] = r.split('.').map(Number);
+      return Array.from({ length: n }, (_, i) => [
+        wayKey(x + i, y),
+        dist(x + i, (y - 61.5) * 1.15 + 61.5, 59.5, 61.5) < 4.9 ? 'tile' : 'slab',
+      ]);
+    }),
+  ),
   decor: [
     ['cherry', 55, 58],
     ['cherry', 65, 61],
@@ -47269,6 +47926,7 @@ const Game = {
 
   start() {
     buildSprites();
+    buildWays();
     measureBuildings();
     Screen.init();
     UI.init();

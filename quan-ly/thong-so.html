@@ -980,6 +980,14 @@ const GROUPS = [
         ],
       },
       {
+        kind: 'grid', at: 'WAYS', title: 'Lối đi để tự lát trong thị trấn', note: 'Giá tính cho mỗi ô. Thị trấn không tự có đường, người chơi mua và lát theo ý mình.',
+        cols: [['name', 'Tên', 'text'], ['cost', 'Giá mỗi ô', 'cost'], ['text', 'Mô tả', 'long']],
+      },
+      {
+        kind: 'set', title: 'Cách mua và lát lối đi',
+        items: [P('WAY_BRUSH', 'Cọ lát rộng nhất', { int: true, min: 1, max: 8, unit: 'ô' }), P('WAY_PACK', 'Mua ngoài thị trấn, mỗi lần được', { int: true, min: 1, unit: 'ô' })],
+      },
+      {
         kind: 'grid', at: 'DECOR', title: 'Đồ trang trí',
         cols: [['name', 'Tên', 'text'], ['cost', 'Giá', 'cost'], ['text', 'Mô tả', 'long']],
       },
@@ -1169,13 +1177,6 @@ const GROUPS = [
           P('ROAD.verge', 'Dải đất trống hai bên đường', { min: 0, max: 6, unit: 'ô' }), P('ROAD.sway', 'Độ uốn éo', { min: 0, max: 3, unit: 'ô' }),
           P('ROAD.lamps', 'Khoảng cách hai cột đèn', { min: 5, max: 80, unit: 'ô' }),
           P('HUB.camp.0', 'Lửa trại trước thị trấn, vị trí ngang (giữa ngã tư là 180)', { min: 170, max: 192, int: true, unit: 'ô' }), P('HUB.camp.1', 'Lửa trại trước thị trấn, vị trí dọc (giữa ngã tư là 134)', { min: 128, max: 135, int: true, unit: 'ô' }),
-        ],
-      },
-      {
-        kind: 'set', title: 'Đường đi trong thị trấn',
-        items: [
-          P('TOWN_PATH.main', 'Bề rộng đường chính', { min: 1.2, max: 4, unit: 'ô' }), P('TOWN_PATH.gate', 'Bề rộng đường từ cổng vào', { min: 1.2, max: 5, unit: 'ô' }), P('TOWN_PATH.door', 'Bề rộng lối vào từng nhà', { min: 0.8, max: 3, unit: 'ô' }),
-          P('TOWN_PATH.plaza', 'Bán kính quảng trường lúc đầu', { min: 2, max: 7, unit: 'ô' }), P('TOWN_PATH.plazaUp', 'Rộng thêm mỗi lần thị trấn thay áo', { min: 0, max: 1.5, unit: 'ô' }),
         ],
       },
       {
@@ -2211,7 +2212,7 @@ const PARTS = {
 const line = (name, control, unit = '', note = '') =>
   h('div', { className: 'line' }, h('span', { className: 'lab' }, name, note && h('small', {}, note)), h('span', { className: 'unit' }, control, unit && h('i', {}, unit)));
 const cards = (ids, make) => ids.length > 0 && h('div', { className: 'cards' }, ids.map((id) => h('article', { className: 'card' }, make(id))));
-const iconFor = (at, id) => (at === 'CHAMPS' ? 'champ:' + id : at === 'DECOR' ? 'deco:' + id : at === 'FURNITURE' ? 'home:' + id : at === 'SKILLS' ? 'skill:' + id : at === 'BUILDINGS' ? 'b:' + id : ['FOES', 'BOOK_FOES'].includes(at) ? 'foe:' + id : ['NODE_TYPES', 'BOOK_NODES'].includes(at) ? 'node:' + id : id);
+const iconFor = (at, id) => (at === 'CHAMPS' ? 'champ:' + id : at === 'DECOR' ? 'deco:' + id : at === 'WAYS' ? 'way:' + id : at === 'FURNITURE' ? 'home:' + id : at === 'SKILLS' ? 'skill:' + id : at === 'BUILDINGS' ? 'b:' + id : ['FOES', 'BOOK_FOES'].includes(at) ? 'foe:' + id : ['NODE_TYPES', 'BOOK_NODES'].includes(at) ? 'node:' + id : id);
 
 /** Bảng số liệu theo cấp 1 đến 10. Dãy dùng chung với công trình khác thì phải tách riêng mới sửa được ở đây. */
 function levelTable(rows) {
@@ -2435,7 +2436,7 @@ function go(view, keep = false) {
 const HOME = [
   [/^(CHAMPS|HERO_(BUFF|RULE|GIFT|SKILL)|FX_FILMS)\b/, 'champ'],
   [/^(HERO|FIGHT|ARMOR_WEAR|WEAPON_STYLE|MAX_LEVEL|XP_CURVE|newSave|~(Hero|Player|xpNeed|collectItem))/, 'hero'], [/^(ITEMS|BAG_SIZE|STACK|MOUNTS|PET_GIFT|~Pet)/, 'items'], [/^(RECIPES|WORK_XP|SMELTING|KILN|STATIONS|PLUS_|REPAIR_|~plusCost)/, 'craft'],
-  [/^(ROAD|TOWN_PATH|PLENTY|TERRACES|RIVERS|SCENIC|CAMPFIRE|SLAB|RUINS|STONE_LOOK)\b/, 'land'], [/^(TITLE|KEEP|CLOUD|ADVENTURE|MUSIC)\b/, 'title'], [/^(FOES|SIGHT|ALERT|ELITE|GOLEM|FUEL_|ESTONE_|FOE_|BOSS_|GEM_DROPS|~(growth|Golem|Foe))/, 'foes'], [/^(NODE_TYPES|NODE_HP|TOOL_POWER|~NODE_)/, 'nodes'], [/^(BUILDINGS|SHIFT|TOP_LEVEL|DECOR|CLEARING|MANY|~(costOf|BUILDINGS))/, 'town'],
+  [/^(ROAD|PLENTY|TERRACES|RIVERS|SCENIC|CAMPFIRE|SLAB|RUINS|STONE_LOOK)\b/, 'land'], [/^(TITLE|KEEP|CLOUD|ADVENTURE|MUSIC)\b/, 'title'], [/^(FOES|SIGHT|ALERT|ELITE|GOLEM|FUEL_|ESTONE_|FOE_|BOSS_|GEM_DROPS|~(growth|Golem|Foe))/, 'foes'], [/^(NODE_TYPES|NODE_HP|TOOL_POWER|~NODE_)/, 'nodes'], [/^(BUILDINGS|SHIFT|TOP_LEVEL|DECOR|CLEARING|MANY|~(costOf|BUILDINGS))/, 'town'],
   [/^(HOME|FURNITURE|WALLPAPERS|FLOORS|DYES|newHome)\b/, 'home'], [/^(CROPS|PLOT|SEED_BACK|HURRY|~plot)/, 'farm'], [/^(SKILL|CRIT|RAGE_|~(Skill|SKILLS|CRIT))/, 'skills'], [/^(WAIT_FOR|STALLS|~(Market|WANT_TIME))/, 'market'],
   [/^(SUMMON|SHOP|TICKET_)/, 'shop'], [/^(CHAPTERS|HUB|QUESTS|QUEST_GIFT|TASK_GIFT|CLEAR_GIFT|BEACON|~(expr:CHAPTERS|checkQuests|clearGift|World|QUESTS))/, 'story'], [/^(DAY_LENGTH|GROW_TIME|CROWD|RESCUE|JOIN)/, 'world'], [/^(ACCOUNT|RENAME|ASK|MENU)\b/, 'account'], [/^(VFX|FX_TONES|FALLS|FALL_HUE|WARP|PORTAL_TONES)\b/, 'vfx'], [/^(BOOK_|WEAPON_WAYS)/, 'book'],
 ];
