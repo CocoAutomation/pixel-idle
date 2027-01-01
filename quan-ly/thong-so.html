@@ -567,7 +567,7 @@ const NODE_NAMES = {
 };
 const KINDS = {
   material: 'Nguyên liệu', food: 'Thức ăn', use: 'Đồ dùng', tool: 'Dụng cụ', weapon: 'Vũ khí', helmet: 'Mũ', armor: 'Áo giáp',
-  boots: 'Giày', ring: 'Nhẫn', pet: 'Thú cưng',
+  boots: 'Giày', ring: 'Nhẫn',
 };
 /** Tên tiếng Việt của các khóa trong code, dùng cho danh sách thay đổi. */
 const KEY_NAMES = {
@@ -624,6 +624,15 @@ const HERO_RANK_NAMES = { gray: 'Xám', green: 'Lục', blue: 'Lam', purple: 'T�
 const HERO_WAYS = {
   '': 'Có sẵn', harvest: 'Gặt ruộng (lần)', fog: 'Khám phá bản đồ (mảng)', ore: 'Khai thác quặng (quặng)', catch: 'Câu cá (con)', elite: 'Hạ quái tinh anh (con)', people: 'Dân thị trấn (người)', slimeKing: 'Hạ Vua Slime (lần)',
   scorpionKing: 'Hạ Vua Bọ Cạp (lần)', snowKing: 'Hạ Vua Tuyết (lần)', golem: 'Hạ Golem Đá (lần)', heroes: 'Có nhân vật khác (nhân vật)', buy: 'Mua bằng hồng ngọc (viên)',
+};
+const PET_SKILLS = {
+  bite: 'Cắn, làm choáng (giây)', claw: 'Vồ, đánh gần', spit: 'Bắn đạn', chill: 'Bắn đạn làm chậm', bolt: 'Gọi sét nhiều quái', nova: 'Nổ quanh chủ', howl: 'Gầm, choáng cả nhóm (giây)', hole: 'Hút quái vào một chỗ', heal: 'Hồi máu cho chủ', back: 'Cho chủ đứng dậy khi gục',
+  pull: 'Hút đồ rơi (ô)', xp: 'Thêm kinh nghiệm', gold: 'Quái rơi thêm vàng', crit: 'Thêm chí mạng', dash: 'Lướt hồi nhanh', dig: 'Đập đá mạnh hơn', food: 'Đồ ăn hồi thêm máu', guard: 'Giảm sát thương nhận', thorn: 'Phản sát thương', hide: 'Quái phát hiện muộn', twice: 'Gặt được gấp đôi', bow: 'Cung mạnh hơn',
+};
+const PET_WAYS = {
+  kill: 'Hạ quái (con)', elite: 'Hạ quái tinh anh (con)', boss: 'Hạ Boss bất kỳ (lần)', trip: 'Đi phiêu lưu (chuyến)', fog: 'Khám phá bản đồ (mảng)', wood: 'Lấy gỗ khi phiêu lưu (gỗ)', stone: 'Lấy đá khi phiêu lưu (đá)', ore: 'Khai thác quặng (quặng)', harvest: 'Gặt ruộng (lần)', catch: 'Câu cá (con)',
+  sold: 'Bán ở Chợ (món)', people: 'Dân thị trấn (người)', build: 'Tổng cấp công trình (cấp)', plus: 'Cường hóa trang bị (lần)', chest: 'Mở rương đầu tiên', level: 'Đạt cấp (cấp)', heroes: 'Có nhân vật khác (nhân vật)', pets: 'Có thú cưng khác (con)',
+  slimeKing: 'Hạ Vua Slime (lần)', scorpionKing: 'Hạ Vua Bọ Cạp (lần)', snowKing: 'Hạ Vua Tuyết (lần)', golem: 'Hạ Golem Đá (lần)',
 };
 const SEC = { min: 0, max: 600, unit: 'giây' }, FAR = { min: 0.5, max: 20, unit: 'ô' }, NUM = { int: true, min: 1, max: 20 };
 /** Các ô của một kỹ năng bấm phím; more ghi đè tên cho đúng nghĩa của kỹ năng đó. */
@@ -778,6 +787,40 @@ const GROUPS = [
     ],
   },
   {
+    id: 'pets', name: 'Thú cưng', icon: 'pet_fox',
+    parts: [
+      {
+        kind: 'set', title: 'Ấp nở và nâng sao', note: 'Mảnh thú cưng lấy ở Cột triệu hồi, cửa Thú cưng. Cơ hội và số mảnh mỗi lượt chỉnh ở nhóm Cửa hàng, triệu hồi.',
+        items: [
+          P('PET_STAR.hatch', 'Số mảnh để ấp nở con chưa có', { int: true, min: 1, unit: 'mảnh' }), P('PET_STAR.need', 'Số mảnh cho mỗi sao', { int: true, min: 1, unit: 'mảnh' }),
+          P('PET_STAR.max', 'Số sao tối đa', { int: true, min: 1, max: 5, note: 'Giảm xuống thì con đã lên sao cao hơn chỉ tính tới mức này' }),
+          P('PET_STAR.buff', 'Mỗi sao tăng thuộc tính thêm', { ...PCT, min: 0, max: 10, note: 'Tính trên máu, sát thương, giáp, tốc chạy ở bảng dưới' }), P('PET_STAR.skill', 'Mỗi sao tăng sức mạnh kỹ năng thêm', { ...PCT, min: 0, max: 10 }),
+        ],
+      },
+      {
+        kind: 'grid', at: 'PETS', title: 'Các loài thú cưng', rowName: (id) => M.val(`PETS.${id}.name`),
+        note: 'Bốn thuộc tính là phần cộng thêm cho chủ khi dắt theo, lúc chưa có sao. Sức mạnh kỹ năng: với kỹ năng làm choáng là số giây, với kỹ năng hút đồ là số ô, còn lại 1 là 100%. Câu tả kỹ năng trong game tự đổi theo số. Người đã có con nào thì giữ nguyên khi bạn đổi điều kiện. Bậc hiếm quyết định khung thẻ và cơ hội triệu hồi.',
+        cols: [
+          ['name', 'Tên', 'text'], ['rank', 'Bậc hiếm', 'pick', { options: () => Object.entries(HERO_RANK_NAMES) }], ['hp', 'Máu thêm %', 'pct', { min: 0 }], ['might', 'Sát thương thêm %', 'pct', { min: 0 }], ['armor', 'Giáp thêm %', 'pct', { min: 0 }], ['speed', 'Tốc chạy thêm %', 'pct', { min: 0 }],
+          ['skill', 'Tên kỹ năng', 'text'], ['kind', 'Loại kỹ năng', 'pick', { options: () => Object.entries(PET_SKILLS) }], ['v', 'Sức mạnh kỹ năng', 'num', { min: 0 }],
+          ['by', 'Cách nhận nuôi', 'pick', { options: () => Object.entries(PET_WAYS) }], ['n', 'Số lượng', 'num', { int: true, min: 0 }], ['lv', 'Cấp cần có', 'num', { int: true, min: 1 }], ['about', 'Lời giới thiệu', 'long'],
+        ],
+      },
+      {
+        kind: 'grid', at: 'PET_KIND', title: 'Nhịp của kỹ năng tự ra đòn', noIcon: true, rowName: (k) => PET_SKILLS[k] || k, note: 'Áp dụng cho mọi con dùng chung loại kỹ năng.',
+        cols: [['wait', 'Giãn cách (giây)', 'num', { min: 0.3 }], ['far', 'Tầm (ô)', 'num', { min: 1, max: 20 }], ['n', 'Số mục tiêu', 'num', { int: true, min: 1 }], ['time', 'Kéo dài (giây)', 'num', { min: 0 }]],
+      },
+      {
+        kind: 'grid', at: 'MOUNTS', title: 'Thú cưỡi', note: 'Chỉ những con đủ lớn mới có ở đây; các con còn lại chỉ chạy theo. Phím 9 để lên và xuống.',
+        cols: [['speed', 'Chạy nhanh thêm %', 'pct'], ['lv', 'Cấp người chơi cần có', 'num', { int: true, min: 1 }], ['seat', 'Độ cao chỗ ngồi', 'num', { int: true, min: 8, max: 26 }], ['swim', 'Qua nước không chậm', 'bool']],
+      },
+      {
+        kind: 'grid', at: 'PET_GIFT', title: 'Thú tặng khi hạ Boss lần đầu', noIcon: true, rowName: (i) => 'Chương ' + (+i + 1),
+        cols: [['', 'Con được tặng', 'pick', { options: () => M.keys('PETS').map((id) => [id, nameOf(id)]) }]],
+      },
+    ],
+  },
+  {
     id: 'items', name: 'Vật phẩm', icon: 'apple',
     parts: [
       {
@@ -793,27 +836,7 @@ const GROUPS = [
           armor: [['name', 'Tên', 'text'], ['def', 'Giáp'], ['dur', 'Độ bền', 'num', { int: true, min: 1 }], ['price', 'Giá bán'], ['text', 'Mô tả', 'long']],
           boots: [['name', 'Tên', 'text'], ['def', 'Giáp'], ['dur', 'Độ bền', 'num', { int: true, min: 1 }], ['speed', 'Chạy nhanh thêm %', 'pct'], ['price', 'Giá bán'], ['text', 'Mô tả', 'long']],
           ring: [['name', 'Tên', 'text'], ['stamina', 'Thể lực', 'num', { opt: 0 }], ['haste', 'Nhanh tay %', 'pct', { opt: 0 }], ['might', 'Sát thương %', 'pct', { opt: 0 }], ['price', 'Giá bán'], ['text', 'Mô tả', 'long']],
-          pet: [['name', 'Tên', 'text'], ['price', 'Giá bán'], ['text', 'Mô tả', 'long']],
         },
-      },
-      {
-        kind: 'set', title: 'Hiệu quả của thú cưng', note: 'Đổi số ở đây thì nhớ sửa câu mô tả của thú cưng ở bảng trên cho khớp.',
-        items: [
-          F('Hero', "'pet_rabbit' ? @ : 0", [pc('Thỏ: chạy nhanh thêm')]),
-          F('Hero', "'pet_owl') n = Math.round(n * @)", 'Cú tuyết: nhân kinh nghiệm với'),
-          F('Hero', "'pet_fox' ? @ : pet === 'pet_dragon' ? @ : 1", ['Cáo lửa: nhân sát thương với', 'Rồng con: nhân sát thương với']),
-          F('Hero', "'pet_dragon' ? @ : 1)", 'Rồng con: nhân giáp với'),
-          F('Pet', 'this.bite = @', 'Cún, Sói xám, Rồng con: giãn cách giữa hai lần cắn', { unit: 'giây' }),
-          F('Pet', 'foe.def.boss ? @ : foe.elite ? @ : @', ['Làm choáng Boss', 'Làm choáng tinh anh', 'Làm choáng quái thường'], { unit: 'giây' }),
-        ],
-      },
-      {
-        kind: 'grid', at: 'MOUNTS', title: 'Thú cưỡi', note: 'Chỉ những con đủ lớn mới có ở đây; các con còn lại chỉ chạy theo. Phím 9 để lên và xuống.',
-        cols: [['speed', 'Chạy nhanh thêm %', 'pct'], ['lv', 'Cấp người chơi cần có', 'num', { int: true, min: 1 }], ['seat', 'Độ cao chỗ ngồi', 'num', { int: true, min: 8, max: 26 }], ['swim', 'Qua nước không chậm', 'bool']],
-      },
-      {
-        kind: 'grid', at: 'PET_GIFT', title: 'Thú tặng khi hạ Boss lần đầu', noIcon: true, rowName: (i) => 'Chương ' + (+i + 1),
-        cols: [['', 'Con được tặng', 'pick', { options: () => M.keys('ITEMS').filter((id) => M.val(`ITEMS.${id}.kind`) === 'pet').map((id) => [id, nameOf(id)]) }]],
       },
       {
         kind: 'set', title: 'Balo',
@@ -1497,7 +1520,7 @@ function nameOf(id) {
   if (id.endsWith('_seed') && M.at('CROPS.' + id.slice(0, -5))?.node) return 'Hạt ' + M.val(`CROPS.${id.slice(0, -5)}.name`).toLowerCase();
   return (
     M.val(`ITEMS.${id}.name`) || M.val(`CROPS.${id}.name`) || M.val(`FOES.${id}.name`) || M.val(`BUILDINGS.${id}.name`) ||
-    M.val(`SKILLS.${id}.name`) || M.val(`DECOR.${id}.name`) || NODE_NAMES[id] || id
+    M.val(`PETS.${id}.name`) || M.val(`SKILLS.${id}.name`) || M.val(`DECOR.${id}.name`) || NODE_NAMES[id] || id
   );
 }
 const iconOf = (id) => App.icons[id] || App.icons['foe:' + id] || App.icons['node:' + id];
@@ -2173,36 +2196,16 @@ const PARTS = {
       });
       return total;
     };
-    const total = sumOf('SUMMON.tiers', 'Thường');
     const rows = (list) => h('div', { className: 'set' }, list.map((e) => h('label', {}, h('span', { className: 'lab' }, e.name), h('span', { className: 'unit' }, numField(e.path, { ...e, label: e.name }), h('i', {}, e.unit)))));
-    return h(
-      'div',
-      {},
-      M.node('SUMMON_HERO') && [
-        h('h3', {}, 'Cửa Anh hùng'),
-        rows([P('SUMMON_HERO.sure', 'Chắc chắn có bậc Tím trở lên sau', { unit: 'lượt', int: true, min: 1 }), P('SUMMON_HERO.back', 'Nhân vật đã đủ sao, mỗi mảnh thừa đổi lại', { unit: 'gem', int: true, min: 0 })]),
-        sumOf('SUMMON_HERO.ranks', 'Xám'),
-        h('table', { className: 'mini' },
-          h('tr', {}, h('th', {}, 'Bậc'), h('th', {}, 'Cơ hội (%)'), h('th', {}, 'Số mảnh mỗi lượt')),
-          M.keys('SUMMON_HERO.ranks').map((k) => h('tr', {}, h('th', { scope: 'row' }, HERO_RANK_NAMES[k] || k), h('td', {}, numField(`SUMMON_HERO.ranks.${k}.chance`, { ...PCT, max: 100, label: 'Cơ hội bậc ' + HERO_RANK_NAMES[k] })), h('td', {}, numField(`SUMMON_HERO.ranks.${k}.n`, { int: true, min: 1, label: 'Số mảnh bậc ' + HERO_RANK_NAMES[k] }))))),
-        h('h3', {}, 'Cửa Thú cưng, và giá vé chung'),
-      ],
-      h(
-        'div',
-        { className: 'set' },
-        [P('TICKET_GEMS', 'Giá một vé', { unit: 'gem' }), P('SUMMON.sure', 'Chắc chắn có Sử thi sau', { unit: 'lượt', int: true, min: 1 }), P('SUMMON.petBack', 'Trùng thú cưng, đổi lại', { unit: 'gem' })].map((e) =>
-          h('label', {}, h('span', { className: 'lab' }, e.name), h('span', { className: 'unit' }, numField(e.path, { ...e, label: e.name }), h('i', {}, e.unit))),
-        ),
-      ),
-      total,
-      cards(M.keys('SUMMON.tiers'), (t) => {
-        const p = 'SUMMON.tiers.' + t;
-        return [
-          h('h3', {}, textField(p + '.name', { label: 'Tên bậc' })),
-          h('div', { className: 'set wide' }, line('Cơ hội', numField(p + '.chance', { ...PCT, max: 100, label: 'Cơ hội' }), '%'), line('Phần thưởng', cell(p + '.pool', 'pool', { label: 'Phần thưởng bậc ' + M.val(p + '.name') }))),
-        ];
-      }),
-    );
+    const gate = (root, title, full) => M.node(root) && [
+      h('h3', {}, title),
+      rows([P(root + '.sure', 'Chắc chắn có bậc Tím trở lên sau', { unit: 'lượt', int: true, min: 1 }), P(root + '.back', full, { unit: 'gem', int: true, min: 0 })]),
+      sumOf(root + '.ranks', 'Xám'),
+      h('table', { className: 'mini' },
+        h('tr', {}, h('th', {}, 'Bậc'), h('th', {}, 'Cơ hội (%)'), h('th', {}, 'Số mảnh mỗi lượt')),
+        M.keys(root + '.ranks').map((k) => h('tr', {}, h('th', { scope: 'row' }, HERO_RANK_NAMES[k] || k), h('td', {}, numField(`${root}.ranks.${k}.chance`, { ...PCT, max: 100, label: `${title}, cơ hội bậc ` + HERO_RANK_NAMES[k] })), h('td', {}, numField(`${root}.ranks.${k}.n`, { int: true, min: 1, label: `${title}, số mảnh bậc ` + HERO_RANK_NAMES[k] }))))),
+    ];
+    return h('div', {}, gate('SUMMON_HERO', 'Cửa Anh hùng', 'Nhân vật đã đủ sao, mỗi mảnh thừa đổi lại'), gate('SUMMON_PET', 'Cửa Thú cưng', 'Thú cưng đã đủ sao, mỗi mảnh thừa đổi lại'), h('h3', {}, 'Giá vé, dùng chung cho hai cửa'), rows([P('TICKET_GEMS', 'Giá một vé', { unit: 'gem' })]));
   },
 
   chapters() {
@@ -2504,7 +2507,7 @@ function go(view, keep = false) {
 /** Nhóm chứa một địa chỉ, để đếm số thay đổi ở cột trái. */
 const HOME = [
   [/^(CHAMPS|HERO_(BUFF|RULE|GIFT|SKILL|STAR)|FX_FILMS)\b/, 'champ'],
-  [/^(HERO|FIGHT|ARMOR_WEAR|WEAPON_STYLE|MAX_LEVEL|XP_CURVE|newSave|~(Hero|Player|xpNeed|collectItem))/, 'hero'], [/^(ITEMS|BAG_SIZE|STACK|MOUNTS|PET_GIFT|~Pet)/, 'items'], [/^(RECIPES|WORK_XP|SMELTING|KILN|STATIONS|PLUS_|REPAIR_|~plusCost)/, 'craft'],
+  [/^(HERO|FIGHT|ARMOR_WEAR|WEAPON_STYLE|MAX_LEVEL|XP_CURVE|newSave|~(Hero|Player|xpNeed|collectItem))/, 'hero'], [/^(ITEMS|BAG_SIZE|STACK)/, 'items'], [/^(PETS|PET_|MOUNTS|~Pet)/, 'pets'], [/^(RECIPES|WORK_XP|SMELTING|KILN|STATIONS|PLUS_|REPAIR_|~plusCost)/, 'craft'],
   [/^(LAND|ARENA|PYLON|ROAD|PLENTY|TERRACES|RIVERS|SCENIC|CAMPFIRE|SLAB|RUINS|STONE_LOOK)\b/, 'land'], [/^(TITLE|KEEP|CLOUD|ADVENTURE|MUSIC)\b/, 'title'], [/^(FOES|SIGHT|ALERT|ELITE|GOLEM|FUEL_|ESTONE_|FOE_|BOSS_|GEM_DROPS|~(growth|Golem|Foe))/, 'foes'], [/^(NODE_TYPES|NODE_HP|TOOL_POWER|~NODE_)/, 'nodes'], [/^(BUILDINGS|SHIFT|TOP_LEVEL|DECOR|CLEARING|MANY|~(costOf|BUILDINGS))/, 'town'],
   [/^(HOME|FURNITURE|WALLPAPERS|FLOORS|DYES|newHome)\b/, 'home'], [/^(CROPS|PLOT|SEED_BACK|HURRY|~plot)/, 'farm'], [/^(SKILL|CRIT|RAGE_|~(Skill|SKILLS|CRIT))/, 'skills'], [/^(WAIT_FOR|STALLS|~(Market|WANT_TIME))/, 'market'],
   [/^(SUMMON|SHOP|TICKET_)/, 'shop'], [/^(CHAPTERS|HUB|QUESTS|QUEST_GIFT|TASK_GIFT|CLEAR_GIFT|BEACON|TROVE|FEAT_GIFT|FEAT_STEPS|~(expr:CHAPTERS|checkQuests|clearGift|World|QUESTS))/, 'story'], [/^(DAY_LENGTH|GROW_TIME|CROWD|RESCUE|JOIN)/, 'world'], [/^(ACCOUNT|RENAME|ASK|MENU)\b/, 'account'], [/^(VFX|FX_TONES|FALLS|FALL_HUE|WARP|PORTAL_TONES)\b/, 'vfx'], [/^(BOOK_|WEAPON_WAYS)/, 'book'],
@@ -2561,7 +2564,7 @@ function describe(path) {
     part = GROUPS.flatMap((g) => g.parts).find((p) => p.at === root),
     given = part?.names?.[keys[0]] || (typeof part?.rowName === 'object' && part.rowName[keys[0]]);
   if (given) return [`${part.title}: ${[].concat(given)[0]}`, ...keys.slice(1).map((k) => part.cols?.find((c) => c[0] === k)?.[1].toLowerCase() || KEY_NAMES[k] || (/^\d+$/.test(k) ? `vị trí ${+k + 1}` : k))].join(', ');
-  const title = GROUPS.flatMap((g) => g.parts).find((p) => p.at === root)?.title || { BUILDINGS: 'Công trình', CHAPTERS: 'Chương', QUESTS: 'Chuỗi việc', SUMMON: 'Triệu hồi', SHOP: 'Cửa hàng', GEM_DROPS: 'Gem rơi' }[root] || root;
+  const title = GROUPS.flatMap((g) => g.parts).find((p) => p.at === root)?.title || { BUILDINGS: 'Công trình', CHAPTERS: 'Chương', QUESTS: 'Chuỗi việc', SUMMON_HERO: 'Triệu hồi Anh hùng', SUMMON_PET: 'Triệu hồi Thú cưng', SHOP: 'Cửa hàng', GEM_DROPS: 'Gem rơi' }[root] || root;
   let name = '';
   if (keys.length > 1 && /^\d+$/.test(keys[0])) {
     const row = M.val2(`${root}.${keys[0]}.id`) || M.val2(`${root}.${keys[0]}.name`) || M.val2(`${root}.${keys[0]}.title`);
