@@ -779,8 +779,8 @@ const GROUPS = [
           material: [['name', 'Tên', 'text'], ['price', 'Giá bán'], ['text', 'Mô tả', 'long']],
           food: [['name', 'Tên', 'text'], ['hp', 'Hồi máu'], ['st', 'Hồi thể lực'], ['price', 'Giá bán'], ['text', 'Mô tả', 'long']],
           use: [['name', 'Tên', 'text'], ['price', 'Giá bán'], ['text', 'Mô tả', 'long']],
-          tool: [['name', 'Tên', 'text'], ['level', 'Cấp dụng cụ', 'num', { int: true, min: 1, max: 4 }], ['hit', 'Sát thương', 'num', { opt: 0 }], ['dur', 'Độ bền'], ['price', 'Giá bán'], ['text', 'Mô tả', 'long']],
-          weapon: [['name', 'Tên', 'text'], ['dmg', 'Sát thương'], ['dur', 'Độ bền'], ['price', 'Giá bán'], ['text', 'Mô tả', 'long']],
+          tool: [['name', 'Tên', 'text'], ['level', 'Cấp dụng cụ', 'num', { int: true, min: 1, max: 4 }], ['hit', 'Sát thương', 'num', { opt: 0 }], ['crit', 'Độ sắc bén %', 'pct', { opt: 0 }], ['dur', 'Độ bền'], ['price', 'Giá bán'], ['text', 'Mô tả', 'long']],
+          weapon: [['name', 'Tên', 'text'], ['dmg', 'Sát thương'], ['crit', 'Độ sắc bén %', 'pct', { opt: 0 }], ['dur', 'Độ bền'], ['price', 'Giá bán'], ['text', 'Mô tả', 'long']],
           helmet: [['name', 'Tên', 'text'], ['def', 'Giáp'], ['dur', 'Độ bền', 'num', { int: true, min: 1 }], ['price', 'Giá bán'], ['text', 'Mô tả', 'long']],
           armor: [['name', 'Tên', 'text'], ['def', 'Giáp'], ['dur', 'Độ bền', 'num', { int: true, min: 1 }], ['price', 'Giá bán'], ['text', 'Mô tả', 'long']],
           boots: [['name', 'Tên', 'text'], ['def', 'Giáp'], ['dur', 'Độ bền', 'num', { int: true, min: 1 }], ['speed', 'Chạy nhanh thêm %', 'pct'], ['price', 'Giá bán'], ['text', 'Mô tả', 'long']],
@@ -922,9 +922,9 @@ const GROUPS = [
     id: 'nodes', name: 'Khai thác', icon: 'wood',
     parts: [
       {
-        kind: 'set', title: 'Máu tài nguyên và lực dụng cụ', note: 'Số nhát cần thiết bằng máu chia cho lực, làm tròn lên.', view: 'hits',
+        kind: 'set', title: 'Máu tài nguyên và lực dụng cụ', note: 'Mỗi cú đánh trừ máu đúng bằng lực dụng cụ. Quặng càng hiếm máu càng nhiều, sửa ở cột Máu của bảng dưới.', view: 'dig',
         items: [
-          P('NODE_HP', 'Máu của cây, đá, quặng', { min: 1 }), P('TOOL_POWER.0', 'Lực tay không', { min: 1 }), P('TOOL_POWER.1', 'Lực dụng cụ gỗ', { min: 1 }),
+          P('NODE_HP', 'Máu chung của cây và đá thường', { min: 1 }), P('TOOL_POWER.0', 'Lực tay không', { min: 1 }), P('TOOL_POWER.1', 'Lực dụng cụ đá', { min: 1 }),
           P('TOOL_POWER.2', 'Lực dụng cụ sắt', { min: 1 }), P('TOOL_POWER.3', 'Lực dụng cụ vàng', { min: 1 }), P('TOOL_POWER.4', 'Lực dụng cụ kim cương', { min: 1 }),
           F('NODE_REGROW', 'NODE_REGROW = @ * 1000', 'Mọc lại sau', { unit: 'giây' }),
         ],
@@ -933,9 +933,9 @@ const GROUPS = [
         kind: 'grid', at: 'NODE_TYPES', title: 'Cây, đá, quặng', rowName: NODE_NAMES,
         cols: [
           ['gives', 'Đồ rơi', 'gives'], ['xp', 'Kinh nghiệm'],
-          ['need', 'Cấp dụng cụ cần có', 'num', { opt: 'chung', int: true, max: 4 }], ['hp', 'Máu riêng', 'num', { opt: 'chung', min: 1 }],
+          ['need', 'Cấp dụng cụ cần có', 'num', { opt: 'chung', int: true, max: 4 }], ['hp', 'Máu', 'num', { opt: 'chung', min: 1 }],
         ],
-        note: 'Cấp dụng cụ: 0 là tay không, 1 gỗ, 2 sắt, 3 vàng, 4 kim cương. Ô "chung" là đang theo mức chung, gõ số vào để đặt riêng.',
+        note: 'Cấp dụng cụ: 0 là tay không, 1 đá, 2 sắt, 3 vàng, 4 kim cương. Ô "chung" là đang theo mức chung, gõ số vào để đặt riêng.',
       },
       {
         kind: 'set', title: 'Câu cá',
@@ -2293,7 +2293,10 @@ function live(kind, id) {
     if (kind === 'plus') out = [h('b', {}, 'Giá từng bậc'), table(['Bậc', 'Cần'], c.plus.map((o, i) => ['+' + (i + 1), costList(o)]))];
     if (kind === 'plots') out = [h('b', {}, 'Giá từng mảnh'), table(['Mảnh', 'Vàng', 'Mua được từ cấp'], c.plots.map(([n, g, lv]) => [n, big(g), lv || 'không mua được']))];
     if (kind === 'cost' && c.cost[id]) out = [h('b', {}, 'Giá theo cấp, tính từ công thức của game'), table(['Cấp', 'Cần'], c.cost[id].map((o, i) => [i + 1, costList(o)]).filter((r) => r[1].length))];
-    if (kind === 'hits') out = [h('b', {}, 'Số nhát để xong một cây, đá'), table(['Dụng cụ', 'Số nhát'], ['Tay không', 'Gỗ', 'Sắt', 'Vàng', 'Kim cương'].map((n, i) => [n, Math.ceil(M.val('NODE_HP') / M.val('TOOL_POWER.' + i))]))];
+    if (kind === 'dig') {
+      const beat = M.val('HERO.swingCooldown'), rows = [['Cây, đá thường', M.val('NODE_HP'), 0], ...['coalRock', 'leadRock', 'copperRock', 'ironRock', 'silverRock', 'goldSand', 'diamondSnow'].map((t) => [NODE_NAMES[t], M.val(`NODE_TYPES.${t}.hp`) ?? M.val('NODE_HP'), M.val(`NODE_TYPES.${t}.need`) ?? 1])];
+      out = [h('b', {}, 'Số giây để đào xong'), table(['Loại', 'Đá', 'Sắt', 'Vàng', 'Kim cương'], rows.map(([n, hp, need]) => [n, ...[1, 2, 3, 4].map((lv) => (lv < need ? 'chưa đào được' : show(Math.round(Math.ceil(hp / M.val('TOOL_POWER.' + lv)) * beat * 10) / 10)))]))];
+    }
     if (kind === 'foe') {
       const ids = M.keys('FOES'),
         now = App.foe && ids.includes(App.foe) ? App.foe : ids[0],
