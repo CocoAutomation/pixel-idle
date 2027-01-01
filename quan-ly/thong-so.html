@@ -619,6 +619,7 @@ const HERO_NAMES = {
   wanderer: 'Lữ Khách (nam, nữ)', farmer: 'Bác Nông Phu', herbalist: 'Cô Hái Thuốc', hunter: 'Thợ Săn', miner: 'Cô Thợ Mỏ', chef: 'Đầu Bếp', ninja: 'Nữ Ninja', pirate: 'Hải Tặc', frost: 'Pháp Sư Băng',
   santa: 'Ông Già Noel', rose: 'Nữ Hiệp Sĩ Hoa Hồng', ronin: 'Lão Kiếm Sĩ', phoenix: 'Vu Nữ Phượng Hoàng', dragon: 'Long Nữ', sun: 'Thánh Kỵ Sĩ Mặt Trời',
 };
+const FEAT_NAMES = { kill: 'Hạ quái', elite: 'Hạ quái tinh anh', boss: 'Hạ Boss', trip: 'Số chuyến phiêu lưu', fog: 'Khám phá lục địa (mảng)', wood: 'Lấy gỗ khi phiêu lưu', stone: 'Lấy đá khi phiêu lưu', ore: 'Khai thác quặng', harvest: 'Gặt ruộng', catch: 'Câu cá', sold: 'Bán hàng ở Chợ', people: 'Dân số', build: 'Tổng cấp công trình', plus: 'Cường hóa trang bị' };
 const HERO_RANK_NAMES = { gray: 'Xám', green: 'Lục', blue: 'Lam', purple: 'Tím', red: 'Đỏ', gold: 'Vàng' };
 const HERO_WAYS = {
   '': 'Có sẵn', harvest: 'Gặt ruộng (lần)', fog: 'Khám phá bản đồ (mảng)', ore: 'Khai thác quặng (quặng)', catch: 'Câu cá (con)', elite: 'Hạ quái tinh anh (con)', people: 'Dân thị trấn (người)', slimeKing: 'Hạ Vua Slime (lần)',
@@ -738,6 +739,13 @@ const GROUPS = [
       {
         kind: 'set', title: 'Buff theo bậc hiếm', note: 'Cộng vào sát thương, máu tối đa và thể lực tối đa của nhân vật đang chơi.',
         items: Object.entries(HERO_RANK_NAMES).map(([id, name]) => P('HERO_BUFF.' + id, 'Bậc ' + name, { ...PCT, min: 0, max: 10 })),
+      },
+      {
+        kind: 'set', title: 'Nâng sao', note: 'Mảnh nhân vật lấy ở Cột triệu hồi, cửa Anh hùng. Cơ hội và số mảnh mỗi lượt chỉnh ở nhóm Cửa hàng, triệu hồi.',
+        items: [
+          P('HERO_STAR.need', 'Số mảnh cho mỗi sao', { int: true, min: 1, unit: 'mảnh' }), P('HERO_STAR.max', 'Số sao tối đa', { int: true, min: 1, max: 5, note: 'Giảm xuống thì người đã lên sao cao hơn vẫn giữ' }),
+          P('HERO_STAR.buff', 'Buff thêm mỗi sao', { ...PCT, min: 0, max: 10, note: 'Cộng vào sát thương, máu tối đa và thể lực tối đa' }),
+        ],
       },
       {
         kind: 'grid', at: 'CHAMPS', title: 'Nhân vật và điều kiện mở khóa', rowName: { ...HERO_NAMES, wanderer: 'Lữ Khách Nam', wandereress: 'Lữ Khách Nữ' },
@@ -1139,13 +1147,22 @@ const GROUPS = [
         ],
       },
       {
-        kind: 'set', title: 'Tượng nữ thần', note: 'Mỗi lần hạ một quái tinh anh thì một tượng trong vùng nứt vỏ đá, hóa thành thiên thần. Đủ tượng thì cổng trong hang Boss mới mở. Màu ánh sáng ở nhóm Hiệu ứng, bảng màu angel.',
+        kind: 'set', title: 'Tượng nữ thần', note: 'Dọn sạch quái trên đấu trường quanh tượng thì tượng nứt vỏ đá, hóa thành thiên thần. Đủ tượng thì cổng trong hang Boss mới mở. Cỡ đấu trường và số quái ở nhóm Bản đồ, địa hình. Màu ánh sáng ở nhóm Hiệu ứng, bảng màu angel.',
         items: [
           P('BEACON.gems', 'Gem mỗi tượng', { int: true }), P('BEACON.last', 'Gem tượng cuối của vùng', { int: true }), P('BEACON.xp', 'Kinh nghiệm mỗi tượng'), P('BEACON.more', 'Kinh nghiệm thêm mỗi chương sau'),
-          P('BEACON.guard', 'Tinh anh canh tượng đứng cách tối đa', { int: true, min: 2, max: 12, unit: 'ô' }), P('BEACON.fly', 'Đốm sáng bay tới tượng trong', { min: 0.1, max: 5, unit: 'giây' }),
+          P('BEACON.fly', 'Đốm sáng bay tới tượng trong', { min: 0.1, max: 5, unit: 'giây' }),
           P('BEACON.crack', 'Vỏ đá rạn nứt trong', { min: 0.2, max: 6, unit: 'giây' }), P('BEACON.open', 'Cánh xòe ra trong', { min: 0.1, max: 5, unit: 'giây' }), P('BEACON.fall', 'Mảnh vỡ văng ra trong', { min: 0.2, max: 5, unit: 'giây' }), P('BEACON.flap', 'Thiên thần vỗ cánh mỗi', { min: 1, max: 60, unit: 'giây' }), P('BEACON.beat', 'Một nhịp vỗ cánh dài', { min: 0.4, max: 6, unit: 'giây' }),
         ],
       },
+      {
+        kind: 'set', title: 'Rương chiến thắng', note: 'Hạ Boss xong thì rương vàng rơi xuống trong cột sáng, bấm vào mới hiện bảng thưởng. Chưa mở mà rời hang thì rương chờ ngay cạnh cửa hang.',
+        items: [
+          P('TROVE.wait', 'Rương rơi xuống sau khi Boss gục', { min: 0, max: 10, unit: 'giây' }), P('TROVE.fall', 'Thời gian rơi', { min: 0.1, max: 4, unit: 'giây' }), P('TROVE.high', 'Rơi từ độ cao', { int: true, min: 20, max: 400, unit: 'điểm ảnh' }),
+          P('TROVE.open', 'Nắp bật ra trong', { min: 0.1, max: 4, unit: 'giây' }), P('TROVE.near', 'Đứng cách tối đa để mở', { int: true, min: 20, max: 160, unit: 'điểm ảnh' }), P('TROVE.again', 'Thưởng khi hạ lại Boss', { ...PCT, min: 0, max: 3, note: 'So với vàng và đá cường hóa của lần đầu' }),
+        ],
+      },
+      { kind: 'set', title: 'Thưởng thành tích', items: [P('FEAT_GIFT.gems', 'Gem mỗi mốc thành tích', { int: true, min: 0, unit: 'gem' })] },
+      { kind: 'feats', title: 'Các mốc thành tích' },
       {
         kind: 'set', title: 'Khám phá',
         items: [
@@ -1210,9 +1227,38 @@ const GROUPS = [
         paths: { 'RUINS.court': ['Đèn đá quanh tượng nữ thần, cột đá canh cửa hang Boss', 'Tắt thì chỉ còn tượng và đài đá'], 'RUINS.camp': ['Ghế đá cạnh lửa trại', 'Hai ghế quay về phía lửa'] },
       },
       {
+        kind: 'set', title: 'Địa hình cao thấp', note: 'Đổi xong phải tải lại trang game. Hai máy chơi đôi phải cùng số, nếu không hai bản đồ sẽ khác nhau.',
+        items: [
+          P('LAND.hills', 'Số thềm bắc ngang đường mỗi vùng', { int: true, min: 0, max: 8 }), P('LAND.tiers', 'Cao nguyên có thêm tầng hai', { ...PCT, min: 0, max: 1 }), P('LAND.tall', 'Tường kè cao', { int: true, min: 2, max: 3, unit: 'ô' }),
+          P('LAND.wide', 'Khối đá tự nhiên nhỏ dần khi tăng số này', { min: 0.3, max: 1.5 }), P('LAND.calm', 'Giảm bớt khối đá tự nhiên', { min: 0, max: 0.2 }), P('LAND.crumbs', 'Bỏ khối đá ít hơn', { int: true, min: 0, max: 200, unit: 'ô' }),
+        ],
+      },
+      {
+        kind: 'set', title: 'Cây và quặng mọc theo cụm', note: 'Nhân với độ dày cây đá của từng chương. Đổi xong phải tải lại trang game.',
+        items: [
+          P('LAND.wood', 'Cây gỗ', { ...PCT, min: 0, max: 4 }), P('LAND.ore', 'Đá và quặng', { ...PCT, min: 0, max: 4 }), P('LAND.small', 'Bụi cây, thùng gỗ', { ...PCT, min: 0, max: 4 }),
+          P('LAND.grove.0', 'Một cụm cây ít nhất', { int: true, min: 1, max: 12, unit: 'cây' }), P('LAND.grove.1', 'Một cụm cây nhiều nhất', { int: true, min: 1, max: 16, unit: 'cây' }),
+          P('LAND.vein.0', 'Một vỉa quặng ít nhất', { int: true, min: 1, max: 8, unit: 'tảng' }), P('LAND.vein.1', 'Một vỉa quặng nhiều nhất', { int: true, min: 1, max: 10, unit: 'tảng' }), P('LAND.gap', 'Hai cụm cách nhau', { min: 1, max: 12, unit: 'ô' }),
+        ],
+      },
+      {
+        kind: 'set', title: 'Đấu trường quanh tượng nữ thần', note: 'Mỗi đấu trường có một quái tinh anh và vài tay sai. Bước xuống bậc thang là ra khỏi vùng khiêu chiến.',
+        items: [
+          P('ARENA.w', 'Sân rộng', { int: true, min: 13, max: 25, unit: 'ô' }), P('ARENA.h', 'Sân sâu', { int: true, min: 10, max: 18, unit: 'ô' }), P('ARENA.steps', 'Bậc thang rộng', { int: true, min: 3, max: 9, unit: 'ô' }),
+          P('ARENA.minions', 'Số tay sai', { int: true, min: 0, max: 10 }), P('ARENA.below', 'Tay sai thấp hơn tinh anh', { int: true, min: 0, max: 20, unit: 'cấp' }), P('ARENA.heal', 'Máu quái hồi mỗi giây khi bạn rời sân', { ...PCT, min: 0, max: 1 }),
+        ],
+      },
+      {
+        kind: 'set', title: 'Cột sáng bốn góc đấu trường', note: 'Hiện ra khi nữ thần đã thức giấc.',
+        items: [
+          P('PYLON.high', 'Cột sáng cao', { int: true, min: 40, max: 400, unit: 'điểm ảnh' }), P('PYLON.half', 'Nửa bề rộng cột sáng', { int: true, min: 2, max: 24, unit: 'điểm ảnh' }), P('PYLON.grow', 'Vươn lên trong', { min: 0.1, max: 6, unit: 'giây' }),
+          P('PYLON.pulse', 'Mỗi cột tỏa vòng phép cách nhau', { min: 0.4, max: 20, unit: 'giây' }), P('PYLON.ring', 'Cỡ vòng phép lớn giữa sân', { int: true, min: 20, max: 140, unit: 'điểm ảnh' }), P('PYLON.small', 'Cỡ vòng phép dưới chân cột', { int: true, min: 6, max: 40, unit: 'điểm ảnh' }),
+        ],
+      },
+      {
         kind: 'set', title: 'Độ đông của bản đồ phiêu lưu',
         items: [
-          P('PLENTY.foes', 'Nhân số quái mỗi vùng với', { min: 0.2, max: 6 }), P('PLENTY.elites', 'Quái tinh anh mỗi vùng', { int: true, min: 1, max: 12 }),
+          P('PLENTY.foes', 'Nhân số quái mỗi vùng với', { min: 0.2, max: 6 }),
           P('PLENTY.loose', 'Nhân đồ nằm sẵn trên đất với', { min: 0, max: 8 }),
         ],
       },
@@ -2045,6 +2091,12 @@ const PARTS = {
     );
   },
 
+  feats(part) {
+    if (!M.node('FEAT_STEPS') || !hit(part.title, 'thành tích')) return null;
+    return h('div', { className: 'scroll' }, h('table', { className: 'mini' }, h('tr', {}, h('th', {}, 'Thành tích'), h('th', {}, 'Các mốc, từ dễ tới khó')),
+      M.keys('FEAT_STEPS').map((k) => h('tr', {}, h('th', { scope: 'row' }, FEAT_NAMES[k] || k), h('td', {}, seqField('FEAT_STEPS.' + k, { int: true, min: 1, label: FEAT_NAMES[k] || k }))))));
+  },
+
   shared(part) {
     if (!M.node(part.path)) return null;
     return hit(part.title) && levelTable([[part.title, part.path, 'list']]);
@@ -2112,15 +2164,29 @@ const PARTS = {
 
   summon() {
     if (!hit('triệu hồi', 'vé')) return null;
-    const total = h('p', { className: 'note' });
-    field(total, [], () => {
-      const s = M.keys('SUMMON.tiers').reduce((a, t) => a + M.val(`SUMMON.tiers.${t}.chance`), 0);
-      total.className = Math.abs(s - 1) > 0.0001 ? 'warnt' : 'note';
-      total.textContent = `Tổng cơ hội các bậc: ${show(+(s * 100).toFixed(2))}%` + (Math.abs(s - 1) > 0.0001 ? '. Cần đúng 100%, nếu thiếu thì phần thiếu tính vào bậc Thường.' : '.');
-    });
+    const sumOf = (root, low) => {
+      const total = h('p', { className: 'note' });
+      field(total, [], () => {
+        const s = M.keys(root).reduce((a, t) => a + M.val(`${root}.${t}.chance`), 0);
+        total.className = Math.abs(s - 1) > 0.0001 ? 'warnt' : 'note';
+        total.textContent = `Tổng cơ hội các bậc: ${show(+(s * 100).toFixed(2))}%` + (Math.abs(s - 1) > 0.0001 ? `. Cần đúng 100%, nếu thiếu thì phần thiếu tính vào bậc ${low}.` : '.');
+      });
+      return total;
+    };
+    const total = sumOf('SUMMON.tiers', 'Thường');
+    const rows = (list) => h('div', { className: 'set' }, list.map((e) => h('label', {}, h('span', { className: 'lab' }, e.name), h('span', { className: 'unit' }, numField(e.path, { ...e, label: e.name }), h('i', {}, e.unit)))));
     return h(
       'div',
       {},
+      M.node('SUMMON_HERO') && [
+        h('h3', {}, 'Cửa Anh hùng'),
+        rows([P('SUMMON_HERO.sure', 'Chắc chắn có bậc Tím trở lên sau', { unit: 'lượt', int: true, min: 1 }), P('SUMMON_HERO.back', 'Nhân vật đã đủ sao, mỗi mảnh thừa đổi lại', { unit: 'gem', int: true, min: 0 })]),
+        sumOf('SUMMON_HERO.ranks', 'Xám'),
+        h('table', { className: 'mini' },
+          h('tr', {}, h('th', {}, 'Bậc'), h('th', {}, 'Cơ hội (%)'), h('th', {}, 'Số mảnh mỗi lượt')),
+          M.keys('SUMMON_HERO.ranks').map((k) => h('tr', {}, h('th', { scope: 'row' }, HERO_RANK_NAMES[k] || k), h('td', {}, numField(`SUMMON_HERO.ranks.${k}.chance`, { ...PCT, max: 100, label: 'Cơ hội bậc ' + HERO_RANK_NAMES[k] })), h('td', {}, numField(`SUMMON_HERO.ranks.${k}.n`, { int: true, min: 1, label: 'Số mảnh bậc ' + HERO_RANK_NAMES[k] }))))),
+        h('h3', {}, 'Cửa Thú cưng, và giá vé chung'),
+      ],
       h(
         'div',
         { className: 'set' },
@@ -2437,11 +2503,11 @@ function go(view, keep = false) {
 
 /** Nhóm chứa một địa chỉ, để đếm số thay đổi ở cột trái. */
 const HOME = [
-  [/^(CHAMPS|HERO_(BUFF|RULE|GIFT|SKILL)|FX_FILMS)\b/, 'champ'],
+  [/^(CHAMPS|HERO_(BUFF|RULE|GIFT|SKILL|STAR)|FX_FILMS)\b/, 'champ'],
   [/^(HERO|FIGHT|ARMOR_WEAR|WEAPON_STYLE|MAX_LEVEL|XP_CURVE|newSave|~(Hero|Player|xpNeed|collectItem))/, 'hero'], [/^(ITEMS|BAG_SIZE|STACK|MOUNTS|PET_GIFT|~Pet)/, 'items'], [/^(RECIPES|WORK_XP|SMELTING|KILN|STATIONS|PLUS_|REPAIR_|~plusCost)/, 'craft'],
-  [/^(ROAD|PLENTY|TERRACES|RIVERS|SCENIC|CAMPFIRE|SLAB|RUINS|STONE_LOOK)\b/, 'land'], [/^(TITLE|KEEP|CLOUD|ADVENTURE|MUSIC)\b/, 'title'], [/^(FOES|SIGHT|ALERT|ELITE|GOLEM|FUEL_|ESTONE_|FOE_|BOSS_|GEM_DROPS|~(growth|Golem|Foe))/, 'foes'], [/^(NODE_TYPES|NODE_HP|TOOL_POWER|~NODE_)/, 'nodes'], [/^(BUILDINGS|SHIFT|TOP_LEVEL|DECOR|CLEARING|MANY|~(costOf|BUILDINGS))/, 'town'],
+  [/^(LAND|ARENA|PYLON|ROAD|PLENTY|TERRACES|RIVERS|SCENIC|CAMPFIRE|SLAB|RUINS|STONE_LOOK)\b/, 'land'], [/^(TITLE|KEEP|CLOUD|ADVENTURE|MUSIC)\b/, 'title'], [/^(FOES|SIGHT|ALERT|ELITE|GOLEM|FUEL_|ESTONE_|FOE_|BOSS_|GEM_DROPS|~(growth|Golem|Foe))/, 'foes'], [/^(NODE_TYPES|NODE_HP|TOOL_POWER|~NODE_)/, 'nodes'], [/^(BUILDINGS|SHIFT|TOP_LEVEL|DECOR|CLEARING|MANY|~(costOf|BUILDINGS))/, 'town'],
   [/^(HOME|FURNITURE|WALLPAPERS|FLOORS|DYES|newHome)\b/, 'home'], [/^(CROPS|PLOT|SEED_BACK|HURRY|~plot)/, 'farm'], [/^(SKILL|CRIT|RAGE_|~(Skill|SKILLS|CRIT))/, 'skills'], [/^(WAIT_FOR|STALLS|~(Market|WANT_TIME))/, 'market'],
-  [/^(SUMMON|SHOP|TICKET_)/, 'shop'], [/^(CHAPTERS|HUB|QUESTS|QUEST_GIFT|TASK_GIFT|CLEAR_GIFT|BEACON|~(expr:CHAPTERS|checkQuests|clearGift|World|QUESTS))/, 'story'], [/^(DAY_LENGTH|GROW_TIME|CROWD|RESCUE|JOIN)/, 'world'], [/^(ACCOUNT|RENAME|ASK|MENU)\b/, 'account'], [/^(VFX|FX_TONES|FALLS|FALL_HUE|WARP|PORTAL_TONES)\b/, 'vfx'], [/^(BOOK_|WEAPON_WAYS)/, 'book'],
+  [/^(SUMMON|SHOP|TICKET_)/, 'shop'], [/^(CHAPTERS|HUB|QUESTS|QUEST_GIFT|TASK_GIFT|CLEAR_GIFT|BEACON|TROVE|FEAT_GIFT|FEAT_STEPS|~(expr:CHAPTERS|checkQuests|clearGift|World|QUESTS))/, 'story'], [/^(DAY_LENGTH|GROW_TIME|CROWD|RESCUE|JOIN)/, 'world'], [/^(ACCOUNT|RENAME|ASK|MENU)\b/, 'account'], [/^(VFX|FX_TONES|FALLS|FALL_HUE|WARP|PORTAL_TONES)\b/, 'vfx'], [/^(BOOK_|WEAPON_WAYS)/, 'book'],
 ];
 const homeOf = (path) => HOME.find(([re]) => re.test(path))?.[1] || 'code';
 
